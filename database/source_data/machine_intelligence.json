@@ -1,0 +1,2684 @@
+{
+  "program": {
+    "name_en": "Machine intelligence Program",
+    "name_ar": "برنامج ذكاء الآلة",
+    "faculty_en": "Faculty of Computers and Artificial Intelligence",
+    "faculty_ar": "كلية الحاسبات والذكاء الاصطناعي",
+    "university_en": "Menoufia National University",
+    "university_ar": "جامعة المنوفية الأهلية",
+    "source_file": "Machine intelligence program - Subjects-d4bfe791-6c60-4b38-ac25-d696ddb31fa2.pdf",
+    "page_count": 63
+  },
+  "program_notes": [
+    {
+      "page": 0,
+      "section_en": "First: General Requirements:",
+      "section_ar": "أولاً: المتطلبات العامة:",
+      "text_en": "General requirements comprise 6 credit hours (4 compulsory + 2 elective), in addition to 2 hours for the Quality and Human Rights university requirement courses. University requirements are not included in total graduation credit hours. The following tables show the general requirements:",
+      "text_ar": "تمثل المتطلبات العامة (6) ساعات معتمدة (4 إجباري + 2 اختياري) بالإضافة (2 ساعة) لمقرري الجودة وحقوق الإنسان كمتطلب جامعة ولا تحسب متطلبات الجامعة ضمن إجمالي ساعات التخرج المطلوبة. وتبين الجداول التالية المتطلبات العامة:"
+    },
+    {
+      "page": 3,
+      "section_en": "Second: Faculty Requirements:",
+      "section_ar": "ثانيا:- متطلبات الكلية:",
+      "text_en": "84 credit hours (75 compulsory and 9 elective)",
+      "text_ar": "(84) ساعة معتمدة (75 ساعة إجباري +9 ساعة اختياري)"
+    },
+    {
+      "page": 3,
+      "section_en": "2-1: The following sections comprise 21 compulsory credit hours in Mathematics and Basic Sciences:",
+      "section_ar": "1 -2 : تنقسم إلى ما يلي : رياضيات وعلوم اساسية: (21) ساعة معتمدة اجبارية مقسمة كالتالي:",
+      "text_en": null,
+      "text_ar": null
+    },
+    {
+      "page": 5,
+      "section_en": "2-2 Mathematics and Basic Sciences: 3 elective credit hours, selected from one of the following courses:",
+      "section_ar": "2-2 رياضيات وعلوم اساسية: (3) ساعة معتمدة اختيارية من أحد المقررات التالية:",
+      "text_en": null,
+      "text_ar": null
+    },
+    {
+      "page": 7,
+      "section_en": "2-3 Core Computer Science: 27 compulsory credit hours, divided as follows:",
+      "section_ar": "2-3 : علوم حاسب اساسية: (27) ساعة معتمدة اجبارية مقسمة كالتالي:",
+      "text_en": null,
+      "text_ar": null
+    },
+    {
+      "page": 10,
+      "section_en": "2-4 Core Computer Science: 6 elective credit hours, divided as follows:",
+      "section_ar": "2-4 : علوم حاسب اساسية: (6) ساعة معتمدة اختيارية مقسمة كالتالي:",
+      "text_en": null,
+      "text_ar": null
+    },
+    {
+      "page": 12,
+      "section_en": "2-5 Core Artificial Intelligence: 27 compulsory credit hours, divided as follows:",
+      "section_ar": "2-5: علوم ذكاء اصطناعي اساسية: (27) ساعة معتمدة اجبارية مقسمة كالتالي:",
+      "text_en": null,
+      "text_ar": null
+    },
+    {
+      "page": 15,
+      "section_en": "Third: Specialization Requirements (54 credit hours)",
+      "section_ar": "ثالثا : متطلبات التخصص (54 ساعه معتمدة)",
+      "text_en": "3-1 Applied Artificial Intelligence Sciences (54 credit hours): 36 compulsory credit hours + 12 elective credit hours + 6 project credit hours. The details are as follows.",
+      "text_ar": "3-1 علوم ذكاء اصطناعي تطبيقية (54) ساعة معتمدة (36 ساعة اجبارية+12 ساعة اختيارية6+6 + 6 ساعة مشروع) بيانها كالتالي"
+    },
+    {
+      "page": 20,
+      "section_en": "3-2 Electives, selected by the student as follows:",
+      "section_ar": "3-2 مقررات اختيارية تحدد بناء على رغبة الطالب مقسمة كالتالي: -",
+      "text_en": "The student selects 6 credit hours from the following program elective courses.",
+      "text_ar": "(6) ساعات يختارها الطالب من المقررات الاختيارية التالية التابعة للبرنامج ."
+    },
+    {
+      "page": 20,
+      "section_en": "3-2 Electives, selected by the student as follows:",
+      "section_ar": "3-2 مقررات اختيارية تحدد بناء على رغبة الطالب مقسمة كالتالي: -",
+      "text_en": "The student selects 6 credit hours either from the following program electives or from compulsory or elective courses offered by another program.",
+      "text_ar": "(6) ساعات يختارها الطالب إما من المقررات الاختيارية التالية التابعة للبرنامج، أو من المقررات الإجبارية أو الاختيارية التابعة لبرنامج آخر."
+    },
+    {
+      "page": 23,
+      "section_en": "3-3 Graduation Project (6 credit hours)",
+      "section_ar": "3 -3 مشروع التخرج (6) ساعات معتمدة",
+      "text_en": null,
+      "text_ar": null
+    },
+    {
+      "page": 23,
+      "section_en": "Fourth: Field Training (2 credit hours), course code TR301",
+      "section_ar": "رابعا: التدريب الميداني: (2) ساعة معتمدة كود التدريب: TR301",
+      "text_en": "Students are required to complete a one-month Field Training period before graduation, which is counted as 2 compulsory credit hours. Students may complete this training during any summer vacation after earning 60 credit hours.",
+      "text_ar": "يتحتم على الطالب حضور \"تدريب ميداني Field Training\" لمدة شهر قبل التخرج ويتم احتسابه بواقع (2) ساعة اجبارية معتمدة ويمكن للطالب القيام به خلال أي عطلة صيفية بعد اجتياز الطالب (60) ساعة معتمدة."
+    },
+    {
+      "page": 23,
+      "section_en": "Fourth: Field Training (2 credit hours), course code TR301",
+      "section_ar": "رابعا: التدريب الميداني: (2) ساعة معتمدة كود التدريب: TR301",
+      "text_en": "A faculty member shall be assigned as the Field Training Coordinator, along with a number of assistant staff members, to follow up with students participating in the training annually and evaluate each student according to the criteria established by the Faculty Council. The grades for this course shall not be included in the calculation of the student's cumulative GPA.",
+      "text_ar": "على ان يتم تخصيص عضو هيئة تدريس كمسئول عن التدريب مع عدد من أعضاء الهيئة المعاونة وذلك لمتابعة المشاركين في التدريب سنويا ووضع التقييم الخاص بكل منهم طبقاً للمعايير التي يتم تحديدها من قبل مجلس الكلية مع العلم أن درجات هذا المقرر لا تدخل في حساب المعدل التراكمي GPA للطالب"
+    },
+    {
+      "page": 23,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "Appendices 1 and 2 contain a proposed study plan and course descriptions, respectively.",
+      "text_ar": "ويحتوي ملحق 1 وملحق 2 على نموذج مقترح لخطة دراسية وعلى وصف لمحتوى المقررات على التوالي"
+    },
+    {
+      "page": 24,
+      "section_en": "Appendix (1): Sample Study Plan",
+      "section_ar": ".ملحق (1): نموذج الخطة دراسية",
+      "text_en": null,
+      "text_ar": null
+    },
+    {
+      "page": 31,
+      "section_en": "Appendix 2",
+      "section_ar": "ملحق 2",
+      "text_en": "Course Descriptions",
+      "text_ar": "وصف لمحتوى المقررات"
+    },
+    {
+      "page": 31,
+      "section_en": "First: General Requirement Courses",
+      "section_ar": "أولاً: مقررات المتطلبات العامة.",
+      "text_en": "A-Compulsory University Requirements (excluded from total graduation credit hours)",
+      "text_ar": "أ-متطلبات جامعة إجبارية: (خارج إجمالي ساعات التخرج)"
+    },
+    {
+      "page": 32,
+      "section_en": "B-Compulsory Requirements: (4 credit hours)",
+      "section_ar": "ب-متطلبات إجبارية: (4) ساعات معتمدة",
+      "text_en": null,
+      "text_ar": null
+    },
+    {
+      "page": 33,
+      "section_en": "C-Elective Requirements: (2 credit hours)",
+      "section_ar": "ج-متطلبات اختيارية: (2) ساعات معتمدة",
+      "text_en": null,
+      "text_ar": null
+    },
+    {
+      "page": 35,
+      "section_en": "Second: Faculty Requirements: (84 credit hours: 75 compulsory + 9 elective)",
+      "section_ar": "ثانيا:- متطلبات الكلية: (84) ساعة معتمدة (75 ساعة إجباري +9 ساعة اختياري)",
+      "text_en": "Divided into two sections:",
+      "text_ar": "تنقسم إلى قسمين:"
+    },
+    {
+      "page": 35,
+      "section_en": "2-1 Mathematics and Basic Sciences Courses: 21 compulsory credit hours, divided as follows:",
+      "section_ar": "2-1 مقررات الرياضيات والعلوم الاساسية: (21) ساعة معتمدة اجبارية مقسمة كالتالي:",
+      "text_en": null,
+      "text_ar": null
+    },
+    {
+      "page": 39,
+      "section_en": "2-2 Mathematics and Basic Sciences Courses: 3 elective credit hours, divided as follows:",
+      "section_ar": "2-2 مقررات الرياضيات والعلوم الاساسية: (3) ساعة معتمدة اختيارية مقسمة كالتالي:",
+      "text_en": null,
+      "text_ar": null
+    },
+    {
+      "page": 42,
+      "section_en": "2-3 Core Computer Science Courses: 27 compulsory credit hours, divided as follows:",
+      "section_ar": "2-3 مقررات علوم الحاسب الاساسية: (27) ساعة معتمدة اجبارية مقسمة كالتالي:",
+      "text_en": null,
+      "text_ar": null
+    },
+    {
+      "page": 47,
+      "section_en": "2-4 Core Computer Science Courses: 6 elective credit hours, divided as follows:",
+      "section_ar": "2-4 مقررات علوم الحاسب الاساسية: (6) ساعات معتمدة اختيارية مقسمة كالتالي:",
+      "text_en": null,
+      "text_ar": null
+    },
+    {
+      "page": 49,
+      "section_en": "2-5 Core Artificial Intelligence Courses: 27 compulsory credit hours, divided as follows:",
+      "section_ar": "2-5 مقررات علوم الذكاء الاصطناعي الاساسية: (27) ساعات معتمدة اجبارية مقسمة كالتالي:",
+      "text_en": null,
+      "text_ar": null
+    },
+    {
+      "page": 53,
+      "section_en": "Third: Specialization Requirements (5 credit hours)",
+      "section_ar": "ثالثاً : متطلبات التخصص (5 ساعة معتمدة)",
+      "text_en": "3-1 Applied Artificial Intelligence Courses: (48 credit hours: 36 compulsory + 12 elective)",
+      "text_ar": "3-1: مقررات علوم ذكاء اصطناعي تطبيقية: (48) ساعة معتمدة (36)ساعة اجبارية+(12)ساعة اختيارية"
+    },
+    {
+      "page": 53,
+      "section_en": "A-Compulsory Machine Intelligence Courses: (36 credit hours)",
+      "section_ar": "أ-المقررات الاجبارية(ذكاء الآلة):(36) ساعة معتمدة",
+      "text_en": null,
+      "text_ar": null
+    },
+    {
+      "page": 59,
+      "section_en": "A-Machine Intelligence Electives: (12 credit hours), selected by the student as follows:",
+      "section_ar": "أ-المقررات الاختيارية(ذكاء الآلة):(12) ساعة معتمدة تحدد بناء على رغبة الطالب مقسمة كالتالي:",
+      "text_en": "The student selects 6 credit hours from the following program elective courses.",
+      "text_ar": "(6) ساعات يختارها الطالب من المقررات الاختيارية التالية التابعة للبرنامج ."
+    },
+    {
+      "page": 59,
+      "section_en": "A-Machine Intelligence Electives: (12 credit hours), selected by the student as follows:",
+      "section_ar": "أ-المقررات الاختيارية(ذكاء الآلة):(12) ساعة معتمدة تحدد بناء على رغبة الطالب مقسمة كالتالي:",
+      "text_en": "The student selects 6 credit hours either from the following program electives or from compulsory or elective courses offered by another program.",
+      "text_ar": "(6) ساعات يختارها الطالب إما من المقررات الاختيارية التالية التابعة للبرنامج، أو من المقررات الإجبارية أو الاختيارية التابعة لبرنامج آخر."
+    },
+    {
+      "page": 62,
+      "section_en": "3-2 Machine Intelligence Graduation Project: (6 compulsory credit hours)",
+      "section_ar": "3-2: مشروع التخرج (ذكاء الآلة): (6) ساعات معتمدة اجبارية",
+      "text_en": null,
+      "text_ar": null
+    }
+  ],
+  "requirement_groups": [
+    {
+      "id": "g1",
+      "title_en": "A-Compulsory University Requirements (excluded from total graduation credit hours)",
+      "title_ar": "أ-متطلبات جامعة إجبارية: (خارج إجمالي ساعات التخرج)",
+      "total_credit_hours_as_printed": null,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "HU101",
+        "HU102"
+      ]
+    },
+    {
+      "id": "g2",
+      "title_en": "B-Compulsory Courses: (4 compulsory credit hours), divided as follows",
+      "title_ar": "ب-المقررات الإجبارية: (4) ساعات معتمدة اجبارية مقسمة كالتالي",
+      "total_credit_hours_as_printed": 4,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "HU111",
+        "HU112"
+      ]
+    },
+    {
+      "id": "g3",
+      "title_en": "C-Elective Courses: (2 elective credit hours), selected from one of the following courses:",
+      "title_ar": "ج-المقررات الاختيارية: (2) ساعات معتمدة اختيارية من أحد المقررات التالية:",
+      "total_credit_hours_as_printed": 2,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "HU121",
+        "HU122",
+        "HU123",
+        "HU124",
+        "HU125"
+      ]
+    },
+    {
+      "id": "g4",
+      "title_en": "A-Mathematics and Basic Sciences: (21 compulsory credit hours)",
+      "title_ar": "أ-رياضيات وعلوم اساسية: (21) ساعة معتمدة اجبارية",
+      "total_credit_hours_as_printed": 21,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "MA111",
+        "MA112",
+        "MA113",
+        "PH111",
+        "PH112",
+        "MA114",
+        "MA211"
+      ]
+    },
+    {
+      "id": "g5",
+      "title_en": "B-Mathematics and Basic Sciences: (3 elective credit hours)",
+      "title_ar": "ب- رياضيات وعلوم اساسية: (3) ساعات معتمدة اختيارية",
+      "total_credit_hours_as_printed": 3,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "MA121",
+        "MA122",
+        "MA123",
+        "MA124",
+        "MA125",
+        "MA126",
+        "MA127",
+        "MA128",
+        "MA129"
+      ]
+    },
+    {
+      "id": "g6",
+      "title_en": "C-Core Computer Science: (27 compulsory credit hours)",
+      "title_ar": "ج- علوم حاسب اساسية: (27) ساعة معتمدة اجبارية",
+      "total_credit_hours_as_printed": 27,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "CS111",
+        "CS112",
+        "CS113",
+        "CS211",
+        "CS212",
+        "CS213",
+        "CS214",
+        "CS215",
+        "CS311"
+      ]
+    },
+    {
+      "id": "g7",
+      "title_en": "D-Core Computer Science: (6 elective credit hours)",
+      "title_ar": "د- علوم حاسب اساسية: (6) ساعة معتمدة اختيارية",
+      "total_credit_hours_as_printed": 6,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "CS221",
+        "CS222",
+        "CS223",
+        "CS224",
+        "CS225",
+        "CS226"
+      ]
+    },
+    {
+      "id": "g8",
+      "title_en": "E-Core Artificial Intelligence: (27 compulsory credit hours)",
+      "title_ar": "ه- علوم ذكاء اصطناعي اساسية: (27) ساعة معتمدة اجبارية",
+      "total_credit_hours_as_printed": 27,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "AI211",
+        "AI212",
+        "AI213",
+        "AI214",
+        "AI311",
+        "AI312",
+        "AI313",
+        "AI314",
+        "AI315"
+      ]
+    },
+    {
+      "id": "g9",
+      "title_en": "A-Compulsory Courses: (36 credit hours), divided as follows",
+      "title_ar": "أ-المقررات الاجبارية: (36) ساعات معتمدة اجبارية مقسمة كالتالي",
+      "total_credit_hours_as_printed": 36,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "AI316",
+        "AI317",
+        "AI318",
+        "AI411",
+        "AI412",
+        "MI311",
+        "MI312",
+        "MI313",
+        "MI411",
+        "MI412",
+        "MI413",
+        "MI414"
+      ]
+    },
+    {
+      "id": "g10",
+      "title_en": "B-Elective Courses Offered by the Machine Intelligence Program",
+      "title_ar": "ب-المقررات الاختيارية التابعة لبرنامج ذكاء الآلة",
+      "total_credit_hours_as_printed": 12,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "MI307",
+        "AI421",
+        "MI406",
+        "MI407",
+        "AI422",
+        "MI428",
+        "MI429"
+      ]
+    },
+    {
+      "id": "g11",
+      "title_en": "C-Graduation Project: (6 compulsory credit hours), as follows",
+      "title_ar": "ج-مشروع التخرج: (6) ساعات اجبارية كالتالي",
+      "total_credit_hours_as_printed": 6,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "GP441"
+      ]
+    },
+    {
+      "id": "g12",
+      "title_en": "Fourth: Field Training (2 credit hours), course code TR301",
+      "title_ar": "رابعا: التدريب الميداني: (2) ساعة معتمدة كود التدريب: TR301",
+      "total_credit_hours_as_printed": 2,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "TR301"
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "code": "HU101",
+      "name_en": "Introduction to quality assurance",
+      "name_ar": "مدخل الى علم الجودة",
+      "credit_hours": 0,
+      "lecture_hours": 1,
+      "lab_or_tutorial_hours": null,
+      "course_type": "I",
+      "requirement_group_id": "g1",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Quality Assurance is a process of ensuring that all the products and services provided by an organization meet the set standards of quality. It is a systematic approach to ensure that all the activities related to production and service delivery are carried out in accordance with the established quality standards. Quality assurance involves activities such as planning, monitoring, testing, auditing, and reporting to ensure that the products and services meet the required quality standards. Quality assurance also includes corrective actions when necessary to ensure that any non-conformities are addressed in a timely manner. Quality assurance is an important part of any organization’s operations as it helps to ensure customer satisfaction and product reliability.",
+      "description_ar": null,
+      "pages": [
+        0,
+        24,
+        31
+      ]
+    },
+    {
+      "code": "HU102",
+      "name_en": "Social issue",
+      "name_ar": "القضايا المجتمعية",
+      "credit_hours": 0,
+      "lecture_hours": 1,
+      "lab_or_tutorial_hours": null,
+      "course_type": "I",
+      "requirement_group_id": "g1",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Citizenship Issue - Globalization- Population Issue - Violence Against Woman-Culture of Tolerance & Acceptance -Anti-Corruption -Digital Media Literacy-Societal Issues in Arabic",
+      "description_ar": null,
+      "pages": [
+        0,
+        24,
+        31
+      ]
+    },
+    {
+      "code": "HU111",
+      "name_en": "Technical Report Writing",
+      "name_ar": "كتابة التقارير الفنية",
+      "credit_hours": 2,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": null,
+      "course_type": "I",
+      "requirement_group_id": "g2",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The basic rudiments of report writing; The rationale for report writing; the structure of reports; and such details as physical appearance and linguistic style; In addition to writing reports; student will also be given supplementary exercises as well as applied project to enhance their general writing skills",
+      "description_ar": null,
+      "pages": [
+        1,
+        24,
+        32
+      ]
+    },
+    {
+      "code": "HU112",
+      "name_en": "Creative Thinking & Communication Skills",
+      "name_ar": "التفكير الإبداعي ومهارات الاتصال",
+      "credit_hours": 2,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": null,
+      "course_type": "I",
+      "requirement_group_id": "g2",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Meta-cognition (thinking about thinking) – Edward do Bono's CoRT (cognitive research trust) program of learning thinking – Vertical and lateral thinking approaches – Creative thinking tools like Brainstorming, Tony Buzan's Mind mapping and Edward do Bono's Six Thinking hats. Theories of communication – How to translate theories into complete strategies to communicate with diverse audience – Written Communications: Memoranda, Letters, Executive summaries, Business and research reports – Oral Communications: Listening, Presentation skills, Interviewing, Conducting meetings, Interpersonal communication – Negotiation – Intercultural communication – Importance of communication in team building.",
+      "description_ar": null,
+      "pages": [
+        1,
+        24,
+        32
+      ]
+    },
+    {
+      "code": "HU121",
+      "name_en": "Professionalism and Ethics",
+      "name_ar": "الأخلاق والمهنية",
+      "credit_hours": 2,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": null,
+      "course_type": "I",
+      "requirement_group_id": "g3",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course covers the following topics such as critical examination of ethical problems associated with computer science and engineering – legal and quasi-legal (i.e. policy and regulative) issues – Process of ethical decision-making – Privacy and confidentiality – Computer crime – Professional codes and responsibilities – Software piracy – Impact of computers on society",
+      "description_ar": null,
+      "pages": [
+        2,
+        33
+      ]
+    },
+    {
+      "code": "HU122",
+      "name_en": "Fundamentals of Project Management",
+      "name_ar": "أساسيات إدارة المشروعات",
+      "credit_hours": 2,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": null,
+      "course_type": "I",
+      "requirement_group_id": "g3",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course covers the following topics such as Evaluation, selection, and organization of technical projects. Concepts of the network-based project management methodology. Network development. Project planning, scheduling, and control. Project cost management. Resource constrained projects. A case study approach is adopted during the course. Commercial software packages will be used throughout the course. The course will also introduce some contemporary project management subjects such as: e-projects, and Intelligent project management. Introduction to Project Management Body of Knowledge (PMBOK) and project management systems. Pricing and estimating. Project risk management. Managing multiple projects and enterprise project management. Effects of concurrent engineering. Critical chain project management. Dependency structure matrix. Object oriented project management",
+      "description_ar": null,
+      "pages": [
+        2,
+        33
+      ]
+    },
+    {
+      "code": "HU123",
+      "name_en": "Selected Topics in Humanities",
+      "name_ar": "موضوعات مختارة في الإنسانيات",
+      "credit_hours": 2,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": null,
+      "course_type": "I",
+      "requirement_group_id": "g3",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course aims at introducing students to interesting topics in humanities that need to be identified in a responsive manner to current time.",
+      "description_ar": null,
+      "pages": [
+        2,
+        33,
+        34
+      ]
+    },
+    {
+      "code": "HU124",
+      "name_en": "Marketing and Sales",
+      "name_ar": "تسويق ومبيعات",
+      "credit_hours": 2,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": null,
+      "course_type": "I",
+      "requirement_group_id": "g3",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course covers the following topics Define marketing; Marketing process; Market analysis: customer base; competition; Best practices and lessons learned; Business research and forecasting tools and techniques; Trend analysis: economics; social; political; environmental; technology; Technology assessment practices and techniques; Presentation skills; Sales and advertising practices; Customer satisfaction strategies; Marketing and branding techniques; Product portfolio analysis; Global trade and international operations; Pricing strategies. Managing marketing through customer relationships; social responsibility; marketing ethics. It emphasizes E-Commerce Application and Implementation through Business Models and Technology Essentials.",
+      "description_ar": null,
+      "pages": [
+        2,
+        34
+      ]
+    },
+    {
+      "code": "HU125",
+      "name_en": "Fundamentals of Economics",
+      "name_ar": "أساسيات الاقتصاد",
+      "credit_hours": 2,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": null,
+      "course_type": "I",
+      "requirement_group_id": "g3",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course covers the following topics Concept of economics - the economic problem. Theory of demand including utility theory, theory of production, theory of cost, theory of firm including pricing theory - Economics of education - Economics of science and technology - Economics of automation including computerization.",
+      "description_ar": null,
+      "pages": [
+        2,
+        34
+      ]
+    },
+    {
+      "code": "MA111",
+      "name_en": "Calculus",
+      "name_ar": "التفاضل والتكامل",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "II",
+      "requirement_group_id": "g4",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course contains an Introduction to differential calculus of functions of one variable. Review of elementary functions (including exponentials and logarithms), limits, rates of change, the derivative and its properties, applications of the derivative. Prerequisites: trigonometry, advanced algebra, and analysis of elementary functions (including exponentials and logarithms), The definite integral, Riemann sums, antiderivatives, the Fundamental Theorem of Calculus, and the Mean Value. Theorem for integrals. Integration by substitution and by parts. Area between curves, and volume by slices, washers; and shells. Initial-value problems, exponential and logistic models, direction fields, and parametric curves. Also, Review of limit rules. Sequences, functions, limits at infinity, and comparison of growth of functions, Review of integration rules, integrating rational functions, and improper integrals. Infinite series, special examples, convergence and divergence tests (limit comparison and alternating series tests). Power series and interval of convergence, Taylor polynomials, Taylor series and applications",
+      "description_ar": null,
+      "pages": [
+        3,
+        24,
+        35
+      ]
+    },
+    {
+      "code": "MA112",
+      "name_en": "Discrete Mathematics",
+      "name_ar": "تراكيب محددة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "II",
+      "requirement_group_id": "g4",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course covers the following topics: Sets, Venn Diagrams, Set Memberships of tables, Laws of set Theory, Partitions of sets, Power sets, Propositions and logical operations, Truth tables, Equivalence, Implications, Laws of Logic, Mathematical Induction and Quantifiers, Relations, paths and diagraphs, properties and types of binary relations, Manipulation of relations, closures, Warshall's algorithm, Equivalence and Partial Ordered relations, Posets and Hasse diagram, Lattice, Monoids, Semigroups and groups, Product and Quotients of algebraic structures, Isomorphism, Homomorphism, automorphism, Normal Subgroups, Codes and group codes, Rings, integral Domains and fields, Ring Homomorphism, algorithms, induction and recursion ; relations and functions ; Graphs , lattices, number systems and codes , Boolean algebra. Topics include propositional logic, digital logic, elementary number theory, and the fundamentals of counting.",
+      "description_ar": null,
+      "pages": [
+        3,
+        24,
+        35,
+        36
+      ]
+    },
+    {
+      "code": "MA113",
+      "name_en": "Linear Algebra",
+      "name_ar": "الجبر الخطي",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "II",
+      "requirement_group_id": "g4",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course covers the following topics: linear spaces, transformations, matrices, eigenvalues, eigenvectors, and linear operators, orthogonality, linear independence, matrix algebra, as well as applications: least squares, linear regression, Markov chains and singular value decomposition.",
+      "description_ar": null,
+      "pages": [
+        3,
+        24,
+        36
+      ]
+    },
+    {
+      "code": "PH111",
+      "name_en": "Introductory Electronics",
+      "name_ar": "مبادئ الإلكترونيات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "II",
+      "requirement_group_id": "g4",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course introduces an Overview of electronic circuits and applications. Electrical quantities and their measurement, including operation of the oscilloscope. Basic models of electronic components including resistors, capacitors, inductors, and operational amplifiers.",
+      "description_ar": null,
+      "pages": [
+        3,
+        24,
+        36
+      ]
+    },
+    {
+      "code": "PH112",
+      "name_en": "Mechanics, Electricity and Magnetism",
+      "name_ar": "ميكانيكا الكهرومغناطيسية",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "II",
+      "requirement_group_id": "g4",
+      "prerequisites": [
+        {
+          "code": "PH111",
+          "name_en": "Introductory Electronics",
+          "name_ar": "مبادئ الإلكترونيات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course covers the following topics as How are motions of objects in the physical world determined by laws of physics? Students learn to describe the motion of objects (kinematics) and then understand why motions have the form they do (dynamics). Emphasis on how the important physical principles in mechanics, such as conservation of momentum and energy for translational and rotational motion, follow from just three laws of nature: Newton's laws of motion. Distinction made between fundamental laws of nature and empirical rules that are useful approximations for more complex physics. Problems drawn from examples of mechanics in everyday life. Skills developed in verifying that derived results satisfy criteria for correctness, such as dimensional consistency and expected behavior in limiting cases. Also, What is electricity? What is magnetism? How are they related? How do these phenomena manifest themselves in the physical world? The theory of electricity and magnetism, as codified by Maxwell's equations, underlies much of the observable universe. Students develop both conceptual and quantitative knowledge of this theory. Topics include electrostatics; magnetostatics; simple AC and DC circuits involving capacitors, inductors, and resistors; integral form of Maxwell's equations; electromagnetic waves. Principles illustrated in the context of modern technologies",
+      "description_ar": null,
+      "pages": [
+        3,
+        24,
+        37
+      ]
+    },
+    {
+      "code": "MA114",
+      "name_en": "Probability and Statistics",
+      "name_ar": "احصاء واحتمالات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "II",
+      "requirement_group_id": "g4",
+      "prerequisites": [
+        {
+          "code": "MA111",
+          "name_en": "Calculus",
+          "name_ar": "التفاضل والتكامل"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course covers the topics include counting and combinatorics, random variables, conditional probability, independence, distributions; expectation, point estimation, and limit theorems. Applications of probability in computer science including machine learning and the use of probability in the analysis of algorithms. Statistical tools for modern data analysis. Topics include regression and prediction, elements of the analysis of variance; bootstrap, and cross- validation. Emphasis is on conceptual rather than theoretical understanding. Applications to social/biological sciences.",
+      "description_ar": null,
+      "pages": [
+        4,
+        24,
+        37,
+        38
+      ]
+    },
+    {
+      "code": "MA211",
+      "name_en": "Mathematical Foundations of Computing",
+      "name_ar": "الأسس الرياضية للحوسبة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "II",
+      "requirement_group_id": "g4",
+      "prerequisites": [
+        {
+          "code": "MA112",
+          "name_en": "Discrete Mathematics",
+          "name_ar": "تراكيب محددة"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course covers the following topics: formal mathematical proof writing, propositional and first-order logic, set theory, binary relations; functions (injections, surjections, and bijections), cardinality, basic graph theory, the pigeonhole principle, mathematical induction, finite automata, regular expressions, the Myhill-Nerode theorem, context-free grammars, Turing machines; decidable and recognizable languages, self-reference and undecidability, verifiers, and the P versus NP question",
+      "description_ar": null,
+      "pages": [
+        4,
+        26,
+        38
+      ]
+    },
+    {
+      "code": "MA121",
+      "name_en": "Differential Calculus",
+      "name_ar": "حساب التفاضل",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "II",
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": "MA111",
+          "name_en": "Calculus",
+          "name_ar": "التفاضل والتكامل"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Topics include unconstrained optimization via gradients and Hessians (used for energy minimization in physics and chemistry), constrained optimization (via Lagrange multipliers, crucial in economics), gradient descent and the multivariable Chain Rule (which underlie many machine learning algorithms, such as backpropagati0fi), and Newton’s method (a crucial part of how GPS works).",
+      "description_ar": null,
+      "pages": [
+        5,
+        40
+      ]
+    },
+    {
+      "code": "MA122",
+      "name_en": "Ordinary Differential Equations with Linear Algebra",
+      "name_ar": "المعادلات التفاضلية والجبر الخطي",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "II",
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": "MA111",
+          "name_en": "Calculus",
+          "name_ar": "التفاضل والتكامل"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Ordinary differential equations and initial value problems, systems of linear differential equations with constant coefficients, applications of second-order equations to oscillations, matrix exponentials, Laplace transforms, stability of non-linear systems and phase plane analysis, numerical methods",
+      "description_ar": null,
+      "pages": [
+        5,
+        6,
+        40
+      ]
+    },
+    {
+      "code": "MA123",
+      "name_en": "Applied Matrix Theory",
+      "name_ar": "نظرية المصفوفة التطبيقية",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "II",
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": "MA113",
+          "name_en": "Linear Algebra",
+          "name_ar": "الجبر الخطي"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Linear algebra for applications in science and engineering: orthogonality, projections, spectral theory for symmetric matrices, the singular value decomposition, the QR decomposition, least-squares, the condition number of a matrix, algorithms for solving linear systems",
+      "description_ar": null,
+      "pages": [
+        6,
+        40
+      ]
+    },
+    {
+      "code": "MA124",
+      "name_en": "Introduction to Combinatorics and its Applications",
+      "name_ar": "مقدمة في التوافقية وتطبيقاتها",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "II",
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": "MA112",
+          "name_en": "Discrete Mathematics",
+          "name_ar": "تراكيب محددة"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Topics: graphs, trees (Cayley t s Theorem, application to phylogeny), eigenvalues, basic enumeration (permutations; Stirling and Bell numbers), recurrences, generating functions, basic asymptotic.",
+      "description_ar": null,
+      "pages": [
+        6,
+        40,
+        41
+      ]
+    },
+    {
+      "code": "MA125",
+      "name_en": "Applied Group Theory",
+      "name_ar": "نظرية المجموعة التطبيقية",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "II",
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": "MA113",
+          "name_en": "Linear Algebra",
+          "name_ar": "الجبر الخطي"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Applications of the theory of groups. Topics: elements of group theory, groups of symmetries, matrix groups; group actions, and applications to combinatorics and computing. Applications: rotational symmetry groups; the study of the Platonic solids, crystallographic groups and their applications in chemistry and physics.",
+      "description_ar": null,
+      "pages": [
+        6,
+        41
+      ]
+    },
+    {
+      "code": "MA126",
+      "name_en": "Applied Number Theory and Field Theory",
+      "name_ar": "نظرية الأعداد التطبيقية ونظرية المجال",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "II",
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": "MA112",
+          "name_en": "Discrete Mathematics",
+          "name_ar": "تراكيب محددة"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Number theory and its applications to modern cryptography. Topics: congruences, finite fields, primality testing and factorization, public key cryptography, error correcting codes, and elliptic curves, emphasizing algorithms",
+      "description_ar": null,
+      "pages": [
+        6,
+        41
+      ]
+    },
+    {
+      "code": "MA127",
+      "name_en": "Continuous Mathematical Methods",
+      "name_ar": "الطرق الرياضية المستمرة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "II",
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": "MA111",
+          "name_en": "Calculus,",
+          "name_ar": "التفاضل والتكامل"
+        },
+        {
+          "code": "MA113",
+          "name_en": "Linear Algebra",
+          "name_ar": "الجبر الخطي"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Numerical approaches to the continuous mathematics used in computer vision and robotics with emphasis on machine and deep learning. The course will focus on the underlying mathematical methods including computational linear algebra and optimization, as well as special topics such as automatic differentiation via backward propagation, momentum methods from ordinary differential equations, CNNs, RNNs, etc.",
+      "description_ar": null,
+      "pages": [
+        7,
+        41
+      ]
+    },
+    {
+      "code": "MA128",
+      "name_en": "Vector Calculus for Engineers",
+      "name_ar": "حساب التفاضل المتجهة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "II",
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": "MA111",
+          "name_en": "Calculus",
+          "name_ar": "التفاضل والتكامل"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Computation and visualization using MATLAB. Differential vector calculus: analytic geometry in space, functions of several\\ variables, partial derivatives, gradient, unconstrained maxima and minima, Lagrange multipliers. Introduction to linear algebra: matrix operations, systems of algebraic equations, methods of solution and applications, vector calculus: multiple integrals in Cartesian, cylindrical, and spherical coordinates, line integrals, scalar potential; surface integrals, Green's, divergence, and Stokes l theorems. Examples and applications drawn from various engineering fields",
+      "description_ar": null,
+      "pages": [
+        7,
+        41,
+        42
+      ]
+    },
+    {
+      "code": "MA129",
+      "name_en": "Introduction to Scientific Computing",
+      "name_ar": "مقدمة في الحوسبة العلمية",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "II",
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": "MA111",
+          "name_en": "Calculus,",
+          "name_ar": "التفاضل والتكامل"
+        },
+        {
+          "code": "MA113",
+          "name_en": "Linear Algebra",
+          "name_ar": "الجبر الخطي"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Introduction to Scientific Computing Numerical computation for mathematical, computational, physical sciences and engineering: error analysis, floating-point arithmetic, nonlinear equations, numerical solution of systems of algebraic equations, banded matrices, least squares, unconstrained optimization, polynomial interpolation; numerical differentiation and integration, numerical solution of ordinary differential equations, truncation error; numerical stability for time dependent problems and stiffness.",
+      "description_ar": null,
+      "pages": [
+        7,
+        42
+      ]
+    },
+    {
+      "code": "CS111",
+      "name_en": "Structured Programming",
+      "name_ar": "برمجة هيكلية",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "III",
+      "requirement_group_id": "g6",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Structured program development: problem solving decision structure – repetition structures – Top-down and stepwise refinement – Subprograms: Procedures and functions – Structured data types: one/two-dimension arrays –strings – Dynamic data structures (pointers) – Recursion.",
+      "description_ar": null,
+      "pages": [
+        8,
+        24,
+        43
+      ]
+    },
+    {
+      "code": "CS112",
+      "name_en": "Object Oriented Programming",
+      "name_ar": "برمجة شيئية",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "III",
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": "CS111",
+          "name_en": "Structured Programming",
+          "name_ar": "برمجة هيكلية"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Concepts of object-oriented programming – use of classes – fundamentals of object-oriented design- Encapsulation – Data Abstraction – Polymorphism –and Inheritance – analysis of algorithms – basic searching and sorting techniques.",
+      "description_ar": null,
+      "pages": [
+        8,
+        24,
+        43
+      ]
+    },
+    {
+      "code": "CS113",
+      "name_en": "Logic Design",
+      "name_ar": "تصميم منطقي",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "III",
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": "PH111",
+          "name_en": "Introductory Electronics",
+          "name_ar": "مبادئ الإلكترونيات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Basic logic concepts: Logic states – number systems – Boolean algebra – basic logical operations – gates and truth tables. Combinational logic: Minimization techniques – multiplexers and de-multiplexers – encoders – decoders – adders and subtractors – comparators – programmable logic arrays and memories – design with MSI – logic families – tri-state devices. Sequential logic: Flip flops– mono-stable multi-vibrators – latches and registers – Counters",
+      "description_ar": null,
+      "pages": [
+        8,
+        24,
+        43
+      ]
+    },
+    {
+      "code": "CS211",
+      "name_en": "Data Structures & algorithms",
+      "name_ar": "الخوارزميات وهياكل البيانات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "III",
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": "CS112",
+          "name_en": "Object Oriented Programming",
+          "name_ar": "برمجة شيئية"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Binary tree – binary search tree – balanced tree – simple graphs – and hash tables. Quadratic and sub-quadratic linear sorting algorithms – asymptotic complexity. (e.g., quick sort – merge sort – heap sort – insertion sort – selection sort and count Built-in data structures. Stacks – queues – linked lists – and tree structures. Sorting algorithms – searching algorithms – and hashing. Abstract data types (ADT). Algorithm concept: computational analysis and complexity. Design methods –divide and conquer – backtracking – binary search – merge sort – quick sort –selection – matrix multiplication – the greedy method. Dynamic programming: shortest paths – optimal search trees. Backtracking. NP-hard and NP-complete problems.",
+      "description_ar": null,
+      "pages": [
+        8,
+        26,
+        43,
+        44
+      ]
+    },
+    {
+      "code": "CS212",
+      "name_en": "Introduction to Software Engineering",
+      "name_ar": "مقدمة في هندسة البرمجيات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "III",
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": "CS111",
+          "name_en": "Structured Programming",
+          "name_ar": "برمجة هيكلية"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course covers essential topics such as: Software crisis – Software process models – Agile software development – Analysis – Requirements engineering – Use case model – Design principles –UML – Tools and Methods – Basic design patterns – Introduction to testing –Unit testing – Version control",
+      "description_ar": null,
+      "pages": [
+        9,
+        26,
+        44
+      ]
+    },
+    {
+      "code": "CS213",
+      "name_en": "Introduction to Database Systems",
+      "name_ar": "مقدمة في نظم قواعد البيانات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "III",
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": "CS211",
+          "name_en": "Data Structures & algorithms",
+          "name_ar": "الخوارزميات وهياكل البيانات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This main objective of this course is to provide students with the concepts of relational database systems. Major topics of this course include: Evolution of database management systems, Relational data model, Relational database design, Structured Query Language (SQL), Entity-Relationship (E-R) modeling and design, Functional dependencies and normalization, Physical data Storage and File Organization. Also, to provide students with an in-depth understanding of the design, management, and implementation of database systems. Additionally, it provides the administration features of any RDBMS. Major topics of this course include: Review of Relational Algebra, Database Architectures, Indexing and Hashing, Query Processing and Optimization, Physical Database Design, Database Tuning, Transaction Processing, Concurrency Control, Database Recovery, Database Security and Authorization",
+      "description_ar": null,
+      "pages": [
+        9,
+        26,
+        44,
+        45
+      ]
+    },
+    {
+      "code": "CS214",
+      "name_en": "Operating Systems",
+      "name_ar": "نظم التشغيل",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "III",
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": "CS211",
+          "name_en": "Data Structures & algorithms",
+          "name_ar": "الخوارزميات وهياكل البيانات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Operating systems design and implementation. Types of operating systems- Basic structure; synchronization and communication mechanisms; implementation of processes, process management, scheduling, and protection; memory organization and management, including virtual memory; I/O device management, secondary storage, and file systems .",
+      "description_ar": null,
+      "pages": [
+        9,
+        26,
+        45
+      ]
+    },
+    {
+      "code": "CS215",
+      "name_en": "Digital Image Processing",
+      "name_ar": "معالجة الصور الرقمية",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "III",
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": "MA111",
+          "name_en": "Calculus,",
+          "name_ar": "التفاضل والتكامل"
+        },
+        {
+          "code": "MA113",
+          "name_en": "Linear Algebra",
+          "name_ar": "الجبر الخطي"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Image sampling and quantization color, point operations, segmentation, morphological image processing, linear image filtering and correlation, image transforms, Eigen images, multiresolution image processing, noise reduction and restoration, feature extraction and recognition tasks, image registration. Emphasis is on the general principles of image processing",
+      "description_ar": null,
+      "pages": [
+        9,
+        26,
+        45
+      ]
+    },
+    {
+      "code": "CS311",
+      "name_en": "Computer Networks",
+      "name_ar": "شبكات الحاسب",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "III",
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": "CS112",
+          "name_en": "Object Oriented Programming",
+          "name_ar": "برمجة شيئية"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Principles and practice. Structure and components of computer networks, packet switching, layered architectures. Applications: web/http, voice-over-IP, p2p file sharing and socket programming. Reliable transport: TCP/IP, reliable transfer, flow control, and congestion control. The network layer: names and addresses, routing. Local area networks: Ethernet and switches. Wireless networks and network security .",
+      "description_ar": null,
+      "pages": [
+        9,
+        28,
+        46
+      ]
+    },
+    {
+      "code": "CS221",
+      "name_en": "Programming for Data Science",
+      "name_ar": "البرمجة لعلوم البيانات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "III",
+      "requirement_group_id": "g7",
+      "prerequisites": [
+        {
+          "code": "CS112",
+          "name_en": "Object Oriented Programming",
+          "name_ar": "برمجة شيئية"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The goal of becoming proficient in the scientific computing and data science stack. Technologies covered include NumPy, SciPy, Pandas, Scikit-learn, and others. Topics will be chosen from Linear Algebra, Optimization; Machine Learning, and Data Science",
+      "description_ar": null,
+      "pages": [
+        10,
+        47
+      ]
+    },
+    {
+      "code": "CS222",
+      "name_en": "Introduction to Human-Computer Interaction Design",
+      "name_ar": "مقدمة في تصميم التفاعل بين الإنسان والحاسوب",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "III",
+      "requirement_group_id": "g7",
+      "prerequisites": [
+        {
+          "code": "CS112",
+          "name_en": "Object Oriented Programming",
+          "name_ar": "برمجة شيئية"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Introduces fundamental methods and principles for designing, implementing, and evaluating user interfaces. Topics: user-centered design, rapid prototyping, experimentation, direct manipulation, cognitive principles, visual design, social software, software tools",
+      "description_ar": null,
+      "pages": [
+        10,
+        47
+      ]
+    },
+    {
+      "code": "CS223",
+      "name_en": "Parallel Computing",
+      "name_ar": "الحوسبة المتوازية",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "III",
+      "requirement_group_id": "g7",
+      "prerequisites": [
+        {
+          "code": "CS211",
+          "name_en": "Data Structures& algorithms",
+          "name_ar": "هياكل البيانات والخوارزميات"
+        },
+        {
+          "code": "CS113",
+          "name_en": "Logic design",
+          "name_ar": "تصميم منطقي"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Introduction to parallelism and parallel programming. Most new computer architectures are parallel; programming these machines requires knowledge of the basic issues of and techniques for writing parallel software Topics: varieties of parallelism in current hardware (e.g., fast networks, multicore, accelerators such as GPUs, vector instruction sets); importance of locality, implicit vs. explicit parallelism, shared vs. non-shared memory, synchronization mechanisms (locking, atomicity, transactions, barriers), and parallel programming models (threads, data parallel/streaming, MapReduce, Apache Spark, SPMD, message passing, SIMT, transactions, and nested parallelism)",
+      "description_ar": null,
+      "pages": [
+        10,
+        47
+      ]
+    },
+    {
+      "code": "CS224",
+      "name_en": "Mining Massive Data Sets",
+      "name_ar": "التنقيب عن البيانات الضخمة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "III",
+      "requirement_group_id": "g7",
+      "prerequisites": [
+        {
+          "code": "CS211",
+          "name_en": "Data Structures& algorithms",
+          "name_ar": "هياكل البيانات والخوارزميات"
+        },
+        {
+          "code": "MA123",
+          "name_en": "Linear Algebra",
+          "name_ar": "الجبر الخطي"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Availability of massive datasets is revolutionizing science and industry. This course discusses data mining and machine learning algorithms for analyzing very large amounts of data. The focus is on algorithms and systems for mining big data. Topics include: Big data systems (Hadoop, Spark, Hive); Link Analysis (PageRank, spam detection, hubs-and- authorities); Similarity search (locality-sensitive hashing, shingling, manhating, random hyperplanes); Stream data processing; Analysis of social-network graphs; Association rules; Dimensionality reduction (UI/; SVD, and CUR decompositions); Algorithms for very-large- scale mining (clustering, nearest-neighbor search); Large-scale machine learning (gradient descent, support-vector machines, classification, and regression); Submodular function optimization; Computational advertising",
+      "description_ar": null,
+      "pages": [
+        11,
+        47,
+        48
+      ]
+    },
+    {
+      "code": "CS225",
+      "name_en": "Introduction to Computer Sound",
+      "name_ar": "مقدمة في صوتيات الحاسب",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "III",
+      "requirement_group_id": "g7",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Digital signal",
+          "name_ar": null
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Core mathematics and methods for computer sound with applications to computer science. Background on digital signal processing; time- and frequency-domain methods. Project-focused exploration of computer sound areas: fundamentals of sound analysis & synthesis, robotics and learning (sound features, filter banks & deep learning, perception; localization, tracking, manipulation), speech (recognition, synthesis), virtual and augmented reality (3D naturalization; HRTFs, reverberation), computational acoustics (wave simulation, physics-based modeling, animation sound); computer music (music synthesis, instrument modeling, audio effects, historical aspects), games (game audio, music and sound design, middleware), hardware acceleration (architectures, codecs, synthesizers).",
+      "description_ar": null,
+      "pages": [
+        11,
+        48
+      ]
+    },
+    {
+      "code": "CS226",
+      "name_en": "Introduction to Optimization",
+      "name_ar": "مقدمة في الامثلية",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "III",
+      "requirement_group_id": "g7",
+      "prerequisites": [
+        {
+          "code": "MA111",
+          "name_en": "Calculus",
+          "name_ar": "التفاضل والتكامل"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Optimization theory and modeling. The role of prices, duality, optimality conditions, and algorithms in finding and recognizing solutions. Perspectives: problem formulation, analytical theory, computational methods, and recent applications in engineering, finance, and economics. Theories: finite dimensional derivatives; convexity, optimality; duality, and sensitivity. Methods: simplex and interior-point, gradient, Newton, and barrier.",
+      "description_ar": null,
+      "pages": [
+        11,
+        48
+      ]
+    },
+    {
+      "code": "AI211",
+      "name_en": "Artificial Intelligence: Principles and Techniques",
+      "name_ar": "الذكاء الاصطناعي: المبادئ والتقنيات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g8",
+      "prerequisites": [
+        {
+          "code": "CS211",
+          "name_en": "Data Structures & algorithms,",
+          "name_ar": "هياكل البيانات والخوارزميات"
+        },
+        {
+          "code": "MA114",
+          "name_en": "Probability & Statistics",
+          "name_ar": "الاحتمالات والإحصاء"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Artificial intelligence (Al) has had a huge impact in many areas, including medical diagnosis, speech recognition, robotics, web search, advertising, and scheduling. This course focuses on the foundational concepts that drive these applications. In short, Al is the mathematics of making good decisions given incomplete information (hence the need for probability) and limited computation (hence the need for algorithms). Specific topics include search, constraint satisfaction, game playing, Markov decision processes, graphical models, machine learning, and logic",
+      "description_ar": null,
+      "pages": [
+        12,
+        26,
+        49
+      ]
+    },
+    {
+      "code": "AI212",
+      "name_en": "Introduction to Machine Learning",
+      "name_ar": "مقدمة في تعلم الآلة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g8",
+      "prerequisites": [
+        {
+          "code": "MA114",
+          "name_en": "Probability & Statistics",
+          "name_ar": "الاحتمالات والإحصاء"
+        },
+        {
+          "code": "MA113",
+          "name_en": "Linear algebra",
+          "name_ar": "الجبر الخطي"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Topics: statistical pattern recognition, linear and non-linear regression, non-parametric methods, exponential family, GLMs, support vector machines, kernel methods, model/feature selection, learning theory, VC dimension, clustering, density estimation, EM, dimensionality reduction, ICA, PCA, reinforcement learning and adaptive control Markov decision processes, approximate dynamic programming, and policy search.",
+      "description_ar": null,
+      "pages": [
+        12,
+        26,
+        49
+      ]
+    },
+    {
+      "code": "AI213",
+      "name_en": "Cyber security fundamentals",
+      "name_ar": "أساسيات الأمن السيبراني",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g8",
+      "prerequisites": [
+        {
+          "code": "MA113",
+          "name_en": "Linear algebra",
+          "name_ar": "الجبر الخطي"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The Cybersecurity Fundamentals Online Course provides learners with principles of data and technology that frame and define cybersecurity. Learners gain insight into the importance of cybersecurity and the integral role of cybersecurity professionals. The interactive, self-guided format provides a dynamic learning experience where users can explore foundational cybersecurity principles, security architecture, risk management, attacks, incidents, and emerging IT and IS technologies.",
+      "description_ar": null,
+      "pages": [
+        12,
+        26,
+        49
+      ]
+    },
+    {
+      "code": "AI214",
+      "name_en": "Data science and analytics",
+      "name_ar": "علم البيانات والتحليلات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g8",
+      "prerequisites": [
+        {
+          "code": "MA114",
+          "name_en": "Probability & Statistics,",
+          "name_ar": "الاحتمالات والإحصاء"
+        },
+        {
+          "code": "AI212",
+          "name_en": "Introduction to Machine Learning",
+          "name_ar": "مقدمة في تعلم الآلة"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Data Science & Analytics focuses on new ways to capture and understand data from the world around us. It helps us make better decisions for people, communities, and industry. The BSc in Data Science & Analytics at UCC provides an education in data storage, manipulation and interpretation using mathematical sciences and computational methods which assists us solve complex real-world problems. In the first and second year, you will study the mathematical and computational foundations of data science and analytics. During the third year, you begin applying the fundamentals of data science and analytics to real life problems and data. In Spring of third year, you undertake a six-month work placement (paid in most cases) providing an opportunity to apply the knowledge you have learnt in a work-place environment. In the fourth year, you choose specialized modules and undertake an independent project, which enables you to investigate more applied elements of the discipline. Firms specializing in analytics, financial services and consulting, and governmental agencies to name but a few are currently seeking graduates with data analytics skills to fill a range of positions.",
+      "description_ar": null,
+      "pages": [
+        13,
+        26,
+        50
+      ]
+    },
+    {
+      "code": "AI311",
+      "name_en": "Introduction to Automata and Complexity Theory",
+      "name_ar": "مقدمة في النظرية الاليه والمعقدة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g8",
+      "prerequisites": [
+        {
+          "code": "MA112",
+          "name_en": "Discrete Mathematics",
+          "name_ar": "تراكيب محددة"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Mathematical introduction to the following questions: What is computation? Given a computational model, what problems can we hope to solve in principle with this model? Besides those solvable in principle, what problems can we hope to efficiently solve? In many cases we can give completely rigorous answers; in other cases, these questions have become major open problems in computer science and mathematics. By the end of this course, students will be able to classify computational problems in terms of their computational complexity (Is the problem regular? Not regular? Decidable? Recognizable? Neither? Solvable in P? NP-complete? PSPACE-complete? etc.)",
+      "description_ar": null,
+      "pages": [
+        13,
+        28,
+        51
+      ]
+    },
+    {
+      "code": "AI312",
+      "name_en": "Introduction to robotics",
+      "name_ar": "مقدمة في علم الروبوتات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g8",
+      "prerequisites": [
+        {
+          "code": "AI211",
+          "name_en": "AI: Principles and Techniques",
+          "name_ar": "الذكاء الاصطناعي: المبادئ والتقنيات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Robotics foundations in modeling, design, planning, and control. Class covers relevant results from geometry, kinematics, statics, dynamics, motion planning, and control, providing the basic methodologies and tools in robotics research and applications. Concepts and models are illustrated through physical robot platforms, interactive robot simulations, and video segments relevant to historical research developments or to emerging application areas in the field.",
+      "description_ar": null,
+      "pages": [
+        13,
+        28,
+        51
+      ]
+    },
+    {
+      "code": "AI313",
+      "name_en": "Logic Programming",
+      "name_ar": "البرمجة المنطقية",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g8",
+      "prerequisites": [
+        {
+          "code": "MA125",
+          "name_en": "Math. Foundations of computing",
+          "name_ar": "الأسس الرياضية للحوسبة"
+        },
+        {
+          "code": "AI211",
+          "name_en": "AI: Principles & Techniques",
+          "name_ar": "الذكاء الاصطناعي: المبادئ والتقنيات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Logic Programming is a style of programming based on symbolic logic. In writing a logic program, the programmer describes the application area of the program (as a set of logical sentences) without reference to the internal data structures or operations of the system executing the program. In this regard, a logic program is more of a specification than an implementation; and logic programs are often called runnable specifications. This course introduces basic logic programming theory, current technology, and examples of common applications, notably deductive databases, logical spreadsheets, enterprise management, computational law, and game playing.",
+      "description_ar": null,
+      "pages": [
+        13,
+        28,
+        51
+      ]
+    },
+    {
+      "code": "AI314",
+      "name_en": "Deep Learning",
+      "name_ar": "التعلم العميق",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g8",
+      "prerequisites": [
+        {
+          "code": "MA111",
+          "name_en": "Calculus",
+          "name_ar": "التفاضل والتكامل"
+        },
+        {
+          "code": "MA114",
+          "name_en": "Probability & Statistics,",
+          "name_ar": "الاحتمالات والإحصاء"
+        },
+        {
+          "code": "CS111",
+          "name_en": "structured programming,",
+          "name_ar": "البرمجة الهيكلية"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Deep Learning is one of the most highly sought-after skills in Al. We will help you become good at Deep Learning. In this course, you will learn the foundations of Deep Learning, understand how to build neural networks, and learn how to lead successful machine learning projects. You will learn about Convolutional networks, RNNs, LSTM, Adam, Dropout; Batch Norm, Xavier/He initialization, and more. You will work on case studies from healthcare, autonomous driving, sign language reading, music generation, and natural language processing. You will master not only the theory, but also see how it is applied in industry",
+      "description_ar": null,
+      "pages": [
+        13,
+        14,
+        28,
+        52
+      ]
+    },
+    {
+      "code": "AI315",
+      "name_en": "Computer Vision",
+      "name_ar": "الرؤية بالحاسب",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g8",
+      "prerequisites": [
+        {
+          "code": "CS215",
+          "name_en": "Digital Image Processing",
+          "name_ar": "معالجة الصور الرقمية"
+        },
+        {
+          "code": "MA114",
+          "name_en": "Probability & Statistics",
+          "name_ar": "الاحتمالات والإحصاء"
+        },
+        {
+          "code": "CS221",
+          "name_en": "Programing for data scientists",
+          "name_ar": "البرمجة لعلماء البيانات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Robots that can navigate space and perform duties, search engines that can index billions of images and videos, algorithms that can diagnose medical images for diseases, or smart cars that can see and drive safely: Lying in the hem of these modern Al applications are computer vision technologies that can perceive, understand and reconstruct the complex visual world. This course is designed for students who are interested in learning about the fundamental principles and important applications of computer vision. Course will introduce several fundamental concepts in computer vision and expose students to several real-world applications, plus guide students through a series of projects such that they will get to implement cutting-edge computer vision algorithms.",
+      "description_ar": null,
+      "pages": [
+        14,
+        28,
+        52
+      ]
+    },
+    {
+      "code": "AI316",
+      "name_en": "Applied Machine Learning",
+      "name_ar": "تعلم الآلة التطبيقي",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g9",
+      "prerequisites": [
+        {
+          "code": "AI212",
+          "name_en": "introduction to machine learning",
+          "name_ar": "مقدمة في تعلم الآلة"
+        },
+        {
+          "code": "AI214",
+          "name_en": "Data science and analytics",
+          "name_ar": "علم البيانات والتحليلات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course covers practical skills and focuses on giving you skills to make these algorithms work. You will learn about commonly used learning techniques including supervised learning algorithms (logistic regression; linear regression, SVM, neural networks/deep learning), unsupervised learning algorithms, K-means), as well as learn about specific applications such as anomaly detection and building recommender systems",
+      "description_ar": null,
+      "pages": [
+        15,
+        28,
+        54
+      ]
+    },
+    {
+      "code": "AI317",
+      "name_en": "Natural Language Processing with Deep Learning",
+      "name_ar": "معالجة اللغة الطبيعية مع التعلم العميق",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g9",
+      "prerequisites": [
+        {
+          "code": "AI212",
+          "name_en": "introduction to machine learning",
+          "name_ar": "مقدمة في تعلم الآلة"
+        },
+        {
+          "code": "AI314",
+          "name_en": "deep learning",
+          "name_ar": "التعلم العميق"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course covers the Methods for processing human language information and the underlying computational properties of natural languages. It also Focus on deep learning approaches: understanding, implementing, training, debugging, visualizing, and extending neural network models for a variety of language understanding tasks. Exploration of natural language tasks ranging from simple word level and syntactic processing to coreference, question answering, and machine translation. Examination of representative papers and systems and completion of a final project applying a complex neural network model to a large-scale NLP problem.",
+      "description_ar": null,
+      "pages": [
+        16,
+        28,
+        54
+      ]
+    },
+    {
+      "code": "AI318",
+      "name_en": "Reinforcement Learning",
+      "name_ar": "التعليم المعزز",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g9",
+      "prerequisites": [
+        {
+          "code": "MA113",
+          "name_en": "Linear Algebra",
+          "name_ar": "الجبر الخطي"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "To realize the dreams and impact of Al requires autonomous systems that learn to make good decisions. Reinforcement learning is one powerful paradigm for doing so, and it is relevant to an enormous range of tasks, including robotics, game playing, consumer modeling and healthcare. This course will briefly cover background on Markov decision processes and reinforcement learning, before focusing on some of the central problems, including scaling up to large domains and the exploration challenge.",
+      "description_ar": null,
+      "pages": [
+        16,
+        28,
+        54
+      ]
+    },
+    {
+      "code": "AI411",
+      "name_en": "Decision Making under Uncertainty (Data Science)",
+      "name_ar": "اتخاذ القرار في ظل عدم اليقين",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g9",
+      "prerequisites": [
+        {
+          "code": "MA114",
+          "name_en": "probability and statistics",
+          "name_ar": "احصاء واحتمالات"
+        },
+        {
+          "code": "CS112",
+          "name_en": "Object Oriented Programming",
+          "name_ar": "برمجة شيئية"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course is designed to increase awareness and appreciation for why uncertainty matters, particularly for aerospace applications. Introduces decision making under uncertainty from a computational perspective and provides an overview of the necessary tools for building autonomous and decision-support systems. Following an introduction to probabilistic models and decision theory, the course will cover computational methods for solving decision problems with stochastic dynamics, model uncertainty, and imperfect state information. Topics include Bayesian networks, influence diagrams, dynamic programming, reinforcement learning, and partially observable Markov decision processes. The course also covers air traffic control, aviation surveillance systems, autonomous vehicles, and robotic planetary exploration.",
+      "description_ar": null,
+      "pages": [
+        17,
+        30,
+        55
+      ]
+    },
+    {
+      "code": "AI412",
+      "name_en": "Representation learning in Computer Vision (Data Science)",
+      "name_ar": "التعلم التمثيلي في الرؤية بالحاسب",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g9",
+      "prerequisites": [
+        {
+          "code": "AI315",
+          "name_en": "Computer vision",
+          "name_ar": "الرؤية بالحاسب"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "A representation performs the task of converting an observation in the real world (e.g. an image, a recorded speech signal, a word in a sentence) into a mathematical form (e.g. a vector). This mathematical form is then used by subsequent steps (e.g. a classifier) to produce the outcome, such as classifying an image or recognizing a spoken word, Forming the proper representation for a task is an essential problem in modern Al. in this course; we focus on the following: • establishing why representations matter, • classical and modern methods of forming representations in Computer Vision, • methods of analyzing and probing representations, • portraying the future landscape of representations with generic and comprehensive Al/vision systems over the horizon, and finally • going beyond computer vision by talking about non-visual representations, such as the ones used in NLP or neuroscience",
+      "description_ar": null,
+      "pages": [
+        17,
+        30,
+        55
+      ]
+    },
+    {
+      "code": "MI311",
+      "name_en": "Advanced Software engineering",
+      "name_ar": "هندسة البرمجيات المتقدمة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g9",
+      "prerequisites": [
+        {
+          "code": "CS212",
+          "name_en": "Introduction to software engineering",
+          "name_ar": "مقدمة في هندسة البرمجيات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course aims to equip students to develop techniques of software-intensive systems through successful requirements engineering, design, testing, maintenance and evolution, and project and quality management. The software Engineering: The software crisis, principles of software engineering, programming-in-the-small vs. programming-in-the-large. Software process: The software lifecycle, the waterfall model and variations, risk-driven approaches, introduction to evolutionary and prototyping approaches, agile process models, system classifications. Project management: Relationship to lifecycle, project planning, project control, project organization, risk management, cost models, configuration management, version control, quality assurance, metrics. Software requirements: Requirements analysis, functional and non- functional requirements elicitation, analysis tools, requirements definition, requirements specification, static and dynamic specifications, requirements review. Software design: Design for reuse, design for change, design notations, design evaluation and validation. Implementation and Maintenance: Programming standards and procedures, modularity, data abstraction, static analysis, unit testing, integration testing, regression testing, verification and validation, tools for testing, fault tolerance. The maintenance problem, the nature of maintenance, planning for maintenance",
+      "description_ar": null,
+      "pages": [
+        17,
+        28,
+        55,
+        56
+      ]
+    },
+    {
+      "code": "MI312",
+      "name_en": "Database Applications Design & Implementation",
+      "name_ar": "تصميم وتنفيذ تطبيقات قواعد البيانات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g9",
+      "prerequisites": [
+        {
+          "code": "CS213",
+          "name_en": "Introduction to database systems",
+          "name_ar": "مقدمة في نظم قواعد البيانات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The primary purpose of this course is to provide you with a level of knowledge that allows you to be an effective manager of relational databases in a business environment, whether public or private. Subjects will include the theory, design, development, and management of modern relational databases. Cases are used to illustrate many of these subject areas. Basic technical skills for the class covers database design and implementation: including entity-relationship modeling, normalization, structured query language, and database management.",
+      "description_ar": null,
+      "pages": [
+        17,
+        28,
+        56
+      ]
+    },
+    {
+      "code": "MI313",
+      "name_en": "Data driven solutions & applications",
+      "name_ar": "الحلول والتطبيقات القائمة على البيانات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g9",
+      "prerequisites": [
+        {
+          "code": "AI214",
+          "name_en": "Data science and analytics",
+          "name_ar": "علم البيانات والتحليلات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The digital economy is powered by data. The future will be AI powered, and data science will be the skillset needed to drive AI. Data science is how we gain new insights to strategic questions. This course provides non-technical leaders and managers with the knowledge and skills to take advantage of data-enabled decision making with the business capabilities of emerging technology and how to leverage it. Student should be Familiar with non-technical business leaders with big data terminology and how to guide leaders identify the value within their own data silos specially for commercial opportunities and operational efficiencies",
+      "description_ar": null,
+      "pages": [
+        18,
+        28,
+        56,
+        57
+      ]
+    },
+    {
+      "code": "MI411",
+      "name_en": "Convolutional Neural Networks for Visual Recognition",
+      "name_ar": "الشبكات العصبية التلافيفية للتعرف البصري",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g9",
+      "prerequisites": [
+        {
+          "code": "AI314",
+          "name_en": "Deep learning",
+          "name_ar": "التعلم العميق"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Computer Vision has become ubiquitous in our society, with applications in search, image understanding, apps, mapping, medicine, drones, and self-driving cars. Core to many of these applications are the tasks of image classification, localization, and detection. This course is a deep dive into details of neural network architectures with a focus on learning end-to-end models for these tasks, particularly image classification students will learn to implement, train, and debug their own neural networks and gain a detailed understanding of cutting-edge research in computer vision. The final assignment will involve training a multi-million parameter convolutional neural network and applying it on the largest image classification dataset.",
+      "description_ar": null,
+      "pages": [
+        18,
+        30,
+        58
+      ]
+    },
+    {
+      "code": "MI412",
+      "name_en": "Embedded and Real-time Systems",
+      "name_ar": "الأنظمة المدمجة والانظمة المتزامنة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g9",
+      "prerequisites": [
+        {
+          "code": "CS314",
+          "name_en": "Operating systems",
+          "name_ar": "نظم التشغيل"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "In the first course, you will build foundational knowledge, core development skills and the practices needed to develop programs for embedded and real-time systems. We will provide code examples during instruction with the goal of helping you develop a complete bare-metal program by the end of the course. You will gain hands-on experience in embedded programming and debugging techniques using a hardware with JTAG-based debug interface. The languages for the course are C and ARM assembly. Use Git as a version control system for coding assignments and projects throughout the course the course will explore the integrated development environment (IDE) for embedded systems. Student will be able to test how software interacts with hardware using registers and I/O and work with memory access, timers and clocks, ports, I/O and peripherals.",
+      "description_ar": null,
+      "pages": [
+        18,
+        30,
+        58
+      ]
+    },
+    {
+      "code": "MI413",
+      "name_en": "Probabilistic Approaches in Artificial Intelligence",
+      "name_ar": "الأساليب الاحتمالية في الذكاء الاصطناعي",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g9",
+      "prerequisites": [
+        {
+          "code": "AI211",
+          "name_en": "Artificial Intelligence: principles and techniques",
+          "name_ar": "الذكاء الاصطناعي: المبادئ والتقنيات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The main outcome of the course is to learn the principles of probabilistic models and deep generative models in Machine Learning and Artificial Intelligence and acquiring skills for using existing tools that implement those principles (probabilistic programming languages). The students will learn the theory of probabilistic modelling, variational inference, probabilistic programming, and deep generative models. They also will be skilled in Model designing, inference and programming with probabilistic models and deep generative models for a certain number of problems.",
+      "description_ar": null,
+      "pages": [
+        18,
+        30,
+        58,
+        59
+      ]
+    },
+    {
+      "code": "MI414",
+      "name_en": "Intelligent games",
+      "name_ar": "الألعاب الذكية",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g9",
+      "prerequisites": [
+        {
+          "code": "CS112",
+          "name_en": "Object Oriented Programming",
+          "name_ar": "برمجة شيئية"
+        },
+        {
+          "code": "AI211",
+          "name_en": "Artificial Intelligence: principles and techniques",
+          "name_ar": "الذكاء الاصطناعي: المبادئ والتقنيات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course explores a vastly broadened perspective on the use of AI in games and playable media: AI as adversary, actor, design assistant, designer, quality assurance tester, data analyst, player, tutor, etc. Combining elements from academic AI and machine learning with industry Game AI techniques, students will develop systems that control non-player characters (NPCs), assist designers in analyzing existing level designs and synthesizing new ones, and statistically model player behavior in a visually comprehensible way.",
+      "description_ar": null,
+      "pages": [
+        19,
+        30,
+        59
+      ]
+    },
+    {
+      "code": "MI307",
+      "name_en": "Computer Vision: From 3D Reconstruction to Recognition",
+      "name_ar": "الرؤية بالحاسب: من إعادة البناء ثلاثي الأبعاد إلى التعرف",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g10",
+      "prerequisites": [
+        {
+          "code": "AI212",
+          "name_en": "Machine Learning",
+          "name_ar": "تعلم الآلة"
+        },
+        {
+          "code": "CS112",
+          "name_en": "Object Oriented Programming",
+          "name_ar": "برمجة شيئية"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course provides an introduction to the concepts and applications in computer vision. Topics include: cameras and projection models. low-level image processing methods such as filtering and edge detection; mid-level vision topics such as segmentation and clustering; shape level vision tasks such as object recognition; scene - reconstruction from stereo, as well as high recognition, face detection and human motion categorization.",
+      "description_ar": null,
+      "pages": [
+        21,
+        60
+      ]
+    },
+    {
+      "code": "AI421",
+      "name_en": "Natural Language Understanding",
+      "name_ar": "معالجه اللغة الطبيعية",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g10",
+      "prerequisites": [
+        {
+          "code": "CS112",
+          "name_en": "Object Oriented Programming",
+          "name_ar": "برمجة شيئية"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course focused on developing systems and algorithms for robust machine understanding of human language. Draws on theoretical concepts from linguistics, natural language processing, and machine learning. Topics include semantics, distributed representations of meaning, relation extraction, semantic parsing, sentiment analysis; and dialogue agents, with special lectures on developing projects, presenting research results, and making connections with industry",
+      "description_ar": null,
+      "pages": [
+        21,
+        60
+      ]
+    },
+    {
+      "code": "MI406",
+      "name_en": "Cyber Security Social Engineering (Cyber Security)",
+      "name_ar": "الهندسة الاجتماعية للأمن السيبراني",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g10",
+      "prerequisites": [
+        {
+          "code": "AI213",
+          "name_en": "Cyber security fundamentals",
+          "name_ar": "أساسيات الأمن السيبراني"
+        },
+        {
+          "code": "CS212",
+          "name_en": "introduction to software engineering",
+          "name_ar": "مقدمة في هندسة البرمجيات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Hacking people is the most effective hacking technique, has the highest success rate and is very difficult to detect and prevent against. Learn how to hack the human firewall and how to protect yourself and your organization against so called social engineering attacks where people get manipulated to do things they usually would not do and companies get way too easy hacked with the support of their own employees without them noticing. The student should understand what Cyber Security Social Engineering is, how it works and how you can protect yourself and your organization against it. He will also learn how humans can easily be manipulated by a social engineer and how to identify and prevent such attacks with a lot of practical examples how hackers and fraudsters try to hack and how to detect and protect against them",
+      "description_ar": null,
+      "pages": [
+        21,
+        60
+      ]
+    },
+    {
+      "code": "MI407",
+      "name_en": "Spoken language processing",
+      "name_ar": "معالجة اللغة المنطوقة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g10",
+      "prerequisites": [
+        {
+          "code": "AI317",
+          "name_en": "Natural Language Processing with Deep Learning",
+          "name_ar": "معالجة اللغة الطبيعية مع التعلم العميق"
+        },
+        {
+          "code": "CS112",
+          "name_en": "object oriented programming",
+          "name_ar": "برمجة شيئية"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course provides an Introduction to spoken language technology with an emphasis on dialogue and conversational systems. Deep learning and other methods for automatic speech recognition, speech synthesis, affect detection, dialogue management, and applications to digital assistants and spoken language understanding systems are also covered..",
+      "description_ar": null,
+      "pages": [
+        22,
+        61
+      ]
+    },
+    {
+      "code": "AI422",
+      "name_en": "Computational Logic (Data Science)",
+      "name_ar": "المنطق الحسابي",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g10",
+      "prerequisites": [
+        {
+          "code": "MA211",
+          "name_en": "Mathematical foundations of computing",
+          "name_ar": "الأسس الرياضية للحوسبة"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Rigorous introduction to Symbolic Logic from a computational perspective. Encoding information in the form of logical sentences. Reasoning with information in this form. Overview of logic technology and its applications - in mathematics; science, engineering, business, law, and so forth. Topics include the syntax and semantics of Propositional Logic; Relational Logic, and Her brand Logic, validity, contingency, satisfiability, logical equivalence, entailment, consistency; natural deduction (Fitch), mathematical induction, resolution, compactness, soundness, completeness",
+      "description_ar": null,
+      "pages": [
+        22,
+        61
+      ]
+    },
+    {
+      "code": "MI428",
+      "name_en": "Selected topics in machine 1-intelligence",
+      "name_ar": "موضوعات مختارة في ذكاء الآلة -١",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g10",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": "اجتياز 60 ساعة",
+      "description_en": "This course aims at introducing students to novel topics in machine intelligence that need to be identified in a responsive manner as technology evolve and develop",
+      "description_ar": null,
+      "pages": [
+        22,
+        61
+      ]
+    },
+    {
+      "code": "MI429",
+      "name_en": "Selected topics in machine 2-intelligence",
+      "name_ar": "موضوعات مختارة في ذكاء الآلة -٢",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": "VI",
+      "requirement_group_id": "g10",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": "اجتياز 60 ساعة",
+      "description_en": "This course aims at introducing students to novel topics in machine intelligence that need to be identified in a responsive manner as technology evolve and develop",
+      "description_ar": null,
+      "pages": [
+        22,
+        61
+      ]
+    },
+    {
+      "code": "GP441",
+      "name_en": "Graduation Project",
+      "name_ar": "مشروع التخرج",
+      "credit_hours": 6,
+      "lecture_hours": null,
+      "lab_or_tutorial_hours": 12,
+      "course_type": null,
+      "requirement_group_id": "g11",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": "اجتياز 96 ساعة",
+      "description_en": "students will This course will continue for two semesters. In the first semester; a group of the underlying problem. In select one of the projects proposed by the department and analyze of the project will be conducted. the second semester; the design and implementation",
+      "description_ar": null,
+      "pages": [
+        23,
+        30,
+        62
+      ]
+    },
+    {
+      "code": "TR301",
+      "name_en": "Field Training",
+      "name_ar": "تدريب ميداني",
+      "credit_hours": 2,
+      "lecture_hours": null,
+      "lab_or_tutorial_hours": null,
+      "course_type": null,
+      "requirement_group_id": "g12",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": null,
+      "description_ar": null,
+      "pages": [
+        23
+      ]
+    }
+  ],
+  "study_plan": [
+    {
+      "level_en": "Level 1 (Machine Intelligence)",
+      "level_ar": "المستوى الأول (ذكاء الآلة)",
+      "semesters": [
+        {
+          "semester_en": "First Semester",
+          "semester_ar": "الفصل الدراسي الأول",
+          "courses": [
+            {
+              "code": "HU101",
+              "name_en": "Quality",
+              "name_ar": "مدخل الي الجودة",
+              "credit_hours": 0
+            },
+            {
+              "code": "HU111",
+              "name_en": "Technical Report Writing",
+              "name_ar": "كتابة التقارير الفنية",
+              "credit_hours": 2
+            },
+            {
+              "code": "MA111",
+              "name_en": "Calculus",
+              "name_ar": "التفاضل والتكامل",
+              "credit_hours": 3
+            },
+            {
+              "code": "MA112",
+              "name_en": "Discrete Mathematics",
+              "name_ar": "تراكيب محددة",
+              "credit_hours": 3
+            },
+            {
+              "code": "PH111",
+              "name_en": "Introductory Electronics",
+              "name_ar": "إلكترونيات",
+              "credit_hours": 3
+            },
+            {
+              "code": "CS111",
+              "name_en": "Structured Programming",
+              "name_ar": "برمجة هيكلية",
+              "credit_hours": 3
+            },
+            {
+              "code": "PH112",
+              "name_en": "Mechanics, Electricity and Magnetism",
+              "name_ar": "ميكانيكا الكهرومغناطيسية",
+              "credit_hours": 3
+            }
+          ],
+          "total_credit_hours_as_printed": 17
+        },
+        {
+          "semester_en": "Second Semester",
+          "semester_ar": "الفصل الدراسي الثاني",
+          "courses": [
+            {
+              "code": "HU102",
+              "name_en": "Human rights",
+              "name_ar": "حقوق الانسان",
+              "credit_hours": 0
+            },
+            {
+              "code": "MA113",
+              "name_en": "Linear Algebra",
+              "name_ar": "الجبر الخطي",
+              "credit_hours": 3
+            },
+            {
+              "code": "HU12X",
+              "name_en": "General Requirement Elective-1",
+              "name_ar": "اختياري متطلبات عامة-١",
+              "credit_hours": 2
+            },
+            {
+              "code": "MA114",
+              "name_en": "Probability and Statistics",
+              "name_ar": "احصاء واحتمالات",
+              "credit_hours": 3
+            },
+            {
+              "code": "MA12X",
+              "name_en": "Math & Basic science elective",
+              "name_ar": "اختياري رياضيات وعلوم أساسية.",
+              "credit_hours": 3
+            },
+            {
+              "code": "CS112",
+              "name_en": "Object Oriented Programming",
+              "name_ar": "برمجة شيئية",
+              "credit_hours": 3
+            },
+            {
+              "code": "CS113",
+              "name_en": "Logic Design",
+              "name_ar": "تصميم منطقي",
+              "credit_hours": 3
+            },
+            {
+              "code": "HU112",
+              "name_en": "Creative Thinking & Communication Skills",
+              "name_ar": "التفكير الإبداعي ومهارات الاتصال",
+              "credit_hours": 2
+            }
+          ],
+          "total_credit_hours_as_printed": 19
+        }
+      ]
+    },
+    {
+      "level_en": "Level 2 (Machine Intelligence)",
+      "level_ar": "المستوى الثاني (ذكاء الآلة)",
+      "semesters": [
+        {
+          "semester_en": "First Semester",
+          "semester_ar": "الفصل الدراسي الأول",
+          "courses": [
+            {
+              "code": "CS22X",
+              "name_en": "Basic Computer Science Ellective-1",
+              "name_ar": "اختياري أساسيات علوم حاسب -١",
+              "credit_hours": 3
+            },
+            {
+              "code": "CS22X",
+              "name_en": "Basic Computer Science Ellective-2",
+              "name_ar": "اختياري أساسيات علوم حاسب -٢",
+              "credit_hours": 3
+            },
+            {
+              "code": "MA211",
+              "name_en": "Mathematical Foundations of Computing",
+              "name_ar": "الأسس الرياضية للحوسبة",
+              "credit_hours": 3
+            },
+            {
+              "code": "CS211",
+              "name_en": "Data Structures & algorithms",
+              "name_ar": "الخوارزميات و هياكل البيانات",
+              "credit_hours": 3
+            },
+            {
+              "code": "CS212",
+              "name_en": "Introduction to Software Engineering",
+              "name_ar": "مقدمة في هندسة البرمجيات",
+              "credit_hours": 3
+            },
+            {
+              "code": "AI211",
+              "name_en": "Artificial Intelligence: Principles and Techniques",
+              "name_ar": "الذكاء الاصطناعي: المبادئ والتقنيات",
+              "credit_hours": 3
+            }
+          ],
+          "total_credit_hours_as_printed": 18
+        },
+        {
+          "semester_en": "Second Semester",
+          "semester_ar": "الفصل الدراسي الثاني",
+          "courses": [
+            {
+              "code": "CS213",
+              "name_en": "Introduction to Database Systems",
+              "name_ar": "مقدمة في نظم قواعد البيانات",
+              "credit_hours": 3
+            },
+            {
+              "code": "CS214",
+              "name_en": "Operating Systems",
+              "name_ar": "نظم التشغيل",
+              "credit_hours": 3
+            },
+            {
+              "code": "CS215",
+              "name_en": "Digital image processing",
+              "name_ar": "معالجة الصور الرقمية",
+              "credit_hours": 3
+            },
+            {
+              "code": "AI212",
+              "name_en": "Introduction to Machine Learning & robotics",
+              "name_ar": "مقدمة في تعلم الآلة والروبوتات",
+              "credit_hours": 3
+            },
+            {
+              "code": "AI213",
+              "name_en": "Cyber security fundamentals",
+              "name_ar": "اساسيات الامن السيبراني",
+              "credit_hours": 3
+            },
+            {
+              "code": "AI214",
+              "name_en": "Data science and analytics",
+              "name_ar": "علم البيانات والتحليلات",
+              "credit_hours": 3
+            }
+          ],
+          "total_credit_hours_as_printed": 18
+        }
+      ]
+    },
+    {
+      "level_en": "Level 3 (Machine Intelligence)",
+      "level_ar": "المستوى الثالث (ذكاء الآلة)",
+      "semesters": [
+        {
+          "semester_en": "First Semester",
+          "semester_ar": "الفصل الدراسي الأول",
+          "courses": [
+            {
+              "code": "AI311",
+              "name_en": "Introduction to Automata",
+              "name_ar": "مقدمة الى الميكنة المنطقية",
+              "credit_hours": 3
+            },
+            {
+              "code": "AI312",
+              "name_en": "Introduction to Robotics",
+              "name_ar": "مقدمة في الروبوتات",
+              "credit_hours": 3
+            },
+            {
+              "code": "AI313",
+              "name_en": "Logic Programming",
+              "name_ar": "البرمجة المنطقية",
+              "credit_hours": 3
+            },
+            {
+              "code": "AI314",
+              "name_en": "Deep Learning",
+              "name_ar": "التعلم العميق",
+              "credit_hours": 3
+            },
+            {
+              "code": "AI315",
+              "name_en": "Computer Vision",
+              "name_ar": "الرؤية بالحاسب",
+              "credit_hours": 3
+            },
+            {
+              "code": "CS311",
+              "name_en": "Computer Networks",
+              "name_ar": "شبكات الحاسب",
+              "credit_hours": 3
+            }
+          ],
+          "total_credit_hours_as_printed": 18
+        },
+        {
+          "semester_en": "Second Semester",
+          "semester_ar": "الفصل الدراسي الثاني",
+          "courses": [
+            {
+              "code": "MI311",
+              "name_en": "advanced Software engineering",
+              "name_ar": "هندسة البرمجيات المتقدمة",
+              "credit_hours": 3
+            },
+            {
+              "code": "AI318",
+              "name_en": "Reinforcement Learning",
+              "name_ar": "التعلم المعزز",
+              "credit_hours": 3
+            },
+            {
+              "code": "AI316",
+              "name_en": "Applied Machine Learning",
+              "name_ar": "تعلم الآلة التطبيقي",
+              "credit_hours": 3
+            },
+            {
+              "code": "AI317",
+              "name_en": "Natural Language Processing with Deep Learning",
+              "name_ar": "معالجة اللغة الطبيعية مع التعلم العميق",
+              "credit_hours": 3
+            },
+            {
+              "code": "MI312",
+              "name_en": "Database Applications Design & Implementation",
+              "name_ar": "تصميم وتنفيذ تطبيقات قواعد البيانات",
+              "credit_hours": 3
+            },
+            {
+              "code": "MI313",
+              "name_en": "Data driven solutions & applications",
+              "name_ar": "الحلول والتطبيقات القائمة على البيانات",
+              "credit_hours": 3
+            }
+          ],
+          "total_credit_hours_as_printed": 18
+        }
+      ]
+    },
+    {
+      "level_en": "Level 4 (Machine Intelligence)",
+      "level_ar": "المستوى الرابع (ذكاء الآلة)",
+      "semesters": [
+        {
+          "semester_en": "First Semester",
+          "semester_ar": "الفصل الدراسي الأول",
+          "courses": [
+            {
+              "code": "MI411",
+              "name_en": "Convolutional Neural Networks for Visual Recognition",
+              "name_ar": "الشبكات العصبية التلافيفية للتعرف البصري",
+              "credit_hours": 3
+            },
+            {
+              "code": "MI412",
+              "name_en": "Embedded and Real-time Systems",
+              "name_ar": "الأنظمة المدمجة والانظمة المتزامنة",
+              "credit_hours": 3
+            },
+            {
+              "code": "AI411",
+              "name_en": "Decision making under uncertainty",
+              "name_ar": "اتخاذ القرار في ظل عدم اليقين",
+              "credit_hours": 3
+            },
+            {
+              "code": "MI4X2",
+              "name_en": "1-Elective",
+              "name_ar": "إختيارى تخصصى -١",
+              "credit_hours": 3
+            },
+            {
+              "code": "XXXXX",
+              "name_en": "1-Collage Elective",
+              "name_ar": "مقرر اختياري من الكلية ١",
+              "credit_hours": 3
+            },
+            {
+              "code": "GP441",
+              "name_en": "Graduation Project 1",
+              "name_ar": "مشروع التخرج ١",
+              "credit_hours": 3
+            }
+          ],
+          "total_credit_hours_as_printed": 18
+        },
+        {
+          "semester_en": "Second Semester",
+          "semester_ar": "الفصل الدراسي الثاني",
+          "courses": [
+            {
+              "code": "AI412",
+              "name_en": "Representation learning in Computer Vision",
+              "name_ar": "التعلم التمثيلي للرؤية بالحاسب",
+              "credit_hours": 3
+            },
+            {
+              "code": "MI413",
+              "name_en": "Probabilistic Approaches in Artificial Intelligence",
+              "name_ar": "الأساليب الاحتمالية في الذكاء الاصطناعي",
+              "credit_hours": 3
+            },
+            {
+              "code": "MI414",
+              "name_en": "Intelligent games",
+              "name_ar": "الألعاب الذكية",
+              "credit_hours": 3
+            },
+            {
+              "code": "MI4X2",
+              "name_en": "2-Elective",
+              "name_ar": "مقرر اختياري ٢",
+              "credit_hours": 3
+            },
+            {
+              "code": "XXXXX",
+              "name_en": "2-Collage Elective",
+              "name_ar": "مقرر اختياري من الكلية ٢",
+              "credit_hours": 3
+            },
+            {
+              "code": "GP441",
+              "name_en": "Graduation Project 2",
+              "name_ar": "مشروع التخرج ٢",
+              "credit_hours": 3
+            }
+          ],
+          "total_credit_hours_as_printed": 18
+        }
+      ]
+    }
+  ],
+  "extraction_notes": [
+    {
+      "page": 11,
+      "item": "CS224",
+      "note": "The prerequisite is printed as code \"MA123\" with name \"Linear Algebra\"; MA123 is titled \"Applied Matrix Theory\" in the course table."
+    },
+    {
+      "page": 11,
+      "item": "CS225",
+      "note": "The prerequisite name \"Digital signal\" is printed with no prerequisite code."
+    },
+    {
+      "page": 13,
+      "item": "AI313",
+      "note": "The prerequisite is printed as \"MA125\" / \"Math. Foundations of computing\"; MA125 is titled \"Applied Group Theory\" in the course table."
+    },
+    {
+      "page": 18,
+      "item": "MI412",
+      "note": "The prerequisite code \"CS314\" / \"Operating systems\" is not listed as a course; the course table lists \"CS214\" / \"Operating Systems\"."
+    },
+    {
+      "page": 24,
+      "item": "HU102",
+      "note": "The study plan prints \"Human rights\" / \"حقوق الانسان\" for HU102; the course table prints \"Social issue\" / \"القضايا المجتمعية\" and description heading prints \"Societal Issues\"."
+    },
+    {
+      "page": 24,
+      "item": "HU101",
+      "note": "The study plan prints \"Quality\" / \"مدخل الي الجودة\"; the course table prints \"Introduction to quality assurance\" / \"مدخل الى علم الجودة\"."
+    },
+    {
+      "page": 26,
+      "item": "AI212",
+      "note": "The study plan prints \"Introduction to Machine Learning & robotics\"; the course table prints \"Introduction to Machine Learning\"."
+    },
+    {
+      "page": 28,
+      "item": "AI311",
+      "note": "The study plan prints \"Introduction to Automata\" / \"مقدمة الى الميكنة المنطقية\"; the course table prints \"Introduction to Automata and Complexity Theory\" / \"مقدمة في النظرية الاليه والمعقدة\"."
+    },
+    {
+      "page": 30,
+      "item": "GP441",
+      "note": "The study plan repeats \"GP441\" for \"Graduation Project 1\" and \"Graduation Project 2\", each 3 credits; the course table gives \"Graduation Project\" 6 credits."
+    },
+    {
+      "page": 53,
+      "item": "Specialization heading",
+      "note": "The description section prints \"متطلبات التخصص (5 ساعة معتمدة)\" and \"(48) ساعة معتمدة\"; the course-table heading on page index 15 prints 54 credits."
+    },
+    {
+      "page": 32,
+      "item": "HU111",
+      "note": "The description heading prints \"Writing Technical Report\" whereas the course table prints \"Technical Report Writing\"."
+    },
+    {
+      "page": 40,
+      "item": "MA123",
+      "note": "The description heading prints \"نظرية المصفوفات التطبيقية\" whereas the course table prints \"نظرية المصفوفة التطبيقية\"."
+    },
+    {
+      "page": 54,
+      "item": "AI318",
+      "note": "The description heading prints \"التعلم المعزز\" whereas the course table prints \"التعليم المعزز\"."
+    },
+    {
+      "page": 60,
+      "item": "AI421",
+      "note": "The description heading prints \"معالجة اللغات الطبيعية\" whereas the course table prints \"معالجه اللغة الطبيعية\"."
+    },
+    {
+      "page": 61,
+      "item": "MI428 / MI429",
+      "note": "The table prints \"Selected topics in machine 1-intelligence\" and \"Selected topics in machine 2-intelligence\"; description headings print \"Selected topics in machine intelligence-1\" and \"Selected topics in machine intelligence-2\"."
+    },
+    {
+      "page": 62,
+      "item": "GP441",
+      "note": "The English description contains visually misplaced text fragments; the stored description preserves the printed line order rather than reconstructing a fluent paragraph."
+    }
+  ]
+}

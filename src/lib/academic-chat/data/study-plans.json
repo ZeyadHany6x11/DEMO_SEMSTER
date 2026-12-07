@@ -1,0 +1,410 @@
+[
+    {
+        "id": "ds_data_science_level_1_semester_1",
+        "page_content": "Program: Data Science Program\nالبرنامج: برنامج علوم البيانات\nLevel: Level 1 (Data Science)\nالمستوى: المستوى الأول (علوم البيانات)\nSemester: First Semester\nالفصل الدراسي: الفصل الدراسي الأول\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: HU101 | Name: Quality | Arabic Name: مدخل الي الجودة | Credit Hours: 0\n- Course Code: HU111 | Name: Technical Report Writing | Arabic Name: كتابة التقارير الفنية | Credit Hours: 2\n- Course Code: MA111 | Name: Calculus | Arabic Name: التفاضل والتكامل | Credit Hours: 3\n- Course Code: MA112 | Name: Discrete Mathematics | Arabic Name: تراكيب محددة | Credit Hours: 3\n- Course Code: PH111 | Name: Introductory Electronics | Arabic Name: إلكترونيات | Credit Hours: 3\n- Course Code: CS111 | Name: Structured Programming | Arabic Name: برمجة هيكلية | Credit Hours: 3\n- Course Code: PH112 | Name: Mechanics, Electricity and Magnetism | Arabic Name: ميكانيكا الكهرومغناطيسية | Credit Hours: 3\n\nTotal Credit Hours (as printed): 17",
+        "metadata": {
+            "program_id": "data_science",
+            "document_type": "study_plan",
+            "level": 1,
+            "level_en": "Level 1 (Data Science)",
+            "level_ar": "المستوى الأول (علوم البيانات)",
+            "semester": 1,
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "total_credit_hours": 17,
+            "course_count": 7,
+            "source_file": "Data science program - Subjects-395c8cd7-f9d4-4994-98d0-d97ab06bf4eb.pdf"
+        }
+    },
+    {
+        "id": "ds_data_science_level_1_semester_2",
+        "page_content": "Program: Data Science Program\nالبرنامج: برنامج علوم البيانات\nLevel: Level 1 (Data Science)\nالمستوى: المستوى الأول (علوم البيانات)\nSemester: Second Semester\nالفصل الدراسي: الفصل الدراسي الثاني\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: HU102 | Name: Human rights | Arabic Name: حقوق الانسان | Credit Hours: 0\n- Course Code: MA113 | Name: Linear Algebra | Arabic Name: الجبر الخطي | Credit Hours: 3\n- Course Code: HU12X | Name: General Requirement Elective-1 | Arabic Name: اختياري متطلبات عامة-١ | Credit Hours: 2\n- Course Code: MA114 | Name: Probability and Statistics | Arabic Name: احصاء واحتمالات | Credit Hours: 3\n- Course Code: MA12X | Name: Math & Basic science elective | Arabic Name: اختياري رياضيات وعلوم أساسية. | Credit Hours: 3\n- Course Code: CS112 | Name: Object Oriented Programming | Arabic Name: برمجة شيئية | Credit Hours: 3\n- Course Code: CS113 | Name: Logic Design | Arabic Name: تصميم منطقي | Credit Hours: 3\n- Course Code: HU112 | Name: Creative Thinking & Communication Skills | Arabic Name: التفكير الإبداعي ومهارات الاتصال | Credit Hours: 2\n\nTotal Credit Hours (as printed): 19",
+        "metadata": {
+            "program_id": "data_science",
+            "document_type": "study_plan",
+            "level": 1,
+            "level_en": "Level 1 (Data Science)",
+            "level_ar": "المستوى الأول (علوم البيانات)",
+            "semester": 2,
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "total_credit_hours": 19,
+            "course_count": 8,
+            "source_file": "Data science program - Subjects-395c8cd7-f9d4-4994-98d0-d97ab06bf4eb.pdf"
+        }
+    },
+    {
+        "id": "ds_data_science_level_2_semester_1",
+        "page_content": "Program: Data Science Program\nالبرنامج: برنامج علوم البيانات\nLevel: Level 2 (Data Science)\nالمستوى: المستوى الثاني (علوم البيانات)\nSemester: First Semester\nالفصل الدراسي: الفصل الدراسي الأول\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: CS22X | Name: Basic Computer Science Ellective-1 | Arabic Name: اختياري أساسيات علوم حاسب -١ | Credit Hours: 3\n- Course Code: CS22X | Name: Basic Computer Science Ellective-2 | Arabic Name: اختياري أساسيات علوم حاسب -٢ | Credit Hours: 3\n- Course Code: MA211 | Name: Mathematical Foundations of Computing | Arabic Name: الأسس الرياضية للحوسبة | Credit Hours: 3\n- Course Code: CS211 | Name: Data Structures & algorithms | Arabic Name: الخوارزميات و هياكل البيانات | Credit Hours: 3\n- Course Code: CS212 | Name: Introduction to Software Engineering | Arabic Name: مقدمة في هندسة البرمجيات | Credit Hours: 3\n- Course Code: AI211 | Name: Artificial Intelligence: Principles and Techniques | Arabic Name: الذكاء الاصطناعي: المبادئ والتقنيات | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "data_science",
+            "document_type": "study_plan",
+            "level": 2,
+            "level_en": "Level 2 (Data Science)",
+            "level_ar": "المستوى الثاني (علوم البيانات)",
+            "semester": 1,
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Data science program - Subjects-395c8cd7-f9d4-4994-98d0-d97ab06bf4eb.pdf"
+        }
+    },
+    {
+        "id": "ds_data_science_level_2_semester_2",
+        "page_content": "Program: Data Science Program\nالبرنامج: برنامج علوم البيانات\nLevel: Level 2 (Data Science)\nالمستوى: المستوى الثاني (علوم البيانات)\nSemester: Second Semester\nالفصل الدراسي: الفصل الدراسي الثاني\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: CS213 | Name: Introduction to Database Systems | Arabic Name: مقدمة في نظم قواعد البيانات | Credit Hours: 3\n- Course Code: CS214 | Name: Operating Systems | Arabic Name: نظم التشغيل | Credit Hours: 3\n- Course Code: CS215 | Name: Digital image processing | Arabic Name: معالجة الصور الرقمية | Credit Hours: 3\n- Course Code: AI212 | Name: Introduction to Machine Learning | Arabic Name: مقدمة في تعلم الآلة | Credit Hours: 3\n- Course Code: AI213 | Name: Cyber security fundamentals | Arabic Name: أساسيات الأمن السيبراني | Credit Hours: 3\n- Course Code: AI214 | Name: Data science and analytics | Arabic Name: علم البيانات والتحليلات | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "data_science",
+            "document_type": "study_plan",
+            "level": 2,
+            "level_en": "Level 2 (Data Science)",
+            "level_ar": "المستوى الثاني (علوم البيانات)",
+            "semester": 2,
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Data science program - Subjects-395c8cd7-f9d4-4994-98d0-d97ab06bf4eb.pdf"
+        }
+    },
+    {
+        "id": "ds_data_science_level_3_semester_1",
+        "page_content": "Program: Data Science Program\nالبرنامج: برنامج علوم البيانات\nLevel: Level 3 (Data Science)\nالمستوى: المستوى الثالث (علوم البيانات)\nSemester: First Semester\nالفصل الدراسي: الفصل الدراسي الأول\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: AI311 | Name: Introduction to Automata | Arabic Name: مقدمة الى الميكنة المنطقية | Credit Hours: 3\n- Course Code: AI312 | Name: Introduction to Robotics | Arabic Name: مقدمة في الروبوتات | Credit Hours: 3\n- Course Code: AI313 | Name: Logic Programming | Arabic Name: البرمجة المنطقية | Credit Hours: 3\n- Course Code: AI314 | Name: Deep Learning | Arabic Name: التعلم العميق | Credit Hours: 3\n- Course Code: AI315 | Name: Computer Vision | Arabic Name: الرؤية بالحاسب | Credit Hours: 3\n- Course Code: CS311 | Name: Computer Networks | Arabic Name: شبكات الحاسب | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "data_science",
+            "document_type": "study_plan",
+            "level": 3,
+            "level_en": "Level 3 (Data Science)",
+            "level_ar": "المستوى الثالث (علوم البيانات)",
+            "semester": 1,
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Data science program - Subjects-395c8cd7-f9d4-4994-98d0-d97ab06bf4eb.pdf"
+        }
+    },
+    {
+        "id": "ds_data_science_level_3_semester_2",
+        "page_content": "Program: Data Science Program\nالبرنامج: برنامج علوم البيانات\nLevel: Level 3 (Data Science)\nالمستوى: المستوى الثالث (علوم البيانات)\nSemester: Second Semester\nالفصل الدراسي: الفصل الدراسي الثاني\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: AI316 | Name: Applied Machine Learning | Arabic Name: تعلم الآلة التطبيقي | Credit Hours: 3\n- Course Code: AI317 | Name: Natural Language Processing with Deep Learning | Arabic Name: معالجة اللغة الطبيعية مع التعلم العميق | Credit Hours: 3\n- Course Code: AI318 | Name: Reinforcement Learning | Arabic Name: التعلم المعزز | Credit Hours: 3\n- Course Code: DS311 | Name: Introduction to Perception | Arabic Name: مقدمة في علم الإدراك | Credit Hours: 3\n- Course Code: DS312 | Name: Fundamentals of Data Science | Arabic Name: أساسيات علم البيانات | Credit Hours: 3\n- Course Code: DS313 | Name: Introduction to Big Data Technologies | Arabic Name: مقدمة في تقنيات البيانات الضخمة | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "data_science",
+            "document_type": "study_plan",
+            "level": 3,
+            "level_en": "Level 3 (Data Science)",
+            "level_ar": "المستوى الثالث (علوم البيانات)",
+            "semester": 2,
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Data science program - Subjects-395c8cd7-f9d4-4994-98d0-d97ab06bf4eb.pdf"
+        }
+    },
+    {
+        "id": "ds_data_science_level_4_semester_1",
+        "page_content": "Program: Data Science Program\nالبرنامج: برنامج علوم البيانات\nLevel: Level 4 (Data Science)\nالمستوى: المستوى الرابع (علوم البيانات)\nSemester: First Semester\nالفصل الدراسي: الفصل الدراسي الأول\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: DS411 | Name: NLP: From Language to Information | Arabic Name: البرمجة اللغوية العصبية: من اللغة إلى المعلومات | Credit Hours: 3\n- Course Code: AI412 | Name: Representation learning in Computer Vision | Arabic Name: التعلم التمثيلي للرؤية بالحاسب | Credit Hours: 3\n- Course Code: AI411 | Name: Decision making under uncertainty | Arabic Name: اتخاذ القرار ومبدأ الشك | Credit Hours: 3\n- Course Code: DS4X2 | Name: 1-Elective | Arabic Name: إختيارى تخصصى -١ | Credit Hours: 3\n- Course Code: XXXXX | Name: 1-College Elective | Arabic Name: إختيارى كلية -١ | Credit Hours: 3\n- Course Code: GP441 | Name: 1-Graduation Project | Arabic Name: مشروع تخرج -١ | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "data_science",
+            "document_type": "study_plan",
+            "level": 4,
+            "level_en": "Level 4 (Data Science)",
+            "level_ar": "المستوى الرابع (علوم البيانات)",
+            "semester": 1,
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Data science program - Subjects-395c8cd7-f9d4-4994-98d0-d97ab06bf4eb.pdf"
+        }
+    },
+    {
+        "id": "ds_data_science_level_4_semester_2",
+        "page_content": "Program: Data Science Program\nالبرنامج: برنامج علوم البيانات\nLevel: Level 4 (Data Science)\nالمستوى: المستوى الرابع (علوم البيانات)\nSemester: Second Semester\nالفصل الدراسي: الفصل الدراسي الثاني\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: DS412 | Name: Analysis of categorical Data | Arabic Name: تحليل البيانات الفئوية | Credit Hours: 3\n- Course Code: DS413 | Name: Data visualization | Arabic Name: البيانات المرئية | Credit Hours: 3\n- Course Code: DS414 | Name: Deep Generative Models | Arabic Name: النماذج العميقة المتولدة | Credit Hours: 3\n- Course Code: DS4X2 | Name: 2-Elective | Arabic Name: مقرر اختياري ٢ | Credit Hours: 3\n- Course Code: XXXXX | Name: 2-College Elective | Arabic Name: مقرر اختياري من الكلية ٢ | Credit Hours: 3\n- Course Code: GP441 | Name: 2-Graduation Project | Arabic Name: مشروع التخرج ٢ | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "data_science",
+            "document_type": "study_plan",
+            "level": 4,
+            "level_en": "Level 4 (Data Science)",
+            "level_ar": "المستوى الرابع (علوم البيانات)",
+            "semester": 2,
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Data science program - Subjects-395c8cd7-f9d4-4994-98d0-d97ab06bf4eb.pdf"
+        }
+    },
+    {
+        "id": "iot_iot_big_data_level_1_semester_1",
+        "page_content": "Program: Iot Big Data\nالبرنامج: \nLevel: Level 1\nالمستوى: المستوى الأول\nSemester: First Semester\nالفصل الدراسي: الفصل الدراسي الأول\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: GEN101 | Name: Introduction to Quality Assurance | Arabic Name: مدخل الي علم الجودة | Credit Hours: 0\n- Course Code: GEN103 | Name: Technical Report Writing | Arabic Name: صياغة التقارير الفنية | Credit Hours: 3\n- Course Code: MBS105 | Name: Mathematics - 1 | Arabic Name: رياضيات - ١ | Credit Hours: 3\n- Course Code: MBS106 | Name: Discrete Mathematics | Arabic Name: تراكيب محددة | Credit Hours: 3\n- Course Code: MBS108 | Name: Introductory Electronics | Arabic Name: مبادئ إلكترونيات | Credit Hours: 3\n- Course Code: MBS143 | Name: Introduction to computers | Arabic Name: مقدمة في الحاسبات | Credit Hours: 3\n- Course Code: GEN1XX | Name: General Requirement Elective | Arabic Name: اختياري متطلبات عامة | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "iot_big_data",
+            "document_type": "study_plan",
+            "level": 1,
+            "level_en": "Level 1",
+            "level_ar": "المستوى الأول",
+            "semester": 1,
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "total_credit_hours": 18,
+            "course_count": 7,
+            "source_file": "Internet of things and big data analytics program - Subjects-6cabed69-d782-4c13-a094-43bc967ee001.pdf"
+        }
+    },
+    {
+        "id": "iot_iot_big_data_level_1_semester_2",
+        "page_content": "Program: Iot Big Data\nالبرنامج: \nLevel: Level 1\nالمستوى: المستوى الأول\nSemester: Second Semester\nالفصل الدراسي: الفصل الدراسي الثاني\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: GEN102 | Name: Societal Issues | Arabic Name: القضايا المجتمعية | Credit Hours: 0\n- Course Code: MBS107 | Name: Mathematics - 2 | Arabic Name: رياضيات - ٢ | Credit Hours: 3\n- Course Code: MBS109 | Name: Statistics and Probability | Arabic Name: الاحصاء والاحتمالات | Credit Hours: 3\n- Course Code: ICI115 | Name: Introduction to data science | Arabic Name: مقدمة في علوم البيانات | Credit Hours: 3\n- Course Code: BCS111 | Name: Computer Programming - 1 | Arabic Name: برمجة حاسبات - ١ | Credit Hours: 3\n- Course Code: BCS113 | Name: Logic Design | Arabic Name: التصميم المنطقي | Credit Hours: 3\n- Course Code: GEN104 | Name: Fundamentals of Management | Arabic Name: مبادئ الادارة | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "iot_big_data",
+            "document_type": "study_plan",
+            "level": 1,
+            "level_en": "Level 1",
+            "level_ar": "المستوى الأول",
+            "semester": 2,
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "total_credit_hours": 18,
+            "course_count": 7,
+            "source_file": "Internet of things and big data analytics program - Subjects-6cabed69-d782-4c13-a094-43bc967ee001.pdf"
+        }
+    },
+    {
+        "id": "iot_iot_big_data_level_2_semester_1",
+        "page_content": "Program: Iot Big Data\nالبرنامج: \nLevel: Level 2\nالمستوى: المستوى الثاني\nSemester: First Semester\nالفصل الدراسي: الفصل الدراسي الأول\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: BCS214 | Name: Data Structures | Arabic Name: هياكل البيانات | Credit Hours: 3\n- Course Code: BCS212 | Name: Computer Programming – 2 | Arabic Name: برمجة حاسبات - ٢ | Credit Hours: 3\n- Course Code: BCS219 | Name: Systems Analysis & Design-1 | Arabic Name: تحليل وتصميم نظم | Credit Hours: 3\n- Course Code: BCS225 | Name: Computer Networks | Arabic Name: شبكات الحاسبات | Credit Hours: 3\n- Course Code: ICI226 | Name: Introduction to Internet of Things | Arabic Name: مقدمة في أنترنت الأشياء | Credit Hours: 3\n- Course Code: MBS210 | Name: Statistical Methods | Arabic Name: طرق احصائية | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "iot_big_data",
+            "document_type": "study_plan",
+            "level": 2,
+            "level_en": "Level 2",
+            "level_ar": "المستوى الثاني",
+            "semester": 1,
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Internet of things and big data analytics program - Subjects-6cabed69-d782-4c13-a094-43bc967ee001.pdf"
+        }
+    },
+    {
+        "id": "iot_iot_big_data_level_2_semester_2",
+        "page_content": "Program: Iot Big Data\nالبرنامج: \nLevel: Level 2\nالمستوى: المستوى الثاني\nSemester: Second Semester\nالفصل الدراسي: الفصل الدراسي الثاني\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: BCS243 | Name: Computer Programming – 3 | Arabic Name: برمجة حاسبات - 3 | Credit Hours: 3\n- Course Code: BCS220 | Name: Operating Systems | Arabic Name: نظم تشغيل | Credit Hours: 3\n- Course Code: BCS221 | Name: Software Engineering | Arabic Name: هندسة البرمجيات | Credit Hours: 3\n- Course Code: BCS223 | Name: Database Systems | Arabic Name: نظم قواعد البيانات | Credit Hours: 3\n- Course Code: ICI218 | Name: Introduction to Big Data | Arabic Name: مقدمة الى البيانات الضخمة | Credit Hours: 3\n- Course Code: IOT240 | Name: Mobile programming | Arabic Name: برمجة المحمول | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "iot_big_data",
+            "document_type": "study_plan",
+            "level": 2,
+            "level_en": "Level 2",
+            "level_ar": "المستوى الثاني",
+            "semester": 2,
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Internet of things and big data analytics program - Subjects-6cabed69-d782-4c13-a094-43bc967ee001.pdf"
+        }
+    },
+    {
+        "id": "iot_iot_big_data_level_3_semester_1",
+        "page_content": "Program: Iot Big Data\nالبرنامج: \nLevel: Level 3\nالمستوى: المستوى الثالث\nSemester: First Semester\nالفصل الدراسي: الفصل الدراسي الأول\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: IOT331 | Name: Advanced Database Systems | Arabic Name: قواعد البيانات المتقدمة | Credit Hours: 3\n- Course Code: IOT330 | Name: Algorithms Analysis and Design | Arabic Name: تحليل وتصميم الخوارزميات | Credit Hours: 3\n- Course Code: BCS222 | Name: Introduction to Artificial Intelligence | Arabic Name: مقدمة في الذكاء الاصطناعي | Credit Hours: 3\n- Course Code: ICI336 | Name: Big Data Analytics | Arabic Name: تحليل البيانات الضخمة | Credit Hours: 3\n- Course Code: ICI316 | Name: Data Visualization | Arabic Name: تصور البيانات | Credit Hours: 3\n- Course Code: IOT3XX | Name: Elective - 1 | Arabic Name: اختياري تخصصي - ١ | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "iot_big_data",
+            "document_type": "study_plan",
+            "level": 3,
+            "level_en": "Level 3",
+            "level_ar": "المستوى الثالث",
+            "semester": 1,
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Internet of things and big data analytics program - Subjects-6cabed69-d782-4c13-a094-43bc967ee001.pdf"
+        }
+    },
+    {
+        "id": "iot_iot_big_data_level_3_semester_2",
+        "page_content": "Program: Iot Big Data\nالبرنامج: \nLevel: Level 3\nالمستوى: المستوى الثالث\nSemester: Second Semester\nالفصل الدراسي: الفصل الدراسي الثاني\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: IOT327 | Name: Advanced Artificial Intelligence | Arabic Name: الذكاء الاصطناعي المتقدم | Credit Hours: 3\n- Course Code: IOT333 | Name: Information Retrieval | Arabic Name: استرجاع المعلومات | Credit Hours: 3\n- Course Code: IOT341 | Name: Business Analytics | Arabic Name: تحليل الاعمال | Credit Hours: 3\n- Course Code: BCS324 | Name: Data warehousing and mining | Arabic Name: مستودعات وتنقيب عن البيانات | Credit Hours: 3\n- Course Code: ICI334 | Name: IOT Protocols | Arabic Name: برتوكولات انترنت الأشياء | Credit Hours: 3\n- Course Code: IOT3XX | Name: Elective - 2 | Arabic Name: اختياري تخصصي - ٢ | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "iot_big_data",
+            "document_type": "study_plan",
+            "level": 3,
+            "level_en": "Level 3",
+            "level_ar": "المستوى الثالث",
+            "semester": 2,
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Internet of things and big data analytics program - Subjects-6cabed69-d782-4c13-a094-43bc967ee001.pdf"
+        }
+    },
+    {
+        "id": "iot_iot_big_data_level_4_semester_1",
+        "page_content": "Program: Iot Big Data\nالبرنامج: \nLevel: Level 4\nالمستوى: المستوى الرابع\nSemester: First Semester\nالفصل الدراسي: الفصل الدراسي الأول\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: IOT442 | Name: Graduation Project | Arabic Name: المشروع | Credit Hours: 3\n- Course Code: IOT429 | Name: Cybersecurity | Arabic Name: الأمن السيبراني | Credit Hours: 3\n- Course Code: ICI428 | Name: IoT for Mobile Technology | Arabic Name: انترنت الاشياء في تكنولوجيا المحمول | Credit Hours: 3\n- Course Code: BCS417 | Name: Computer Architecture and Organization | Arabic Name: معمارية وتنظيم الحاسبات | Credit Hours: 3\n- Course Code: IOT435 | Name: Digital Marketing | Arabic Name: التسويق الرقمي | Credit Hours: 3\n- Course Code: IOT4XX | Name: Elective - 3 | Arabic Name: اختياري تخصصى - ٣ | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "iot_big_data",
+            "document_type": "study_plan",
+            "level": 4,
+            "level_en": "Level 4",
+            "level_ar": "المستوى الرابع",
+            "semester": 1,
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Internet of things and big data analytics program - Subjects-6cabed69-d782-4c13-a094-43bc967ee001.pdf"
+        }
+    },
+    {
+        "id": "iot_iot_big_data_level_4_semester_2",
+        "page_content": "Program: Iot Big Data\nالبرنامج: \nLevel: Level 4\nالمستوى: المستوى الرابع\nSemester: Second Semester\nالفصل الدراسي: الفصل الدراسي الثاني\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: IOT442 | Name: Graduation Project | Arabic Name: المشروع | Credit Hours: 3\n- Course Code: IOT432 | Name: Machine learning | Arabic Name: تعلم الآلة | Credit Hours: 3\n- Course Code: IOT439 | Name: Human Computer Interaction | Arabic Name: اتصال الإنسان بالحاسب | Credit Hours: 3\n- Course Code: IOT437 | Name: Computer Vision | Arabic Name: الرؤيا بالحاسب | Credit Hours: 3\n- Course Code: IOT438 | Name: Internet Computing | Arabic Name: حسابات الإنترنت | Credit Hours: 3\n- Course Code: IOT4XX | Name: Elective - 4 | Arabic Name: اختياري تخصصى - ٤ | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "iot_big_data",
+            "document_type": "study_plan",
+            "level": 4,
+            "level_en": "Level 4",
+            "level_ar": "المستوى الرابع",
+            "semester": 2,
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Internet of things and big data analytics program - Subjects-6cabed69-d782-4c13-a094-43bc967ee001.pdf"
+        }
+    },
+    {
+        "id": "mi_machine_intelligence_level_1_semester_1",
+        "page_content": "Program: Machine intelligence Program\nالبرنامج: برنامج ذكاء الآلة\nLevel: Level 1 (Machine Intelligence)\nالمستوى: المستوى الأول (ذكاء الآلة)\nSemester: First Semester\nالفصل الدراسي: الفصل الدراسي الأول\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: HU101 | Name: Quality | Arabic Name: مدخل الي الجودة | Credit Hours: 0\n- Course Code: HU111 | Name: Technical Report Writing | Arabic Name: كتابة التقارير الفنية | Credit Hours: 2\n- Course Code: MA111 | Name: Calculus | Arabic Name: التفاضل والتكامل | Credit Hours: 3\n- Course Code: MA112 | Name: Discrete Mathematics | Arabic Name: تراكيب محددة | Credit Hours: 3\n- Course Code: PH111 | Name: Introductory Electronics | Arabic Name: إلكترونيات | Credit Hours: 3\n- Course Code: CS111 | Name: Structured Programming | Arabic Name: برمجة هيكلية | Credit Hours: 3\n- Course Code: PH112 | Name: Mechanics, Electricity and Magnetism | Arabic Name: ميكانيكا الكهرومغناطيسية | Credit Hours: 3\n\nTotal Credit Hours (as printed): 17",
+        "metadata": {
+            "program_id": "machine_intelligence",
+            "document_type": "study_plan",
+            "level": 1,
+            "level_en": "Level 1 (Machine Intelligence)",
+            "level_ar": "المستوى الأول (ذكاء الآلة)",
+            "semester": 1,
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "total_credit_hours": 17,
+            "course_count": 7,
+            "source_file": "Machine intelligence program - Subjects-d4bfe791-6c60-4b38-ac25-d696ddb31fa2.pdf"
+        }
+    },
+    {
+        "id": "mi_machine_intelligence_level_1_semester_2",
+        "page_content": "Program: Machine intelligence Program\nالبرنامج: برنامج ذكاء الآلة\nLevel: Level 1 (Machine Intelligence)\nالمستوى: المستوى الأول (ذكاء الآلة)\nSemester: Second Semester\nالفصل الدراسي: الفصل الدراسي الثاني\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: HU102 | Name: Human rights | Arabic Name: حقوق الانسان | Credit Hours: 0\n- Course Code: MA113 | Name: Linear Algebra | Arabic Name: الجبر الخطي | Credit Hours: 3\n- Course Code: HU12X | Name: General Requirement Elective-1 | Arabic Name: اختياري متطلبات عامة-١ | Credit Hours: 2\n- Course Code: MA114 | Name: Probability and Statistics | Arabic Name: احصاء واحتمالات | Credit Hours: 3\n- Course Code: MA12X | Name: Math & Basic science elective | Arabic Name: اختياري رياضيات وعلوم أساسية. | Credit Hours: 3\n- Course Code: CS112 | Name: Object Oriented Programming | Arabic Name: برمجة شيئية | Credit Hours: 3\n- Course Code: CS113 | Name: Logic Design | Arabic Name: تصميم منطقي | Credit Hours: 3\n- Course Code: HU112 | Name: Creative Thinking & Communication Skills | Arabic Name: التفكير الإبداعي ومهارات الاتصال | Credit Hours: 2\n\nTotal Credit Hours (as printed): 19",
+        "metadata": {
+            "program_id": "machine_intelligence",
+            "document_type": "study_plan",
+            "level": 1,
+            "level_en": "Level 1 (Machine Intelligence)",
+            "level_ar": "المستوى الأول (ذكاء الآلة)",
+            "semester": 2,
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "total_credit_hours": 19,
+            "course_count": 8,
+            "source_file": "Machine intelligence program - Subjects-d4bfe791-6c60-4b38-ac25-d696ddb31fa2.pdf"
+        }
+    },
+    {
+        "id": "mi_machine_intelligence_level_2_semester_1",
+        "page_content": "Program: Machine intelligence Program\nالبرنامج: برنامج ذكاء الآلة\nLevel: Level 2 (Machine Intelligence)\nالمستوى: المستوى الثاني (ذكاء الآلة)\nSemester: First Semester\nالفصل الدراسي: الفصل الدراسي الأول\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: CS22X | Name: Basic Computer Science Ellective-1 | Arabic Name: اختياري أساسيات علوم حاسب -١ | Credit Hours: 3\n- Course Code: CS22X | Name: Basic Computer Science Ellective-2 | Arabic Name: اختياري أساسيات علوم حاسب -٢ | Credit Hours: 3\n- Course Code: MA211 | Name: Mathematical Foundations of Computing | Arabic Name: الأسس الرياضية للحوسبة | Credit Hours: 3\n- Course Code: CS211 | Name: Data Structures & algorithms | Arabic Name: الخوارزميات و هياكل البيانات | Credit Hours: 3\n- Course Code: CS212 | Name: Introduction to Software Engineering | Arabic Name: مقدمة في هندسة البرمجيات | Credit Hours: 3\n- Course Code: AI211 | Name: Artificial Intelligence: Principles and Techniques | Arabic Name: الذكاء الاصطناعي: المبادئ والتقنيات | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "machine_intelligence",
+            "document_type": "study_plan",
+            "level": 2,
+            "level_en": "Level 2 (Machine Intelligence)",
+            "level_ar": "المستوى الثاني (ذكاء الآلة)",
+            "semester": 1,
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Machine intelligence program - Subjects-d4bfe791-6c60-4b38-ac25-d696ddb31fa2.pdf"
+        }
+    },
+    {
+        "id": "mi_machine_intelligence_level_2_semester_2",
+        "page_content": "Program: Machine intelligence Program\nالبرنامج: برنامج ذكاء الآلة\nLevel: Level 2 (Machine Intelligence)\nالمستوى: المستوى الثاني (ذكاء الآلة)\nSemester: Second Semester\nالفصل الدراسي: الفصل الدراسي الثاني\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: CS213 | Name: Introduction to Database Systems | Arabic Name: مقدمة في نظم قواعد البيانات | Credit Hours: 3\n- Course Code: CS214 | Name: Operating Systems | Arabic Name: نظم التشغيل | Credit Hours: 3\n- Course Code: CS215 | Name: Digital image processing | Arabic Name: معالجة الصور الرقمية | Credit Hours: 3\n- Course Code: AI212 | Name: Introduction to Machine Learning & robotics | Arabic Name: مقدمة في تعلم الآلة والروبوتات | Credit Hours: 3\n- Course Code: AI213 | Name: Cyber security fundamentals | Arabic Name: اساسيات الامن السيبراني | Credit Hours: 3\n- Course Code: AI214 | Name: Data science and analytics | Arabic Name: علم البيانات والتحليلات | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "machine_intelligence",
+            "document_type": "study_plan",
+            "level": 2,
+            "level_en": "Level 2 (Machine Intelligence)",
+            "level_ar": "المستوى الثاني (ذكاء الآلة)",
+            "semester": 2,
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Machine intelligence program - Subjects-d4bfe791-6c60-4b38-ac25-d696ddb31fa2.pdf"
+        }
+    },
+    {
+        "id": "mi_machine_intelligence_level_3_semester_1",
+        "page_content": "Program: Machine intelligence Program\nالبرنامج: برنامج ذكاء الآلة\nLevel: Level 3 (Machine Intelligence)\nالمستوى: المستوى الثالث (ذكاء الآلة)\nSemester: First Semester\nالفصل الدراسي: الفصل الدراسي الأول\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: AI311 | Name: Introduction to Automata | Arabic Name: مقدمة الى الميكنة المنطقية | Credit Hours: 3\n- Course Code: AI312 | Name: Introduction to Robotics | Arabic Name: مقدمة في الروبوتات | Credit Hours: 3\n- Course Code: AI313 | Name: Logic Programming | Arabic Name: البرمجة المنطقية | Credit Hours: 3\n- Course Code: AI314 | Name: Deep Learning | Arabic Name: التعلم العميق | Credit Hours: 3\n- Course Code: AI315 | Name: Computer Vision | Arabic Name: الرؤية بالحاسب | Credit Hours: 3\n- Course Code: CS311 | Name: Computer Networks | Arabic Name: شبكات الحاسب | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "machine_intelligence",
+            "document_type": "study_plan",
+            "level": 3,
+            "level_en": "Level 3 (Machine Intelligence)",
+            "level_ar": "المستوى الثالث (ذكاء الآلة)",
+            "semester": 1,
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Machine intelligence program - Subjects-d4bfe791-6c60-4b38-ac25-d696ddb31fa2.pdf"
+        }
+    },
+    {
+        "id": "mi_machine_intelligence_level_3_semester_2",
+        "page_content": "Program: Machine intelligence Program\nالبرنامج: برنامج ذكاء الآلة\nLevel: Level 3 (Machine Intelligence)\nالمستوى: المستوى الثالث (ذكاء الآلة)\nSemester: Second Semester\nالفصل الدراسي: الفصل الدراسي الثاني\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: MI311 | Name: advanced Software engineering | Arabic Name: هندسة البرمجيات المتقدمة | Credit Hours: 3\n- Course Code: AI318 | Name: Reinforcement Learning | Arabic Name: التعلم المعزز | Credit Hours: 3\n- Course Code: AI316 | Name: Applied Machine Learning | Arabic Name: تعلم الآلة التطبيقي | Credit Hours: 3\n- Course Code: AI317 | Name: Natural Language Processing with Deep Learning | Arabic Name: معالجة اللغة الطبيعية مع التعلم العميق | Credit Hours: 3\n- Course Code: MI312 | Name: Database Applications Design & Implementation | Arabic Name: تصميم وتنفيذ تطبيقات قواعد البيانات | Credit Hours: 3\n- Course Code: MI313 | Name: Data driven solutions & applications | Arabic Name: الحلول والتطبيقات القائمة على البيانات | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "machine_intelligence",
+            "document_type": "study_plan",
+            "level": 3,
+            "level_en": "Level 3 (Machine Intelligence)",
+            "level_ar": "المستوى الثالث (ذكاء الآلة)",
+            "semester": 2,
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Machine intelligence program - Subjects-d4bfe791-6c60-4b38-ac25-d696ddb31fa2.pdf"
+        }
+    },
+    {
+        "id": "mi_machine_intelligence_level_4_semester_1",
+        "page_content": "Program: Machine intelligence Program\nالبرنامج: برنامج ذكاء الآلة\nLevel: Level 4 (Machine Intelligence)\nالمستوى: المستوى الرابع (ذكاء الآلة)\nSemester: First Semester\nالفصل الدراسي: الفصل الدراسي الأول\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: MI411 | Name: Convolutional Neural Networks for Visual Recognition | Arabic Name: الشبكات العصبية التلافيفية للتعرف البصري | Credit Hours: 3\n- Course Code: MI412 | Name: Embedded and Real-time Systems | Arabic Name: الأنظمة المدمجة والانظمة المتزامنة | Credit Hours: 3\n- Course Code: AI411 | Name: Decision making under uncertainty | Arabic Name: اتخاذ القرار في ظل عدم اليقين | Credit Hours: 3\n- Course Code: MI4X2 | Name: 1-Elective | Arabic Name: إختيارى تخصصى -١ | Credit Hours: 3\n- Course Code: XXXXX | Name: 1-Collage Elective | Arabic Name: مقرر اختياري من الكلية ١ | Credit Hours: 3\n- Course Code: GP441 | Name: Graduation Project 1 | Arabic Name: مشروع التخرج ١ | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "machine_intelligence",
+            "document_type": "study_plan",
+            "level": 4,
+            "level_en": "Level 4 (Machine Intelligence)",
+            "level_ar": "المستوى الرابع (ذكاء الآلة)",
+            "semester": 1,
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Machine intelligence program - Subjects-d4bfe791-6c60-4b38-ac25-d696ddb31fa2.pdf"
+        }
+    },
+    {
+        "id": "mi_machine_intelligence_level_4_semester_2",
+        "page_content": "Program: Machine intelligence Program\nالبرنامج: برنامج ذكاء الآلة\nLevel: Level 4 (Machine Intelligence)\nالمستوى: المستوى الرابع (ذكاء الآلة)\nSemester: Second Semester\nالفصل الدراسي: الفصل الدراسي الثاني\n\nCourses in this semester:\nالمقررات الدراسية في هذا الفصل:\n- Course Code: AI412 | Name: Representation learning in Computer Vision | Arabic Name: التعلم التمثيلي للرؤية بالحاسب | Credit Hours: 3\n- Course Code: MI413 | Name: Probabilistic Approaches in Artificial Intelligence | Arabic Name: الأساليب الاحتمالية في الذكاء الاصطناعي | Credit Hours: 3\n- Course Code: MI414 | Name: Intelligent games | Arabic Name: الألعاب الذكية | Credit Hours: 3\n- Course Code: MI4X2 | Name: 2-Elective | Arabic Name: مقرر اختياري ٢ | Credit Hours: 3\n- Course Code: XXXXX | Name: 2-Collage Elective | Arabic Name: مقرر اختياري من الكلية ٢ | Credit Hours: 3\n- Course Code: GP441 | Name: Graduation Project 2 | Arabic Name: مشروع التخرج ٢ | Credit Hours: 3\n\nTotal Credit Hours (as printed): 18",
+        "metadata": {
+            "program_id": "machine_intelligence",
+            "document_type": "study_plan",
+            "level": 4,
+            "level_en": "Level 4 (Machine Intelligence)",
+            "level_ar": "المستوى الرابع (ذكاء الآلة)",
+            "semester": 2,
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "total_credit_hours": 18,
+            "course_count": 6,
+            "source_file": "Machine intelligence program - Subjects-d4bfe791-6c60-4b38-ac25-d696ddb31fa2.pdf"
+        }
+    }
+]

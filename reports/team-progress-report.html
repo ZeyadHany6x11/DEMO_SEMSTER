@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#071425" />
+    <meta
+      name="description"
+      content="An evidence-based progress report for the AI University Assistant team."
+    />
+    <title>Team Progress | AI University Assistant</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --canvas: #071425;
+        --panel: rgba(16, 34, 58, 0.88);
+        --panel-raised: #10233b;
+        --line: rgba(155, 183, 218, 0.15);
+        --line-bright: rgba(155, 183, 218, 0.28);
+        --text: #eef4ff;
+        --muted: #a5b5cc;
+        --soft: #7186a3;
+        --blue: #69aaff;
+        --mint: #45dcc7;
+        --purple: #b391ff;
+        --amber: #f5c463;
+        --green: #65dfad;
+        --shadow: 0 24px 70px rgba(0, 0, 0, 0.24);
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        min-width: 320px;
+        margin: 0;
+        color: var(--text);
+        background:
+          radial-gradient(ellipse at 13% 0%, rgba(66, 125, 201, 0.18), transparent 36rem),
+          radial-gradient(ellipse at 94% 26%, rgba(120, 86, 198, 0.13), transparent 32rem),
+          var(--canvas);
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        line-height: 1.55;
+      }
+      button, input { font: inherit; }
+      button { color: inherit; }
+      a { color: inherit; }
+      .page { width: min(1180px, calc(100% - 44px)); margin: 0 auto; padding: 30px 0 44px; }
+      .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; color: #dce9fb; font-size: 12px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+      .brand-mark { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid rgba(105,170,255,.42); border-radius: 11px; color: var(--blue); background: rgba(105,170,255,.1); }
+      .brand-mark svg { width: 17px; height: 17px; }
+      .date-chip, .eyebrow, .status-chip, .role-tag, .evidence-tag { display: inline-flex; align-items: center; gap: 8px; }
+      .date-chip { padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+      .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(101,223,173,.12); }
+
+      .hero { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(285px, .8fr); gap: 22px; padding: 34px; overflow: hidden; border: 1px solid var(--line-bright); border-radius: 28px; background: linear-gradient(132deg, rgba(20,43,72,.96), rgba(11,25,44,.97) 65%); box-shadow: var(--shadow); position: relative; }
+      .hero::after { position: absolute; content: ""; width: 310px; height: 310px; right: -120px; top: -175px; border-radius: 50%; border: 1px solid rgba(105,170,255,.13); box-shadow: 0 0 0 28px rgba(105,170,255,.025), 0 0 0 62px rgba(105,170,255,.018); pointer-events: none; }
+      .eyebrow { color: var(--mint); font-size: 10px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+      h1 { max-width: 720px; margin: 13px 0 12px; font-size: clamp(34px, 5vw, 58px); line-height: 1.02; letter-spacing: -.045em; }
+      h1 span { color: var(--blue); }
+      .hero-copy { max-width: 690px; margin: 0; color: #b7c6da; font-size: 15px; }
+      .snapshot { position: relative; z-index: 1; align-self: stretch; padding: 21px; border: 1px solid rgba(105,170,255,.2); border-radius: 20px; background: rgba(7,20,37,.48); }
+      .snapshot-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+      .snapshot-label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+      .status-chip { padding: 5px 9px; border: 1px solid rgba(101,223,173,.24); border-radius: 999px; color: #9af0c6; background: rgba(101,223,173,.08); font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+      .snapshot h2 { margin: 18px 0 5px; font-size: 19px; letter-spacing: -.02em; }
+      .snapshot p { margin: 0; color: var(--muted); font-size: 12px; }
+      .snapshot-note { display: flex; gap: 10px; align-items: flex-start; margin-top: 17px; padding-top: 14px; border-top: 1px solid var(--line); color: #c7d4e6; font-size: 11px; }
+      .snapshot-note svg { width: 16px; height: 16px; flex: 0 0 auto; color: var(--mint); }
+
+      .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 30px; }
+      .stat { padding: 16px 18px; border: 1px solid var(--line); border-radius: 17px; background: rgba(14,30,50,.68); }
+      .stat strong { display: block; font-size: 25px; line-height: 1; letter-spacing: -.035em; }
+      .stat span { display: block; margin-top: 8px; color: var(--muted); font-size: 11px; }
+      .stat small { display: block; margin-top: 3px; color: var(--soft); font-size: 10px; }
+
+      .section { margin-top: 34px; }
+      .section-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 15px; }
+      .section-head h2 { margin: 5px 0 0; font-size: 22px; letter-spacing: -.025em; }
+      .section-head p { max-width: 560px; margin: 0; color: var(--muted); font-size: 12px; }
+      .section-kicker { color: var(--soft); font-size: 9px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+
+      .phases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .phase { position: relative; min-height: 126px; padding: 18px 19px; border: 1px solid var(--line); border-radius: 18px; background: rgba(14,30,50,.62); }
+      .phase.active { border-color: rgba(245,196,99,.48); background: linear-gradient(140deg, rgba(245,196,99,.10), rgba(14,30,50,.72)); }
+      .phase.done { border-color: rgba(101,223,173,.34); }
+      .phase-num { display: inline-flex; align-items: center; gap: 7px; color: var(--soft); font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+      .phase.done .phase-num { color: var(--green); }
+      .phase.active .phase-num { color: var(--amber); }
+      .phase h3 { margin: 9px 0 4px; font-size: 15px; }
+      .phase p { margin: 0; color: var(--muted); font-size: 11px; }
+      .phase-state { position: absolute; top: 16px; right: 16px; color: var(--soft); font-size: 10px; }
+
+      .report-note { display: flex; gap: 12px; align-items: flex-start; margin: 20px 0 0; padding: 14px 16px; border: 1px solid rgba(105,170,255,.2); border-radius: 15px; color: #c3d1e3; background: rgba(105,170,255,.06); font-size: 11px; }
+      .report-note svg { width: 17px; height: 17px; flex: 0 0 auto; color: var(--blue); }
+      .report-note strong { color: var(--text); }
+
+      .eval-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 21px 23px; border: 1px solid rgba(179,145,255,.27); border-radius: 20px; background: linear-gradient(115deg, rgba(179,145,255,.08), rgba(14,30,50,.78)); }
+      .eval-panel h3 { margin: 0; font-size: 16px; }
+      .eval-panel p { max-width: 760px; margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+      .eval-metrics { display: flex; gap: 22px; }
+      .eval-metric strong { display: block; color: #d4c4ff; font-size: 21px; line-height: 1; }
+      .eval-metric span { display: block; margin-top: 6px; color: var(--soft); font-size: 9px; text-transform: uppercase; letter-spacing: .1em; white-space: nowrap; }
+
+      .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 18px 0 14px; }
+      .search-wrap { display: flex; width: min(420px, 100%); align-items: center; gap: 10px; padding: 0 13px; border: 1px solid var(--line-bright); border-radius: 12px; background: rgba(11,25,44,.8); }
+      .search-wrap svg { width: 16px; height: 16px; color: var(--soft); flex: 0 0 auto; }
+      .search-wrap input { width: 100%; height: 42px; border: 0; outline: 0; color: var(--text); background: transparent; font-size: 12px; }
+      .search-wrap input::placeholder { color: #7f92ac; }
+      .toolbar-actions { display: flex; align-items: center; gap: 8px; }
+      .tool-button { padding: 9px 11px; border: 1px solid var(--line); border-radius: 11px; color: #bccbe0; background: rgba(14,30,50,.7); font-size: 10px; font-weight: 700; cursor: pointer; transition: border-color .18s, background .18s, color .18s; }
+      .tool-button:hover, .tool-button:focus-visible { border-color: rgba(105,170,255,.55); color: white; background: rgba(105,170,255,.1); outline: none; }
+      .results-count { min-width: 76px; color: var(--soft); font-size: 10px; text-align: right; }
+
+      .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .member-card { --accent: var(--blue); position: relative; padding: 20px; overflow: hidden; border: 1px solid var(--line); border-radius: 21px; background: linear-gradient(155deg, rgba(17,36,60,.96), rgba(10,24,42,.96)); transition: border-color .2s, transform .2s, box-shadow .2s; }
+      .member-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 48%, transparent); box-shadow: 0 16px 36px rgba(0,0,0,.18); }
+      .member-card::before { position: absolute; top: 0; left: 0; width: 3px; height: 100%; content: ""; background: var(--accent); opacity: .9; }
+      .member-head { display: grid; grid-template-columns: 46px minmax(0,1fr) auto; gap: 12px; align-items: center; }
+      .avatar { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); border-radius: 14px; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); font-size: 12px; font-weight: 850; letter-spacing: .04em; }
+      .member-index { color: var(--accent); font-size: 9px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+      .member-name { margin: 2px 0 0; font-size: 15px; line-height: 1.25; letter-spacing: -.01em; }
+      .student-id { margin-top: 3px; color: var(--soft); font-size: 10px; font-variant-numeric: tabular-nums; }
+      .role-tag { max-width: 142px; justify-content: center; padding: 6px 9px; border: 1px solid color-mix(in srgb, var(--accent) 29%, transparent); border-radius: 999px; color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); font-size: 9px; font-weight: 750; text-align: center; }
+      .role-summary { margin: 14px 0 13px; color: #aebed2; font-size: 11px; }
+      .member-content { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+      .member-content h4 { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; color: #e6eef9; font-size: 9px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+      .member-content h4 svg { width: 13px; height: 13px; color: var(--accent); }
+      .member-content ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+      .member-content li { position: relative; padding-left: 12px; color: #aebed2; font-size: 10px; line-height: 1.45; }
+      .member-content li::before { position: absolute; top: .62em; left: 1px; width: 4px; height: 4px; border-radius: 50%; content: ""; background: var(--accent); }
+      .next-block { padding-left: 12px; border-left: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); }
+      .evidence-details { margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--line); }
+      .evidence-details summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #c5d3e6; font-size: 10px; font-weight: 700; cursor: pointer; list-style: none; }
+      .evidence-details summary::-webkit-details-marker { display: none; }
+      .evidence-details summary::after { content: "+"; color: var(--accent); font-size: 16px; font-weight: 400; }
+      .evidence-details[open] summary::after { content: "−"; }
+      .file-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .file-chip { padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; color: #93a9c4; background: rgba(5,16,29,.5); font-family: Consolas, "Courier New", monospace; font-size: 9px; overflow-wrap: anywhere; }
+      .evidence-tag { margin-top: 10px; color: var(--soft); font-size: 9px; }
+      .evidence-tag::before { width: 6px; height: 6px; border-radius: 50%; content: ""; background: var(--green); }
+      .empty-state { display: none; padding: 40px 20px; border: 1px dashed var(--line-bright); border-radius: 18px; color: var(--muted); text-align: center; }
+      .empty-state.show { display: block; }
+      .source-note { margin-top: 25px; padding: 17px 19px; border-top: 1px solid var(--line); color: var(--soft); font-size: 10px; }
+      .source-note strong { color: #c1d0e4; }
+      .footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 22px; padding-top: 13px; border-top: 1px solid var(--line); color: #667d9b; font-size: 9px; letter-spacing: .06em; }
+
+      @media (max-width: 840px) {
+        .hero { grid-template-columns: 1fr; }
+        .snapshot { max-width: none; }
+        .team-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 600px) {
+        .page { width: calc(100% - 26px); max-width: 520px; padding-top: 18px; }
+        .topline { align-items: flex-start; flex-wrap: wrap; }
+        .date-chip { padding: 6px 8px; font-size: 8px; }
+        .hero { gap: 20px; padding: 24px 19px; border-radius: 22px; }
+        .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+        .stat { padding: 14px; }
+        .section-head { align-items: flex-start; flex-direction: column; gap: 6px; }
+        .phases { grid-template-columns: 1fr; }
+        .phase { min-height: auto; }
+        .eval-panel { grid-template-columns: 1fr; }
+        .eval-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: flex-start; gap: 10px; }
+        .eval-metric span { white-space: normal; }
+        .toolbar { align-items: stretch; flex-direction: column; }
+        .search-wrap { width: 100%; }
+        .toolbar-actions { justify-content: space-between; }
+        .results-count { margin-left: auto; }
+        .member-head { grid-template-columns: 40px minmax(0,1fr); }
+        .avatar { width: 38px; height: 38px; }
+        .role-tag { grid-column: 2; justify-self: start; max-width: none; }
+        .member-content { grid-template-columns: 1fr; }
+        .next-block { padding: 10px 0 0; border-top: 1px solid var(--line); border-left: 0; }
+        .footer { flex-direction: column; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+      @media print {
+        :root { color-scheme: light; --text: #13243a; --muted: #475d78; --soft: #63758b; --line: #d7e0ea; }
+        body { color: #13243a; background: #fff; }
+        .page { width: 100%; padding: 0; }
+        .hero, .snapshot, .stat, .phase, .eval-panel, .member-card { color: #13243a; background: #fff; box-shadow: none; }
+        .hero-copy, .snapshot p, .phase p, .member-content li, .role-summary { color: #475d78; }
+        .toolbar, .topline .date-chip { display: none; }
+        .team-grid { grid-template-columns: 1fr 1fr; }
+        .member-card, .phase, .eval-panel { break-inside: avoid; }
+        .file-chip { color: #475d78; background: #f5f7fa; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="topline">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m8 12 2.5 2.5L16.5 8.5"/></svg>
+          </span>
+          AI University Assistant
+        </div>
+        <div class="date-chip"><span class="pulse" aria-hidden="true"></span> Project report · 17 Nov 2026</div>
+      </div>
+
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <div class="eyebrow">Team progress · evidence from the project</div>
+          <h1 id="page-title">One team.<br /><span>Six lanes.</span> One assistant.</h1>
+          <p class="hero-copy">
+            A clear snapshot of what is present in the SEMSTER workspace today, who owns each role in the proposal, and the next practical focus for every lane.
+          </p>
+        </div>
+        <aside class="snapshot" aria-label="Project snapshot">
+          <div class="snapshot-top">
+            <span class="snapshot-label">Current project state</span>
+            <span class="status-chip"><span class="pulse" aria-hidden="true"></span> Local stack connected</span>
+          </div>
+          <h2>Core assistant path is in place</h2>
+          <p>University records flow through retrieval and the agent to a cited chat interface, with local API-backed conversation history.</p>
+          <div class="snapshot-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+            <span>Progress is grouped by assigned role. The workspace does not include per-member task or authorship records.</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="stats" aria-label="Project counts">
+        <div class="stat"><strong>06</strong><span>Team roles</span><small>as assigned in the proposal</small></div>
+        <div class="stat"><strong>373</strong><span>University records</span><small>across four local JSON datasets</small></div>
+        <div class="stat"><strong>04</strong><span>Agent tools</span><small>keyword and semantic retrieval</small></div>
+        <div class="stat"><strong>06</strong><span>Sample eval questions</span><small>recorded for the browser-safe corpus</small></div>
+      </section>
+
+      <section class="section" aria-labelledby="phase-title">
+        <div class="section-head">
+          <div><div class="section-kicker">Shared delivery path</div><h2 id="phase-title">Where the project stands</h2></div>
+          <p>The proposal describes integration, full-system testing, and delivery as shared team phases.</p>
+        </div>
+        <div class="phases">
+          <article class="phase done">
+            <span class="phase-num">Phase 01 · Integrate</span><span class="phase-state">✓ Present</span>
+            <h3>Connect the core stack</h3>
+            <p>The local notebook agent, FastAPI service, and SEMSTER chatbot are connected.</p>
+          </article>
+          <article class="phase active">
+            <span class="phase-num">Phase 02 · Test</span><span class="phase-state">In progress</span>
+            <h3>Validate the whole experience</h3>
+            <p>Automated checks and a small sample evaluation exist; live-agent end-to-end coverage is the next gap to close.</p>
+          </article>
+          <article class="phase">
+            <span class="phase-num">Phase 03 · Deliver</span><span class="phase-state">Next</span>
+            <h3>Package results and limitations</h3>
+            <p>Prepare final quality findings, known limitations, and deployment guidance for review.</p>
+          </article>
+        </div>
+        <div class="report-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg>
+          <span><strong>Attribution note:</strong> The proposal assigns these roles, while the workspace contains no Git history or per-person task log. “In the project now” means supporting artifacts were found; it does not verify who personally authored them.</span>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="evaluation-title">
+        <div class="eval-panel">
+          <div>
+            <div class="section-kicker">Evaluation evidence · recorded 10 Nov 2026</div>
+            <h3 id="evaluation-title">A small sample evaluation is available</h3>
+            <p>The six-query report measures the browser-safe TypeScript sample retrieval flow. Its scores should not be read as a benchmark of the connected Python Agentic RAG backend.</p>
+          </div>
+          <div class="eval-metrics" aria-label="Sample evaluation metrics">
+            <div class="eval-metric"><strong>1.00</strong><span>Cited-source precision</span></div>
+            <div class="eval-metric"><strong>1.00</strong><span>Cited-source recall</span></div>
+            <div class="eval-metric"><strong>0.389</strong><span>Retrieval precision at 3</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="team-title">
+        <div class="section-head">
+          <div><div class="section-kicker">Six assigned owners</div><h2 id="team-title">Role-by-role progress</h2></div>
+          <p>Search names, roles, current evidence, or next actions. Expand each evidence row to see the files behind the summary.</p>
+        </div>
+        <div class="toolbar">
+          <label class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+            <input id="team-search" type="search" placeholder="Search a member, role, or next step…" autocomplete="off" aria-label="Search team progress" />
+          </label>
+          <div class="toolbar-actions">
+            <button class="tool-button" id="expand-all" type="button">Expand evidence</button>
+            <button class="tool-button" id="clear-search" type="button">Clear search</button>
+            <span class="results-count" id="results-count" aria-live="polite">6 of 6 roles</span>
+          </div>
+        </div>
+
+        <div class="team-grid" id="team-grid">
+          <article class="member-card" style="--accent: var(--blue)" data-search="Ahmed Yasser Hassanein Al-Azouk data knowledge pipeline corpus JSON records metadata extraction cleaning Arabic normalization verified questions" data-status="evidence">
+            <div class="member-head">
+              <div class="avatar" aria-hidden="true">AY</div>
+              <div><div class="member-index">Member 01 · 20230070</div><h3 class="member-name">Ahmed Yasser Hassanein Al-Azouk</h3><div class="student-id">Assigned role: Data &amp; Knowledge Pipeline</div></div>
+              <span class="role-tag">Corpus present</span>
+            </div>
+            <p class="role-summary">Prepares clean, labeled university material that retrieval and answer checks can trust.</p>
+            <div class="member-content">
+              <section><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>In the project now</h4><ul><li>Four structured datasets contain 373 course and study-plan records.</li><li>Those records are represented in the local SQLite index and the 373-row embedding metadata.</li></ul></section>
+              <section class="next-block"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Next focus</h4><ul><li>Make document extraction, Arabic text cleaning, and metadata checks repeatable.</li><li>Maintain approved source records and verified questions for the team’s live-agent evaluation.</li></ul></section>
+            </div>
+            <details class="evidence-details"><summary>Project evidence</summary><div class="file-list"><span class="file-chip">backend/rag_assets/source_data/*.json</span><span class="file-chip">backend/rag_assets/university_keyword_index.db</span><span class="file-chip">backend/rag_assets/university_embeddings.npz</span></div><span class="evidence-tag">Structured corpus and search artifacts found</span></details>
+          </article>
+
+          <article class="member-card" style="--accent: var(--mint)" data-search="Zeyad Hany Said Osman RAG Retrieval Engineer BGE-M3 embeddings SQLite keyword semantic citations source metadata chunking verified retrieval" data-status="evidence">
+            <div class="member-head">
+              <div class="avatar" aria-hidden="true">ZH</div>
+              <div><div class="member-index">Member 02 · 20230120</div><h3 class="member-name">Zeyad Hany Said Osman</h3><div class="student-id">Assigned role: RAG &amp; Retrieval Engineer</div></div>
+              <span class="role-tag">Retrieval connected</span>
+            </div>
+            <p class="role-summary">Turns the university corpus into searchable evidence with source references.</p>
+            <div class="member-content">
+              <section><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>In the project now</h4><ul><li>BGE-M3 vectors and a read-only SQLite text index support semantic and keyword retrieval.</li><li>Retrieved records are converted into source cards with IDs, titles, program names, and source details.</li></ul></section>
+              <section class="next-block"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Next focus</h4><ul><li>Measure retrieval relevance and citation quality with a larger, verified Arabic/English question set.</li><li>Use misses to tune chunking, metadata filtering, and evidence selection.</li></ul></section>
+            </div>
+            <details class="evidence-details"><summary>Project evidence</summary><div class="file-list"><span class="file-chip">backend/rag_assets/university_agentic_rag.ipynb</span><span class="file-chip">backend/rag_assets/university_embeddings.npz</span><span class="file-chip">backend/rag_assets/university_keyword_index.db</span><span class="file-chip">backend/university_rag_runtime.py</span></div><span class="evidence-tag">Local retrieval runtime and source mapping found</span></details>
+          </article>
+
+          <article class="member-card" style="--accent: var(--purple)" data-search="Ziad Saeed Ahmed Sharaf El-Din AI Agents Orchestration LangGraph create_agent tools prompts fallback tool calling" data-status="evidence">
+            <div class="member-head">
+              <div class="avatar" aria-hidden="true">ZS</div>
+              <div><div class="member-index">Member 03 · 20230113</div><h3 class="member-name">Ziad Saeed Ahmed Sharaf El-Din</h3><div class="student-id">Assigned role: AI Agents &amp; Orchestration</div></div>
+              <span class="role-tag">Agent workflow present</span>
+            </div>
+            <p class="role-summary">Coordinates the model and retrieval tools so student questions receive grounded answers.</p>
+            <div class="member-content">
+              <section><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>In the project now</h4><ul><li>The notebook creates a LangGraph agent with four university search tools.</li><li>Runtime instructions guide polished English and Arabic answers and require answers to stay grounded in retrieved records.</li></ul></section>
+              <section class="next-block"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Next focus</h4><ul><li>Exercise missing-evidence fallbacks and tool-use behavior with realistic questions.</li><li>Add tracing and consider the proposal’s summary or quiz workflows if they remain in scope.</li></ul></section>
+            </div>
+            <details class="evidence-details"><summary>Project evidence</summary><div class="file-list"><span class="file-chip">backend/rag_assets/university_agentic_rag.ipynb</span><span class="file-chip">backend/university_rag_runtime.py</span></div><span class="evidence-tag">Four-tool agent initialization found</span></details>
+          </article>
+
+          <article class="member-card" style="--accent: var(--amber)" data-search="Ahmed Hassan Mohamed Elsawy Backend Cloud Integration FastAPI API SQLite sessions health chat CORS PostgreSQL auth deployment" data-status="evidence">
+            <div class="member-head">
+              <div class="avatar" aria-hidden="true">AH</div>
+              <div><div class="member-index">Member 04 · 20230444</div><h3 class="member-name">Ahmed Hassan Mohamed Elsawy</h3><div class="student-id">Assigned role: Backend &amp; Cloud Integration</div></div>
+              <span class="role-tag">Local API in place</span>
+            </div>
+            <p class="role-summary">Connects the agent, database, and frontend through a working service boundary.</p>
+            <div class="member-content">
+              <section><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>In the project now</h4><ul><li>FastAPI provides health, chat, session-list, session-load, and session-delete endpoints.</li><li>SQLite stores separate conversations and their source references; session deletion cascades to messages.</li></ul></section>
+              <section class="next-block"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Next focus</h4><ul><li>Complete deployment guidance and decide whether cloud hosting is in scope.</li><li>Before production, decide on authentication and whether the local SQLite store should move to PostgreSQL.</li></ul></section>
+            </div>
+            <details class="evidence-details"><summary>Project evidence</summary><div class="file-list"><span class="file-chip">backend/university_assistant_api.py</span><span class="file-chip">backend/.data/chat_history.sqlite3</span><span class="file-chip">vite.config.ts</span></div><span class="evidence-tag">Local API-to-agent connection found</span></details>
+          </article>
+
+          <article class="member-card" style="--accent: var(--blue)" data-search="Abdelrahman Mohamed Abdelazim El-Sharkawy Frontend User Experience bilingual Arabic RTL English LTR chat history citations source cards delete accessibility" data-status="evidence">
+            <div class="member-head">
+              <div class="avatar" aria-hidden="true">AM</div>
+              <div><div class="member-index">Member 05 · 20230178</div><h3 class="member-name">Abdelrahman Mohamed Abdelazim El-Sharkawy</h3><div class="student-id">Assigned role: Frontend &amp; User Experience</div></div>
+              <span class="role-tag">Chat UI connected</span>
+            </div>
+            <p class="role-summary">Presents answers, evidence, and conversation controls in the student interface.</p>
+            <div class="member-content">
+              <section><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>In the project now</h4><ul><li>The chatbot displays formatted answers, source cards, loading states, and errors.</li><li>Arabic RTL and English LTR rendering, conversation history, and per-conversation deletion are implemented.</li></ul></section>
+              <section class="next-block"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Next focus</h4><ul><li>Run accessibility and usability checks on desktop and mobile.</li><li>Use team evaluation feedback to refine answer readability, citations, and chat states.</li></ul></section>
+            </div>
+            <details class="evidence-details"><summary>Project evidence</summary><div class="file-list"><span class="file-chip">src/components/semster/AcademicChatView.tsx</span><span class="file-chip">src/routes/chatbot.tsx</span><span class="file-chip">src/components/ui/alert-dialog.tsx</span></div><span class="evidence-tag">Bilingual chatbot and source interface found</span></details>
+          </article>
+
+          <article class="member-card" style="--accent: var(--mint)" data-search="Abdullah Mabrouk El-Shazly Evaluation Testing Quality tests six cases sample evaluation retrieval metrics cited source live agent verified expected answers regressions" data-status="partial">
+            <div class="member-head">
+              <div class="avatar" aria-hidden="true">AM</div>
+              <div><div class="member-index">Member 06 · 20230167</div><h3 class="member-name">Abdullah Mabrouk El-Shazly</h3><div class="student-id">Assigned role: Evaluation, Testing &amp; Quality</div></div>
+              <span class="role-tag">Sample checks only</span>
+            </div>
+            <p class="role-summary">Defines answer quality and makes accuracy, relevance, and citation behavior testable.</p>
+            <div class="member-content">
+              <section><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>In the project now</h4><ul><li>Two frontend test files contain six checks for routing and faculty FAQ workflows.</li><li>A six-question retrieval report records metrics for the browser-safe sample corpus, including one Arabic query.</li></ul></section>
+              <section class="next-block"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Next focus</h4><ul><li>Create verified cases for the connected Python agent and test answer correctness, citations, and missing evidence.</li><li>Add repeatable end-to-end regression checks and report scope, failures, and limitations.</li></ul></section>
+            </div>
+            <details class="evidence-details"><summary>Project evidence and scope</summary><div class="file-list"><span class="file-chip">src/test/app-routing.test.tsx</span><span class="file-chip">src/test/professor-faq.test.ts</span><span class="file-chip">scripts/evaluate-academic-rag.ts</span><span class="file-chip">reports/academic-rag-evaluation.json</span></div><span class="evidence-tag">The recorded retrieval scores cover the sample TypeScript flow, not the live Python agent</span></details>
+          </article>
+        </div>
+        <div class="empty-state" id="empty-state">No team roles match that search. Try another name or keyword.</div>
+      </section>
+
+      <div class="source-note">
+        <strong>How to read this report:</strong> Team names, student IDs, roles, and proposed responsibilities follow <em>AI_University_Assistant_Team_Proposal.pdf</em>. Current-state notes were checked against the SEMSTER project files on 17 Nov 2026. Follow-up items are proposal-aligned work, not a claim that a person has already accepted a task.
+      </div>
+      <footer class="footer"><span>AI UNIVERSITY ASSISTANT · TEAM PROGRESS</span><span>One integrated system · evidence first</span></footer>
+    </main>
+
+    <script>
+      const search = document.querySelector("#team-search");
+      const cards = [...document.querySelectorAll(".member-card")];
+      const count = document.querySelector("#results-count");
+      const empty = document.querySelector("#empty-state");
+      const expandButton = document.querySelector("#expand-all");
+
+      function updateCards() {
+        const query = search.value.trim().toLocaleLowerCase();
+        let visible = 0;
+        for (const card of cards) {
+          const haystack = `${card.dataset.search} ${card.textContent}`.toLocaleLowerCase();
+          const show = haystack.includes(query);
+          card.hidden = !show;
+          if (show) visible += 1;
+        }
+        count.textContent = `${visible} of ${cards.length} roles`;
+        empty.classList.toggle("show", visible === 0);
+      }
+
+      search.addEventListener("input", updateCards);
+      document.querySelector("#clear-search").addEventListener("click", () => {
+        search.value = "";
+        updateCards();
+        search.focus();
+      });
+      expandButton.addEventListener("click", () => {
+        const details = [...document.querySelectorAll(".evidence-details")];
+        const shouldExpand = details.some((item) => !item.open);
+        details.forEach((item) => { item.open = shouldExpand; });
+        expandButton.textContent = shouldExpand ? "Collapse evidence" : "Expand evidence";
+      });
+    </script>
+  </body>
+</html>

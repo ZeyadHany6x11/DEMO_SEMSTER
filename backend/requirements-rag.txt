@@ -1,0 +1,11 @@
+# Direct runtime packages used by the existing RAG notebook.
+# Install together with backend/requirements.txt on Python 3.12.
+ipython==9.18.1
+langchain==1.5.0
+langchain-core==1.8.0
+langchain-openai==1.8.0
+numpy==2.5.4
+openai==3.49.0
+scikit-learn==1.9.1
+sentence-transformers==6.3.0
+sqlitesearch==0.3.0

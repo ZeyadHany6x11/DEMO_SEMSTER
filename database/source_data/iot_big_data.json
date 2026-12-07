@@ -1,0 +1,2287 @@
+{
+  "program": {
+    "name_en": "Internet of things and big data analytics",
+    "name_ar": "برنامج انترنت الأشياء و تحليل البيانات الضخمة",
+    "faculty_en": "Faculty of Computers and Artificial Intelligence",
+    "faculty_ar": "كلية الحاسبات والذكاء الاصطناعي",
+    "university_en": "Menoufia National University",
+    "university_ar": "جامعة المنوفية الأهلية",
+    "source_file": "Internet of things and big data analytics program - Subjects-6cabed69-d782-4c13-a094-43bc967ee001.pdf",
+    "page_count": 30
+  },
+  "program_notes": [
+    {
+      "page": 0,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "Article (32): Study Requirements",
+      "text_ar": "مادة (٣٢): المتطلبات الدراسية"
+    },
+    {
+      "page": 0,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "First: General Requirements",
+      "text_ar": "أولاً: المتطلبات العامة"
+    },
+    {
+      "page": 0,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "General requirements comprise 9 credit hours (6 compulsory + 3 elective), in addition to 2 hours for the Quality and Human Rights university requirement courses. University requirements are not included in total graduation credit hours. The following tables show the general requirements:",
+      "text_ar": "تمثل المتطلبات العامة (٩) ساعات معتمدة (٦ إجباري+ ٣ اختياري) بالإضافة (2 ساعة) لمقرري الجودة وحقوق الإنسان كمتطلب جامعة ولا تحسب متطلبات الجامعة ضمن إجمالي ساعات التخرج المطلوبة. وتبين الجداول التالية المتطلبات العامة:"
+    },
+    {
+      "page": 1,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "Second: Faculty Requirements",
+      "text_ar": "ثانياً: متطلبات الكلية"
+    },
+    {
+      "page": 1,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "Faculty requirements comprise (50) compulsory credit hours (21 in Mathematics and Basic Sciences + 39 in Core Computer Science), as follows:",
+      "text_ar": "تمثل المتطلبات الكلية (٥٠) ساعات معتمدة إجبارية (٢١ ساعة معتمدة رياضيات وعلوم أساسية + ٣٩ ساعة معتمدة علوم حاسب اساسية) وبيانها كالتالي: -"
+    },
+    {
+      "page": 3,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "Third: Specialization Requirements",
+      "text_ar": "ثالثاً: متطلبات التخصص"
+    },
+    {
+      "page": 3,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "Specialization requirements comprise (54) credit hours (36 compulsory + 12 elective + 6 graduation project), as follows:",
+      "text_ar": "تمثل متطلبات التخصص (٥٤ ساعه معتمدة) (٣٦ ساعة اجبارية + ١٢ ساعة اختيارية + ٦ ساعة مشروع تخرج) بيانها كالتالي:"
+    },
+    {
+      "page": 4,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "Fourth: Institutional Identity Requirements",
+      "text_ar": "رابعاً: متطلبات تعريف شخصية المؤسسة"
+    },
+    {
+      "page": 4,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "Institutional identity requirements comprise (21) compulsory credit hours, as follows:",
+      "text_ar": "تمثل متطلبات تعريف شخصية المؤسسة (٢١) ساعات معتمدة إجبارية بيانها كالتالي:"
+    },
+    {
+      "page": 6,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "Sample Study Plan",
+      "text_ar": "نموذج لخطة دراسية"
+    },
+    {
+      "page": 8,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "Course Descriptions",
+      "text_ar": "محتوى المقررات"
+    },
+    {
+      "page": 8,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "First: General Requirements",
+      "text_ar": "أولاً: متطلبات عامة"
+    },
+    {
+      "page": 11,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "Second: Mathematics and Basic Sciences Requirements",
+      "text_ar": "ثانياً: متطلبات رياضيات وعلوم اساسية"
+    },
+    {
+      "page": 14,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "Third: Core Computer Science Requirements",
+      "text_ar": "ثالثاً: متطلبات علوم حاسب اساسية"
+    },
+    {
+      "page": 19,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "Fourth: Specialization Requirements",
+      "text_ar": "رابعاً: متطلبات التخصص"
+    },
+    {
+      "page": 28,
+      "section_en": null,
+      "section_ar": null,
+      "text_en": "Fifth: Institutional Identity Requirements",
+      "text_ar": "خامساً: متطلبات تعريف شخصية المؤسسة"
+    },
+    {
+      "page": 8,
+      "section_en": "GEN103",
+      "section_ar": null,
+      "text_en": "Scientific & Technical Report Writing",
+      "text_ar": "صياغة التقارير العلمية والفنية"
+    },
+    {
+      "page": 9,
+      "section_en": "GEN104",
+      "section_ar": null,
+      "text_en": "Fundamentals of Management",
+      "text_ar": "مبادئ ادارة"
+    },
+    {
+      "page": 9,
+      "section_en": "GEN150",
+      "section_ar": null,
+      "text_en": "Professionalism and ethics",
+      "text_ar": "الاخلاق والمهنية"
+    },
+    {
+      "page": 9,
+      "section_en": "GEN151",
+      "section_ar": null,
+      "text_en": "Innovation and entrepreneurship",
+      "text_ar": "الابداع وريادة الاعمال"
+    },
+    {
+      "page": 10,
+      "section_en": "GEN152",
+      "section_ar": null,
+      "text_en": "Creative Thinking and Problem Solving",
+      "text_ar": "التفكير الإبداعي وحل المشكلات"
+    },
+    {
+      "page": 10,
+      "section_en": "GEN153",
+      "section_ar": null,
+      "text_en": "Fundamentals of Economics",
+      "text_ar": "مبادئ الاقتصاد"
+    },
+    {
+      "page": 11,
+      "section_en": "MBS105",
+      "section_ar": null,
+      "text_en": "Mathematics-1",
+      "text_ar": "رياضيات-1"
+    },
+    {
+      "page": 11,
+      "section_en": "MBS107",
+      "section_ar": null,
+      "text_en": "Mathematics-2",
+      "text_ar": "رياضيات-2"
+    },
+    {
+      "page": 12,
+      "section_en": "MBS108",
+      "section_ar": null,
+      "text_en": "Introductory Electronics",
+      "text_ar": "مبادئ الالكترونيات"
+    },
+    {
+      "page": 12,
+      "section_en": "MBS109",
+      "section_ar": null,
+      "text_en": "Statistics & Probabilities",
+      "text_ar": "إحصاء واحتمالات"
+    },
+    {
+      "page": 13,
+      "section_en": "MBS210",
+      "section_ar": null,
+      "text_en": "Statistical Methods",
+      "text_ar": "طرق إحصائية"
+    },
+    {
+      "page": 14,
+      "section_en": "BCS113",
+      "section_ar": null,
+      "text_en": "Logic Design",
+      "text_ar": "تصميم منطقى"
+    },
+    {
+      "page": 18,
+      "section_en": "BCS324",
+      "section_ar": null,
+      "text_en": "Data warehousing and Mining",
+      "text_ar": "مستودعات وتنقيب عن البيانات"
+    },
+    {
+      "page": 18,
+      "section_en": "BCS417",
+      "section_ar": null,
+      "text_en": "Computer Architecture and Organization",
+      "text_ar": "معمارية وتنظيم الحاسب"
+    },
+    {
+      "page": 19,
+      "section_en": "IOT330",
+      "section_ar": null,
+      "text_en": "Analysis and Design of Algorithms",
+      "text_ar": "تحليل وتصميم الخوارزميات"
+    },
+    {
+      "page": 20,
+      "section_en": "IOT331",
+      "section_ar": null,
+      "text_en": "Advanced database systems",
+      "text_ar": "قواعد البيانات المتقدمة"
+    },
+    {
+      "page": 21,
+      "section_en": "IOT341",
+      "section_ar": null,
+      "text_en": "Business analytics",
+      "text_ar": "تحليل الاعمال"
+    },
+    {
+      "page": 21,
+      "section_en": "IOT350",
+      "section_ar": null,
+      "text_en": "Advanced data science",
+      "text_ar": "علوم البيانات المتقدمة"
+    },
+    {
+      "page": 22,
+      "section_en": "IOT353",
+      "section_ar": null,
+      "text_en": "Knowledge management",
+      "text_ar": "إدارة المعرفة"
+    },
+    {
+      "page": 22,
+      "section_en": "IOT356",
+      "section_ar": null,
+      "text_en": "Selected topics in internet of things - 1",
+      "text_ar": "موضوعات مختارة في انترنت الأشياء - ١"
+    },
+    {
+      "page": 22,
+      "section_en": "IOT357",
+      "section_ar": null,
+      "text_en": "Selected topics in internet of things - 2",
+      "text_ar": "موضوعات مختارة في انترنت الأشياء - ٢"
+    },
+    {
+      "page": 23,
+      "section_en": "IOT429",
+      "section_ar": null,
+      "text_en": "Cybersecurity",
+      "text_ar": "الأمن السيبرانى"
+    },
+    {
+      "page": 23,
+      "section_en": "IOT432",
+      "section_ar": null,
+      "text_en": "Machine Learning",
+      "text_ar": "تعليم الآلة"
+    },
+    {
+      "page": 24,
+      "section_en": "IOT435",
+      "section_ar": null,
+      "text_en": "Digital marketing",
+      "text_ar": "التسويق الرقمي"
+    },
+    {
+      "page": 24,
+      "section_en": "IOT437",
+      "section_ar": null,
+      "text_en": "Computer vision",
+      "text_ar": "الرؤيا بالحاسب"
+    },
+    {
+      "page": 25,
+      "section_en": "IOT439",
+      "section_ar": null,
+      "text_en": "Human-Computer Interaction (HCI)",
+      "text_ar": "اتصال الإنسان بالحاسب"
+    },
+    {
+      "page": 25,
+      "section_en": "IOT442",
+      "section_ar": null,
+      "text_en": "Project",
+      "text_ar": "المشروع"
+    },
+    {
+      "page": 26,
+      "section_en": "IOT454",
+      "section_ar": null,
+      "text_en": "High performance computing and quantum computing",
+      "text_ar": "الحسابات عالية الاداء وحاسبات الكم"
+    },
+    {
+      "page": 27,
+      "section_en": "IOT455",
+      "section_ar": null,
+      "text_en": "Embedded systems",
+      "text_ar": "الانظمة المدمجة"
+    },
+    {
+      "page": 28,
+      "section_en": "ICI226",
+      "section_ar": null,
+      "text_en": "Introduction to internet of things",
+      "text_ar": "مقدمة في إنترنت الاشياء"
+    },
+    {
+      "page": 29,
+      "section_en": "ICI316",
+      "section_ar": null,
+      "text_en": "Data visualization",
+      "text_ar": "تصور البيانات"
+    },
+    {
+      "page": 29,
+      "section_en": "ICI336",
+      "section_ar": null,
+      "text_en": "Big Data analytics",
+      "text_ar": "تحليل البيانات الضخمة"
+    }
+  ],
+  "requirement_groups": [
+    {
+      "id": "g1",
+      "title_en": "A-Compulsory University Requirements (excluded from total graduation credit hours)",
+      "title_ar": "أ-متطلبات جامعة إجبارية: (خارج إجمالي ساعات التخرج)",
+      "total_credit_hours_as_printed": null,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "GEN101",
+        "GEN102"
+      ]
+    },
+    {
+      "id": "g2",
+      "title_en": "B-Compulsory Courses: (6 compulsory credit hours), divided as follows",
+      "title_ar": "ب-المقررات الاجبارية: (6) ساعات معتمدة اجبارية مقسمة كالتالي",
+      "total_credit_hours_as_printed": 6,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "GEN103",
+        "GEN104"
+      ]
+    },
+    {
+      "id": "g3",
+      "title_en": "C-Elective Courses: (3 elective credit hours), corresponding to one general-requirement elective",
+      "title_ar": "ج-المقررات الاختيارية: (٣) ساعات معتمدة اختيارية تناظر مقرر اختياري متطلبات عامة",
+      "total_credit_hours_as_printed": 3,
+      "notes_en": "(GEN1XX: General Requirement Elective), selected from one of the following courses:",
+      "notes_ar": "(GEN1XX: General Requirement Elective) من أحد المقررات التالية:",
+      "course_codes": [
+        "GEN150",
+        "GEN151",
+        "GEN152",
+        "GEN153"
+      ]
+    },
+    {
+      "id": "g4",
+      "title_en": "A-Mathematics and Basic Sciences: (21 compulsory credit hours)",
+      "title_ar": "أ-رياضيات وعلوم اساسية: (٢١) ساعة معتمدة اجبارية",
+      "total_credit_hours_as_printed": 21,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "MBS105",
+        "MBS106",
+        "MBS107",
+        "MBS108",
+        "MBS109",
+        "MBS210",
+        "MBS143"
+      ]
+    },
+    {
+      "id": "g5",
+      "title_en": "B-Core Computer Science: (39 compulsory credit hours)",
+      "title_ar": "ب-علوم حاسب اساسية: (٣٩) ساعة معتمدة اجبارية",
+      "total_credit_hours_as_printed": 39,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "BCS111",
+        "BCS212",
+        "BCS113",
+        "BCS214",
+        "BCS417",
+        "BCS219",
+        "BCS220",
+        "BCS221",
+        "BCS322",
+        "BCS223",
+        "BCS324",
+        "BCS225",
+        "BCS243"
+      ]
+    },
+    {
+      "id": "g6",
+      "title_en": "A-Core Specialization Requirements: (42 compulsory credit hours: 36 compulsory + 6 graduation project)",
+      "title_ar": "أ-متطلبات التخصص الاساسية: (٤٢) ساعة معتمدة اجبارية (٣٦ ساعة اجبارية + ٦ ساعة مشروع تخرج)",
+      "total_credit_hours_as_printed": 42,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "IOT327",
+        "IOT429",
+        "IOT330",
+        "IOT331",
+        "IOT432",
+        "IOT333",
+        "IOT435",
+        "IOT437",
+        "IOT438",
+        "IOT439",
+        "IOT240",
+        "IOT341",
+        "IOT442"
+      ]
+    },
+    {
+      "id": "g7",
+      "title_en": "B-Specialization Electives: (12 elective credit hours)",
+      "title_ar": "ب-متطلبات التخصص الاختيارية: (١٢) ساعة معتمدة اختيارية تناظر مقررات",
+      "total_credit_hours_as_printed": 12,
+      "notes_en": "Total hours 21",
+      "notes_ar": "(Elective – 1, Elective 2, Elective – 3, Elective - 4) وبيانها كالتالى: - إجمالي الساعات 21",
+      "course_codes": [
+        "IOT350",
+        "IOT451",
+        "IOT353",
+        "IOT454",
+        "IOT455",
+        "IOT356",
+        "IOT357",
+        "IOT358"
+      ]
+    },
+    {
+      "id": "g8",
+      "title_en": "Institutional Identity Requirements: (21 compulsory credit hours)",
+      "title_ar": "متطلبات تعريف شخصية المؤسسة: (٢١) ساعة معتمدة اجبارية",
+      "total_credit_hours_as_printed": 21,
+      "notes_en": null,
+      "notes_ar": null,
+      "course_codes": [
+        "ICI115",
+        "ICI316",
+        "ICI218",
+        "ICI226",
+        "ICI428",
+        "ICI334",
+        "ICI336"
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "code": "GEN101",
+      "name_en": "Introduction to quality assurance",
+      "name_ar": "مدخل الى علم الجودة",
+      "credit_hours": 0,
+      "lecture_hours": 1,
+      "lab_or_tutorial_hours": null,
+      "course_type": null,
+      "requirement_group_id": "g1",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Entry-level programs in quality assurance teach students methods for measuring quality within processes. Students learn the components of a quality assurance program like goals, benchmarks, leadership and motivation. This course also covers the work and philosophies of leaders in the field, as well as industry trends, and standards like ISO and Six Sigma.",
+      "description_ar": null,
+      "pages": [
+        0,
+        6,
+        8
+      ]
+    },
+    {
+      "code": "GEN102",
+      "name_en": "Social issues",
+      "name_ar": "القضايا المجتمعية",
+      "credit_hours": 0,
+      "lecture_hours": 1,
+      "lab_or_tutorial_hours": null,
+      "course_type": null,
+      "requirement_group_id": "g1",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The course provides the students with an overview of the current social issues in Egypt such as the Population explosion, water problems, climatic changes, desertification, pollution ...etc.",
+      "description_ar": null,
+      "pages": [
+        0,
+        6,
+        8
+      ]
+    },
+    {
+      "code": "GEN103",
+      "name_en": "Technical Report Writing",
+      "name_ar": "صياغة التقارير الفنية",
+      "credit_hours": 3,
+      "lecture_hours": 3,
+      "lab_or_tutorial_hours": null,
+      "course_type": null,
+      "requirement_group_id": "g2",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course strengthens and refines advanced scientific and technical communication skills for both academic and professional non-academic environments. Students develop capstone level proficiency in organizing, refining, and formatting scientific reports, senior theses, articles for publication in scientific journals, and technical reports for the workplace. In addition, students build on basic oral and visual presentation skills in order to improve their performance in the oral defense of their project proposals, reports, papers or theses.",
+      "description_ar": null,
+      "pages": [
+        0,
+        6,
+        8
+      ]
+    },
+    {
+      "code": "GEN104",
+      "name_en": "Fundamentals of Management",
+      "name_ar": "مبادئ الادارة",
+      "credit_hours": 3,
+      "lecture_hours": 3,
+      "lab_or_tutorial_hours": null,
+      "course_type": null,
+      "requirement_group_id": "g2",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "History of management, planning, fundamentals of planning, making decisions, strategic planning, plans and planning tools. Organizing and managing, human, resources. Influencing, leadership, controlling, Production management and control. Quality management of service industries, accounting for risks, and economic analysis. The student must understanding of the management history and functions of planning, organizing, leading, and controlling. The role of a manager is examined in promoting change and providing effective leadership, motivation, team building, communication and decision making.",
+      "description_ar": null,
+      "pages": [
+        0,
+        6,
+        9
+      ]
+    },
+    {
+      "code": "GEN150",
+      "name_en": "Professionalism and Ethics",
+      "name_ar": "الأخلاق والمهنية",
+      "credit_hours": 3,
+      "lecture_hours": 3,
+      "lab_or_tutorial_hours": null,
+      "course_type": null,
+      "requirement_group_id": "g3",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The course introduces essential knowledge and skills for professionals in any field to have an understanding of the ethical problems and principles in their field. and ethics of other professions: how they interact and what can be expected from them as correct ethical behaviour. In turn, any professional will benefit from a critical scrutiny of their own ethics by those from other professions. The general principles of professional ethics will be presented, as well as the distinctive problems of the different fields. The course covers the ethics of several major professions: Business Ethics, Media Ethics, Police Ethics, Medical Ethics, Legal Ethics, and Research Ethics. Topics covered will also include: the nature of a profession, professional codes of ethics, confidentiality, whistle- blowing, the responsibility of business to the environment, uses and abuses of human research, and animal ethics in research.",
+      "description_ar": null,
+      "pages": [
+        0,
+        9
+      ]
+    },
+    {
+      "code": "GEN151",
+      "name_en": "Innovation and entrepreneurship",
+      "name_ar": "الابداع وريادة الأعمال",
+      "credit_hours": 3,
+      "lecture_hours": 3,
+      "lab_or_tutorial_hours": null,
+      "course_type": null,
+      "requirement_group_id": "g3",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Students will learn and apply the entrepreneur and leadership principles like: networking face-to- face with global industry executives, Working in an interdisciplinary environment, Learning abroad in a multicultural environment alongside students, Daily mentoring from top experts , A gamified learning experience, Teaching excellent time and resource management skills in a fast- paced ,environment, Creating an invaluable network of like-minded ambitious individuals, Intensive professional and personal development in a supportive environment.",
+      "description_ar": null,
+      "pages": [
+        1,
+        9
+      ]
+    },
+    {
+      "code": "GEN152",
+      "name_en": "Creative Thinking and Problem solving",
+      "name_ar": "التفكير الإبداعي وحل المشكلات",
+      "credit_hours": 3,
+      "lecture_hours": 3,
+      "lab_or_tutorial_hours": null,
+      "course_type": null,
+      "requirement_group_id": "g3",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course presents the basics of creative problem-solving process. Topics include information gathering methods; problem identification and definition; brainstorming preparation, dealing with common mental blocks and ideas for stimulating creativity, generating solutions using techniques of free-association style brainstorming, brainwriting, mind mapping and Duncker Diagrams; analyzing solutions distinguishing between wants and needs; introducing cost/benefit analysis; selecting a solution using paired comparison and analysis selection tools; planning your next steps, re-evaluating, adapting of the solution and Recording lessons learnt to make solving future problems easier.",
+      "description_ar": null,
+      "pages": [
+        1,
+        10
+      ]
+    },
+    {
+      "code": "GEN153",
+      "name_en": "Fundamentals of Economics",
+      "name_ar": "أساسيات الاقتصاد",
+      "credit_hours": 3,
+      "lecture_hours": 3,
+      "lab_or_tutorial_hours": null,
+      "course_type": null,
+      "requirement_group_id": "g3",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "An introduction to basic economic terms and concepts, such as scarcity, choice, resources, opportunity cost, markets, incentives, prices, competition, employment, inflation, growth, output, and changes in business activity. Special emphasis is given to understanding how these concepts are applied and influenced by choices which individuals and organizations face every day. student should be able to Identify the facets of what constitutes an economic problem, Learn basic economic concepts and terms. He must be trained to apply basic cost-benefit calculations as a means of decision making",
+      "description_ar": null,
+      "pages": [
+        1,
+        10
+      ]
+    },
+    {
+      "code": "MBS105",
+      "name_en": "Mathematics-1",
+      "name_ar": "رياضيات-١",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g4",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course contains an Introduction to differential calculus of functions of one variable. Review of elementary functions (including exponentials and logarithms), limits, rates of change, the derivative and its properties, applications of the derivative. Prerequisites: trigonometry, advanced algebra, and analysis of elementary functions (including exponentials and logarithms), The definite integral, Riemann sums, antiderivatives, the Fundamental Theorem of Calculus, and the Mean Value. Theorem for integrals. Integration by substitution and by parts. Area between curves, and volume by slices, washers; and shells. Initial-value problems, exponential and logistic models, direction fields, and parametric curves. Also, Review of limit rules. Sequences, functions, limits at infinity, and comparison of growth of functions, Review of integration rules, integrating rational functions, and improper integrals. Infinite series, special examples, convergence and divergence tests (limit comparison and alternating series tests). Power series and interval of convergence, Taylor polynomials, Taylor series and applications",
+      "description_ar": null,
+      "pages": [
+        1,
+        6,
+        11
+      ]
+    },
+    {
+      "code": "MBS106",
+      "name_en": "Discrete Mathematics",
+      "name_ar": "تراكيب محددة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g4",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This is an introductory course in discrete mathematics. This course introduces students to ideas and techniques from discrete mathematics that are widely used in computing sciences and engineering. The course gives the students the necessary techniques to think logically and apply these techniques in solving problems. This course covers the following topics: propositional logic, predicate logic and quantification, Boolean algebra, methods of proof, sets and functions, growth of functions, mathematical induction, recursion, sequences and summations, program correctness, and graphs and its applications.",
+      "description_ar": null,
+      "pages": [
+        1,
+        6,
+        11
+      ]
+    },
+    {
+      "code": "MBS107",
+      "name_en": "Mathematics-٢",
+      "name_ar": "رياضيات-٢",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g4",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Mathematics-1",
+          "name_ar": "رياضيات-١"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course covers the following topics: formal mathematical proof writing, propositional and first- order logic, set theory, binary relations; functions (injections, surjections, and bijections), cardinality, basic graph theory, the pigeonhole principle, mathematical induction, finite automata, regular expressions, the Myhill-Nerode theorem, context-free grammars, Turing machines; decidable and recognizable languages, self-reference and undecidability, verifiers, and the P versus NP question",
+      "description_ar": null,
+      "pages": [
+        1,
+        6,
+        11,
+        12
+      ]
+    },
+    {
+      "code": "MBS108",
+      "name_en": "Introductory Electronics",
+      "name_ar": "مبادئ الإلكترونيات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g4",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The main objective of this course is to provide students with understanding Energy bands. Electrons and holes. Extrinsic semiconductors. Structure and current voltage characteristics of a p- n junction. Op amps and their applications and circuits, filter transfer functions, diodes and their applications and circuits, voltage transfer characteristics, MOSFETs and its applications and circuits, bipolar junction transistors and its applications and circuits, Inverter Characteristics and Circuits, Gates (AND/NAND, OR/NOR) OR/NOR)",
+      "description_ar": null,
+      "pages": [
+        1,
+        6,
+        12
+      ]
+    },
+    {
+      "code": "MBS109",
+      "name_en": "Statistics and Probability",
+      "name_ar": "احصاء واحتمالات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g4",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Mathematics-1",
+          "name_ar": "رياضيات-١"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course covers the topics of counting and combinatorics, random variables, conditional probability, independence, distributions; expectation, point estimation, and limit theorems, theorem. Random variables; distribution functions, moments and generating function. Some probability distributions. Joint distribution, the Chebychev inequality and the law of large numbers. Applications of probability in computer science including machine learning and the use of probability in the analysis of algorithms. Statistical tools for modern data analysis. Topics include regression and prediction, elements of the analysis of variance; bootstrap, and cross-validation. Emphasis is on conceptual rather than theoretical understanding. Applications to social/biological sciences.",
+      "description_ar": null,
+      "pages": [
+        1,
+        6,
+        12
+      ]
+    },
+    {
+      "code": "MBS210",
+      "name_en": "Statistical Methods",
+      "name_ar": "طرق احصائية",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g4",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Statistics and Probability",
+          "name_ar": "احصاء واحتمالات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course provides basic concepts related to statistical methods. Topics include introduction to probability, properties of probability, methods of computing probability, probability distribution, sampling theory and distributions, point's estimates, confidence interval estimates, tests of hypotheses and significance for large or small samples, operating characteristic curves, quality control chart, fitting theoretical distributions to sample frequency distributions, goodness of fit, curve fitting, regression, correlation, and analysis of variance. Students learns the use of a statistics computer package to implement parametric classifiers, bays linear classify, linear classifier design, clustering, parametric clustering, nonparametric clustering.",
+      "description_ar": null,
+      "pages": [
+        1,
+        6,
+        13
+      ]
+    },
+    {
+      "code": "MBS143",
+      "name_en": "Introduction to Computer",
+      "name_ar": "مقدمة فى الحاسبات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g4",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The main objective of this course is to provide students with the following knowledge: Introduction to computer hardware and software, Computers as a tool: helping people solve problems, Computer categories: microcomputers, minicomputers, mainframes, supercomputers, HPCU, cloud computing, Operating system concepts, Numbering systems and computer's internal data representation, Spreadsheet software basics: worksheet environment, entering data/formulas, editing, cell references, recalculating formulas, designing templates, \"what if\" analysis, graphics, Database software basics: system environment, creating structure, displaying records, sorting records, manipulating records, report generation, query facility, Word processing software basics: system environment, features and functions, editing, formatting, printing options, search/replace and block commands, Presentation graphics software: system environment, features and functions, editing, formatting and printing options, Current programming languages",
+      "description_ar": null,
+      "pages": [
+        1,
+        6,
+        12,
+        13
+      ]
+    },
+    {
+      "code": "BCS111",
+      "name_en": "Computer Programming – 1",
+      "name_ar": "برمجة حاسبات - 1",
+      "credit_hours": 3,
+      "lecture_hours": null,
+      "lab_or_tutorial_hours": null,
+      "course_type": null,
+      "requirement_group_id": "g5",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The main objective of this course is to provide students with computer programming, programming languages and generations, programming life cycle, programming errors, problem solving techniques, what is algorithm, algorithm representation (Pseudo code), sequential operations, conditional operations, iterative operations, what is flowchart, flowchart notations, program construction, constants, variable declarations, simple data types, input statement, output statement, formatting output, arithmetic expressions, control structures, conditions, selection structures, repetition and loop statements, library functions, user-defined functions, function arguments, array declarations, array subscripts, array operations, array sorting and searching, multidimensional arrays. It includes an introduction to problem solving for programming, primitive data types and expressions, variables and constants, basic input and output, conditional statements, repetition, methods, arrays, strings, file I/O and exception handling.",
+      "description_ar": null,
+      "pages": [
+        2,
+        6,
+        14
+      ]
+    },
+    {
+      "code": "BCS212",
+      "name_en": "Computer Programming – 2",
+      "name_ar": "برمجة حاسبات - ٢",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Computer Programming – 1",
+          "name_ar": "برمجة حاسبات - 1"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": null,
+      "description_ar": null,
+      "pages": [
+        2,
+        6
+      ]
+    },
+    {
+      "code": "BCS113",
+      "name_en": "Logic Design",
+      "name_ar": "تصميم منطقي",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Introductory Electronics",
+          "name_ar": "مبادئ الإلكترونيات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course introduces concepts related to basic logic, combinational logic, and sequential logic. Basic logic concepts include logic states – number systems – Boolean algebra – basic logical operations – gates and truth tables. Combinational logic concepts include minimization techniques – multiplexers and de-multiplexers – encoders – decoders – adders and subtractors – comparators – programmable logic arrays and memories – design with MSI – logic families – tri-state devices. Sequential logic concepts include flip flops– mono-stable multi-vibrators – latches and registers – Counters",
+      "description_ar": null,
+      "pages": [
+        2,
+        6,
+        14,
+        15
+      ]
+    },
+    {
+      "code": "BCS214",
+      "name_en": "Data Structures",
+      "name_ar": "هياكل البيانات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Computer Programming – 1",
+          "name_ar": "برمجة حاسبات - 1"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The main objective of this course is to provide students with simple numerical algorithms, Sequential and binary search algorithms, Worst case quadratic sorting algorithms (selection, insertion), Worst or average case O(N log N) sorting algorithms (quicksort, heapsort, mergesort), Hash tables, including strategies for avoiding and resolving collisions, Binary search trees, Graphs and graph algorithms, Heaps, Pattern matching and string/text algorithms (e.g., substring matching, regular expression matching, longest common subsequence algorithms). Also, the student will learn the methods of file access and organization such as sequential, indexed sequential, and direct.",
+      "description_ar": null,
+      "pages": [
+        2,
+        6,
+        15
+      ]
+    },
+    {
+      "code": "BCS417",
+      "name_en": "Computer Architecture and Organization",
+      "name_ar": "معمارية وتنظيم الحاسبات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Logic Design",
+          "name_ar": "تصميم منطقي"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "An introduction to computer architecture. Includes a survey of computer architecture fundamentals exemplified in commercially available computer systems, including classical CPU and control unit design, register organization, primary memory organization and access, internal and external bus structures, and virtual memory schemes. Alternatives to classical machine architecture, such as the stack machine and the associative processor, are defined and compared. Parallel processors and distributed systems are also presented, along with an analysis of their performance relative to nonparallel machines. Understanding the concept of programs as sequences of machine instructions. Understanding the relationship between assembly language and machine language; development of skill in assembly language programming; understanding the relationship between high-level compiled languages and assembly language. Understanding arithmetic and logical operations with integer operands. Understanding floating-point number systems and operations. Understanding simple data path and control designs for processors. Understanding memory organization, including cache structures and virtual memory schemes",
+      "description_ar": null,
+      "pages": [
+        2,
+        7,
+        18
+      ]
+    },
+    {
+      "code": "BCS219",
+      "name_en": "Systems Analysis and Design",
+      "name_ar": "تحليل وتصميم النظم",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Introduction to data science",
+          "name_ar": "مقدمة في علوم البيانات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course introduces the concepts and skills of system analysis and design. It includes expanded coverage of data flow diagrams, data dictionary, and process specifications. This course aims to as to introduce variety of new software used by analysts and designers to manage projects, analyze document systems, design new systems and implement their plans. It also introduces a recent coverage of UML.",
+      "description_ar": null,
+      "pages": [
+        2,
+        6,
+        15
+      ]
+    },
+    {
+      "code": "BCS220",
+      "name_en": "Operating Systems",
+      "name_ar": "نظم تشغيل",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Computer Programming – 1",
+          "name_ar": "برمجة حاسبات - 1"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The course contains an overview of operating systems, functionalities, and characteristics of OS, hardware concepts related to OS, CPU states, I/O channels, memory hierarchy, microprogramming, the concept of a process, operations on processes, process states, concurrent processes, process control block, process context. UNIX process control and management, PCB, signals, forks and pipes. Interrupt processing, operating system organization, OS kernel FLIH, dispatcher, job and processor scheduling, scheduling algorithms, process hierarchies, Problems of concurrent processes, critical sections, mutual exclusion, synchronisation, deadlock, Mutual exclusion, process co-operation, producer and consumer processes, Semaphores definition, init, wait, signal operations, Use of semaphores to implement mutex, process synchronisation etc., implementation of semaphores, Critical regions, Conditional Critical Regions, Monitors, Ada Tasks, Interprocess Communication (IPC), Message Passing, Direct and Indirect, deadlock: prevention, detection, avoidance, banker's algorithm, Memory organization and management, storage allocation, Virtual memory concepts, paging and segmentation, address mapping, Virtual storage management, page replacement strategies, File organization: blocking and buffering, file descriptor, directory structure, file and Directory structures, blocks and fragments, directory tree, , file descriptors, UNIX file structure.",
+      "description_ar": null,
+      "pages": [
+        2,
+        6,
+        15,
+        16
+      ]
+    },
+    {
+      "code": "BCS221",
+      "name_en": "Software Engineering",
+      "name_ar": "هندسة البرمجيات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Computer Programming – 1",
+          "name_ar": "برمجة حاسبات - 1"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course presents modern software engineering techniques and examines the software life-cycle, including software specification, design, implementation, testing and maintenance. The course evaluates past and current trends in software development practices including agile software development methods such as Extreme Programming (XP), Agile Modeling (AM), Scrum, ASD, DSDM, Crystal, Feature Driven Development (FDD), Incremental Funding Method (IFM), DevOps, and Site Reliability Engineering. Agile software processes, DevOps, and SRE are the most recent trends in the software industry and promise strong productivity improvements, increased software quality, higher customer satisfaction and reduced developer turnover. Agile development techniques empower teams to overcome time-to-market pressures and volatile requirements. The course gives an overview of methods and techniques used in agile software processes, contrasts agile approaches with traditional software development methods, and discuss the sweet spots of both classes of methodologies. Other non-agile approaches that are widely used in industry such as the Rational Unified Process (RUP) and the Open Process Framework (OPF) will also be covered. Process improvement initiatives such as the Capability Maturity Model (CMM) and Personal Software Process (PSP) will be discussed",
+      "description_ar": null,
+      "pages": [
+        2,
+        6,
+        16
+      ]
+    },
+    {
+      "code": "BCS322",
+      "name_en": "Introduction to Artificial Intelligence",
+      "name_ar": "مقدمة في الذكاء الاصطناعي",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Data Structures",
+          "name_ar": "هياكل البيانات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The main objective of this course is to provide students with the introduction of artificial intelligence, Basic Problem-Solving Strategies, Heuristic Search, Problem Reduction and AND/OR Graphs, domains of AI- symbolic processing: semantic nets, modeling model based reasoning, frames. Knowledge Representation, Representing Knowledge with If-Then Rules. Inference Engines, Inference techniques: implication, forward and backward chaining, inference nets, predicate logic, quantifiers, tautology, resolution, and unification. Rule based systems: inference engine, production systems, problem solving, planning, decomposition, and basic search techniques. AI languages: symbolic and coupled processing prolog: objects and relations, compound goals, backtracking, search mechanism, dynamic databases, lisp, program structure and operations, functions, unification, memory models. Fields of AI: heuristics and game plying, automated reasoning, problem solving, computational linguistics and natural language processing, computer vision, intelligent agents, robotics AI based computer systems: sequential and parallel inference machines, relation between AI and artificial neural nets, fuzzy systems.",
+      "description_ar": null,
+      "pages": [
+        2,
+        17
+      ]
+    },
+    {
+      "code": "BCS223",
+      "name_en": "Database Systems",
+      "name_ar": "نظم قواعد البيانات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Introduction to data science",
+          "name_ar": "مقدمة في علوم البيانات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course provides students with the concepts of relational database systems. Major topics of this course include evolution of database management systems, Relational data model, Relational database design, Structured Query Language (SQL), Entity-Relationship (E-R) modeling and design, Functional dependencies and normalization, Physical data Storage and File Organization.",
+      "description_ar": null,
+      "pages": [
+        2,
+        6,
+        16,
+        17
+      ]
+    },
+    {
+      "code": "BCS324",
+      "name_en": "Data warehousing and mining",
+      "name_ar": "مستودعات وتنقيب عن البيانات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Database Systems",
+          "name_ar": "نظم قواعد البيانات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course introduces methods and theory for development of data warehouses and data analysis using data mining. Data quality and methods and techniques for preprocessing of data. Modeling and design of data warehouses. Algorithms for classification, clustering and association rule analysis, and practical use of software for data analysis.",
+      "description_ar": null,
+      "pages": [
+        2,
+        7,
+        18
+      ]
+    },
+    {
+      "code": "BCS225",
+      "name_en": "Computer Networks",
+      "name_ar": "شبكات الحاسبات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Introduction to Computer",
+          "name_ar": "مقدمة فى الحاسبات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course introduces the fundamentals of networking and related technologies. The course topics include basic network components, network protocols and communications, network physical layer standards, network access layer standards, Ethernet networks, network layer protocols, transport layer protocols, ipv4 and ipv6 addressing, subnetting IP networks, and application layer protocols. The course will assist students in developing the skills necessary to plan and implement small networks.",
+      "description_ar": null,
+      "pages": [
+        2,
+        6,
+        17
+      ]
+    },
+    {
+      "code": "BCS243",
+      "name_en": "Computer Programing – 3",
+      "name_ar": "برمجة حاسبات - ٣",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g5",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Computer Programming – 2",
+          "name_ar": "برمجة حاسبات - ٢"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": null,
+      "description_ar": null,
+      "pages": [
+        2,
+        6
+      ]
+    },
+    {
+      "code": "IOT327",
+      "name_en": "Advanced Artificial Intelligence",
+      "name_ar": "الذكاء الاصطناعي المتقدم",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Introduction to Artificial Intelligence",
+          "name_ar": "مقدمة في الذكاء الاصطناعي"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The main objective of this course is to provide students with advanced topics in AI such as State Spaces, Environments and Problems, Production Systems, State Space Search Control, Game Search Control, Knowledge Representation, Knowledge Representation with Classical Logic, Propositional logic, 1st order logic, WordNet, Cyc, Conversion to CNF (FOF to CNF tables), Inference with resolution, Knowledge Representation with Non-classical Logic, Uncertain epistemic status, Imprecise assertional status, Taxonomies, ontologies, and knowledge bases, Machine Learning, Architecture, Decision Trees, Neural Networks, Genetic Algorithms, fuzzy logic for data analysis. Fuzzy Logic can be used to model and deal with imprecise information, such as inexact measurements or available expert knowledge in the form of verbal descriptions. Also the course can be covered recent topics in AI such as deep learning and its applications.",
+      "description_ar": null,
+      "pages": [
+        3,
+        7,
+        20
+      ]
+    },
+    {
+      "code": "IOT429",
+      "name_en": "Cybersecurity",
+      "name_ar": "الأمن السيبراني",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Computer Networks",
+          "name_ar": "شبكات الحاسب"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The course will prepare students for succeeding courses in cybersecurity and forensics. Course Topics: Introduction to Information Security, The Need for Security, Legal, Ethical, and Professional Issues in Information Security, Risk Management, Planning for Security, Security Technology: Firewalls, VPNs, and Wireless, Security Technology: Intrusion Detection and Prevention Systems and Other Security Tools, Information Security Maintenance and eDiscovery. Also, to provide students with the Basic Cryptography Terminology, Cipher types, Mathematical Preliminaries essential for cryptography, Cryptographic primitives: Symmetric key cryptography Public key cryptography: Authenticated key exchange protocols, Cryptographic protocols: Motivate concepts using real-world applications, Security definitions and attacks on cryptographic primitives: Cryptographic standards and references implementations, Quantum cryptography.",
+      "description_ar": null,
+      "pages": [
+        3,
+        7,
+        23
+      ]
+    },
+    {
+      "code": "IOT330",
+      "name_en": "Algorithms Analysis and Design",
+      "name_ar": "تحليل وتصميم الخوارزميات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Data Structures",
+          "name_ar": "هياكل البيانات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The main objective of this course is to provide students with introduction to the design and analysis of algorithms. The course covers design techniques, such as dynamic programming and greedy methods, as well as fundamentals of analyzing algorithms for correctness and time and space bounds. Topics include advanced sorting and searching methods, graph algorithms and geometric algorithms, notion of an algorithm: big-O, small-O, theta and omega notations. Space and time complexities of an algorithm. Fundamental design paradigms: divide and conquer, branch and bound, backtracking, dynamic programming greedy methods. Backtracking. NP-hard and NP- complete problems.",
+      "description_ar": null,
+      "pages": [
+        3,
+        7,
+        19
+      ]
+    },
+    {
+      "code": "IOT331",
+      "name_en": "Advanced Database Systems",
+      "name_ar": "قواعد البيانات المتقدمة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Database Systems",
+          "name_ar": "نظم قواعد البيانات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Advanced database systems course includes a collection of powerful and successful NoSQL database systems, each of which addresses the four V’s. The course includes Amazon’s DynamoDB and Google’s Megastore as examples of key-value stores. Key-value stores form the foundation for fast, incrementally scalable, distributed processing of Internet shopping carts, user information, and product information. The course discusses Google’s BigTable and Facebook’s (Cassandra as examples of wide-column databases). Fast information storage and retrieval for search engines, personalization of services, analytics, and email. The course includes MongoDB as an example of a document database. MongoDB undergirds the high performance of many web sites and web applications or any popular NoSQL database.",
+      "description_ar": null,
+      "pages": [
+        3,
+        7,
+        20
+      ]
+    },
+    {
+      "code": "IOT432",
+      "name_en": "Machine learning",
+      "name_ar": "تعلم الآلة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Introduction to Artificial Intelligence",
+          "name_ar": "مقدمة في الذكاء الاصطناعي"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course examines the design, implementation, and analysis of machine learning algorithms. It covers examples of supervised learning algorithms (including decision tree learning, support vector machines, and neural networks), unsupervised learning algorithms (including k-means and expectation maximization), and optionally reinforcement learning algorithms (such as Q learning and temporal difference learning). It introduces methods for the evaluation of learning algorithms, as well as topics in computational learning theory. The course will also cover the topics of : statistical pattern recognition, linear and non-linear regression, non-parametric methods, exponential family, GLMs, support vector machines, kernel methods, model/feature selection, learning theory, VC dimension, clustering, density estimation, EM, dimensionality reduction, ICA, PCA, reinforcement learning and adaptive control Markov decision processes, approximate dynamic programming, and policy search.",
+      "description_ar": null,
+      "pages": [
+        3,
+        7,
+        23,
+        24
+      ]
+    },
+    {
+      "code": "IOT333",
+      "name_en": "Information Retrieval",
+      "name_ar": "استرجاع المعلومات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Database Systems",
+          "name_ar": "نظم قواعد البيانات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course introduces the field of information Retrieval and the theory behind search engines. The course provides concepts related to designing information retrieval systems that can analyze and extract information from large online corpora. This includes interfacing web sites contents with applications to provide information extraction, machine translation, automatic summarization, question-answering, and interactive dialogue systems. The course will cover linguistic (knowledge-based) and statistical approaches to language processing in the three major subfields of natural language processing (NLP): syntax (language structures), semantics (language meaning), and pragmatics/discourse (the interpretation of language in context).",
+      "description_ar": null,
+      "pages": [
+        3,
+        7,
+        19,
+        20
+      ]
+    },
+    {
+      "code": "IOT435",
+      "name_en": "Digital Marketing",
+      "name_ar": "التسويق الرقمي",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Introduction to Artificial Intelligence",
+          "name_ar": "مقدمة في الذكاء الاصطناعي"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The course teaches the topics of introduction to digital marketing, introduction to CRM, affiliate marketing, paid ads optimization strategies, social media marketing, digital marketing project management, market research & niche potential, SEO optimization, introduction to web analytics, mobile marketing, email marketing, product marketing (Facebook, Instagram, google ads), digital marketing budgeting, planning & forecast, website data analytics, neuro-marketing fundamentals, competitor and website analysis, content creation, management & promotion, ,",
+      "description_ar": null,
+      "pages": [
+        3,
+        7,
+        24
+      ]
+    },
+    {
+      "code": "IOT437",
+      "name_en": "Computer Vision",
+      "name_ar": "الرؤيا بالحاسب",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Data Visualization",
+          "name_ar": "البيانات المرئية"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The course includes topics of image formation / projective geometry / lighting, practical linear algebra, image processing / descriptors, image warping, linear models + optimization, neural networks, applications of neural networks, motion and flow, single-view geometry, multi-view geometry, applications. The course also provides the fundamentals of image formation, camera imaging geometry, feature detection and matching, stereo, motion estimation and tracking, image classification, scene understanding, and deep learning with neural networks.",
+      "description_ar": null,
+      "pages": [
+        3,
+        7,
+        24
+      ]
+    },
+    {
+      "code": "IOT438",
+      "name_en": "Internet Computing",
+      "name_ar": "حسابات الإنترنت",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Computer Programming – 2",
+          "name_ar": "برمجة حاسبات - ٢"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The main objective of this course is to provide students with a foundational understanding of the technologies of Internet Computing. The course includes the concepts, principles, methods, and techniques for designing and building internet-enabled systems that uses the web as the basic transport infrastructure. In particular, students will learn about the evolving Internet computing paradigm and the technologies that enable such change. Emphasis will be placed on internet as a domain for sharing resources with grids, distributed computing with web services, and the service- oriented computing.",
+      "description_ar": null,
+      "pages": [
+        3,
+        7,
+        24,
+        25
+      ]
+    },
+    {
+      "code": "IOT439",
+      "name_en": "Human Computer Interaction",
+      "name_ar": "اتصال الإنسان بالحاسب",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Introduction to Artificial Intelligence",
+          "name_ar": "مقدمة في الذكاء الاصطناعي"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "In this course, students are introduced to the fundamental theories and concepts of human computer interaction (HCI). HCI is an interdisciplinary field that integrates theories and methodologies across many domains including cognitive psychology, neurocognitive engineering, computer science, human factors, and engineering design. Students will gain theoretical knowledge of and practical experience in the fundamental aspects of human perception, cognition, and learning as relates to the design, implementation, and evaluation of interfaces. Topics covered include interface design, usability evaluation, universal design, multimodal interfaces (touch, vision, natural language and 3-D audio), virtual reality, and spatial displays. In addition to lectures, students will work on individual and team assignments to design, implement, and evaluate various interactive systems and user interfaces based on knowledge culled from class material and additional research.",
+      "description_ar": null,
+      "pages": [
+        3,
+        7,
+        25
+      ]
+    },
+    {
+      "code": "IOT240",
+      "name_en": "Mobile programming",
+      "name_ar": "برمجة المحمول",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Computer Programming – 2",
+          "name_ar": "برمجة حاسبات - ٢"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The course is designed to impart both conceptual and practical knowledge, which goes together with hands-on training on Android OS, Apple iOS and related tools. The course demonstrates standard practices and tools used in market to develop robust mobile applications. Topics include setting up environment, app fundamentals, components of an application, introduction to android and iOS platform, developing single screen layout apps, traversing in screens and data transfers, storage persistence, multithreading, background services, notifications services, testing applications for data persistence, exporting installable app, cloud services for sign-in in notifications, using online data storage, testing an app from usability perspective, story boarding.",
+      "description_ar": null,
+      "pages": [
+        3,
+        6,
+        19
+      ]
+    },
+    {
+      "code": "IOT341",
+      "name_en": "Business Analytics",
+      "name_ar": "تحليل الاعمال",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g6",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Systems Analysis & Design",
+          "name_ar": "تحليل وتصميم النظم"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The course includes topics as statistical and quantitative analysis, explanatory and predictive models, and fact-based management to drive decisions and actions. Analytics is more than just analytical methodologies or techniques used in logical analysis. It is a process of transforming data into actions through analysis and insights in the context of organizational decision making and problem solving. Analytics includes a range of activities, including business intelligence, which is comprised of standard and ad hoc reports, queries and alerts; and quantitative methods, including statistical analysis, forecasting/ extrapolation, predictive modeling (such as data mining), optimization and simulation.",
+      "description_ar": null,
+      "pages": [
+        3,
+        7,
+        21
+      ]
+    },
+    {
+      "code": "IOT442",
+      "name_en": "Graduation Project",
+      "name_ar": "المشروع",
+      "credit_hours": 6,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g6",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": "اجتياز ١٠١ ساعة معتمدة",
+      "description_en": "This course will continue for two semesters. It is essentially an exercise in systematic independent study and work, which must be executed and reported on a satisfactory standard. The project provides students with the experience of planning and bringing to realization a major piece of individual or group work. The project encourages and rewards creativity, initiative, intellectual discipline, clarity of communicating ideas and application of effort. Group projects also give the students a valuable experience of coordinating work. In the first semester, a group of students will select one of the projects proposed by the department and analyze the underlying problem. In the second semester, the design and implementation of the project will be conducted.",
+      "description_ar": null,
+      "pages": [
+        3,
+        7,
+        25
+      ]
+    },
+    {
+      "code": "IOT350",
+      "name_en": "Advanced Data Science",
+      "name_ar": "علوم البيانات المتقدمة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g7",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Introduction to data science",
+          "name_ar": "مقدمة في علوم البيانات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The course will cover an introduction to data wrangling, exploratory data analysis, statistical inference and modeling, machine learning, and high-dimensional data analysis. the course also introduce the necessary skills to develop data products including reproducible reports that can be used to effectively communicate results from data analyses. Students will be trained to become data scientists capable of both applied data analysis and critical evaluation of the next generation next generation of statistical methods",
+      "description_ar": null,
+      "pages": [
+        4,
+        21,
+        22
+      ]
+    },
+    {
+      "code": "IOT451",
+      "name_en": "Neural network and deep learning",
+      "name_ar": "الشبكات العصبية والتعلم العميق",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g7",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Introduction to Artificial Intelligence",
+          "name_ar": "مقدمة في الذكاء الاصطناعي"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Neural networks have enjoyed several waves of popularity over the past half century. Each time they become popular; they promise to provide a general-purpose artificial intelligence-a computer that can learn to do any task that you could program it to do. The first wave of popularity, in the late 1950s, was crushed by theoreticians who proved serious limitations to the techniques of the time. These limitations were overcome by advances that allowed neural networks to discover internal representations, leading to another wave of enthusiasm in the late 1980s. The second wave died out as more elegant, mathematically principled algorithms were developed (e.g., support- vector machines, Bayesian models). Around 2010, neural nets had a third resurgence. What happened over the past 20 years? Basically, computers got much faster and data sets got much larger, and the algorithms from the 1980s—with a few critical tweaks and improvements—appear to once again be state of the art, consistently winning competitions in computer vision, speech recognition, and natural language processing. The many accomplishments of the field have helped move research from academic journals into systems that improve our daily lives: apps that identify our friends in photos, automated vision systems that match or outperform humans in large-scale object recognition, phones and home appliances that recognize continuous, natural speech, self- driving cars, and software that translates from any language to any other language.",
+      "description_ar": null,
+      "pages": [
+        4,
+        26
+      ]
+    },
+    {
+      "code": "IOT353",
+      "name_en": "Knowledge Management",
+      "name_ar": "ادارة المعرفة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g7",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Introduction to data science",
+          "name_ar": "مقدمة في علوم البيانات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course addresses contemporary issues in managing knowledge, intellectual capital and other intangible assets. Beginning with a view that these intangibles are strategic assets, the course will introduce the fundamentals of managing knowledge and intellectual capital, understanding some of the measurement issues, processes and cycles involved in their management and the specific issues in managing knowledge-based workers and the organizations in which they work. The course then turns to the strategic issues of creating value from flows in intangible assets and organization structures to support knowledge and intellectual capital development leading to an examination of the management of knowledge intensive businesses. The course concludes with a review of specific application issues, global issues, application to the public sector and current developments in the field.",
+      "description_ar": null,
+      "pages": [
+        4,
+        22
+      ]
+    },
+    {
+      "code": "IOT454",
+      "name_en": "High performance Computing and Quantum Computing",
+      "name_ar": "الحسابات عالية الاداء وحاسبات الكم",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g7",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Computer Architecture and Organization",
+          "name_ar": "معمارية وتنظيم الحاسبات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "The course provides a solid foundation in High Performance Computing (HPC) and its role in science and engineering. This course presents the fundamental techniques for developing HPC applications, the commonly used HPC platforms, the methods for measuring, assessing and analyzing the performance of HPC applications, and workload and resource management in an HPC management software. Course topics include fundamental concepts in high performance computing, shared memory programming (OpenMP), message passing programming (MPI), GPU programming, parallel decomposition, performance measurement and analysis. high performance I/O, high performance networking, high Performance computing systems. In addition, topics include concepts related to quantum algorithms, quantum error correction, and quantum cryptography. The students will be introduced to the issues related to the use of HPC techniques in solving large scientific problems.",
+      "description_ar": null,
+      "pages": [
+        4,
+        26
+      ]
+    },
+    {
+      "code": "IOT455",
+      "name_en": "Embedded Systems",
+      "name_ar": "النظم المدمجة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g7",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Computer Architecture and Organization",
+          "name_ar": "معمارية وتنظيم الحاسبات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course will cover the basics of embedded system organization, system on programmable-chip technologies and real-time systems. It provides the advance knowledge required for embedded computer design and development as well as real-time operating systems. Students are introduced to software development concepts applicable to real-time and embedded systems. The students will be able to grasp the main principles of embedded system design and understand the concept of hardware-software codesign, real-time operating systems and scheduling techniques. Embedded system co-specification and partitioning is also introduced in the course. SystemC or other languages can be employed to present a unified view of the embedded systems.",
+      "description_ar": null,
+      "pages": [
+        4,
+        27
+      ]
+    },
+    {
+      "code": "IOT356",
+      "name_en": "selected Topics in Internet of Things - 1",
+      "name_ar": "موضوعات مختارة في أنترنت الاشياء والبيانات الضخمة - ١",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g7",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": "اجتياز ٩٠ ساعة معتمدة",
+      "description_en": "This course introduces students to novel topics in internet of things that need to be identified in a responsive manner as technology evolve and develop.",
+      "description_ar": null,
+      "pages": [
+        4,
+        22
+      ]
+    },
+    {
+      "code": "IOT357",
+      "name_en": "selected Topics in Internet of Things - 2",
+      "name_ar": "موضوعات مختارة في أنترنت الاشياء والبيانات الضخمة - ٢",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g7",
+      "prerequisites": [],
+      "corequisites": [],
+      "prerequisite_text_as_printed": "اجتياز ٩٠ ساعة معتمدة",
+      "description_en": "This course introduces students to novel topics in internet of things that need to be identified in a responsive manner as technology evolve and develop.",
+      "description_ar": null,
+      "pages": [
+        4,
+        22
+      ]
+    },
+    {
+      "code": "IOT358",
+      "name_en": "Wireless and Mobile Sensing",
+      "name_ar": "الاستشعار اللاسلكي والمحمول",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g7",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Introduction to internet of things",
+          "name_ar": "مقدمة في انترنت الاشياء"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "course includes ,GPS and localization, gesture and emotion sensing, smart Environments: Drones, sports, and vehicular analytics, acoustics sensing and communication, Robotic wireless networks, augmented and virtual reality, security and privacy: sensor data leakage and inference, Batteryless networking for IoT, mobile sensors and its applications",
+      "description_ar": null,
+      "pages": [
+        4,
+        23
+      ]
+    },
+    {
+      "code": "ICI115",
+      "name_en": "Introduction to data science",
+      "name_ar": "مقدمة في علوم البيانات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g8",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Statistics and Probability",
+          "name_ar": "احصاء واحتمالات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course introduces essential topics related to systems that use significant data in application domain. This includes identifying sources of data, the objective behind data collection, data categorization using different factors, measuring data quality level, Data acquisition, data cleaning, data aggregation, exploratory data analysis and visualization, feature engineering, model creation and validation, basic statistical and mathematical foundations for data science, Classifying relationships based on correlation or causation, examine the relationship between variables, identifying potential common causes of correlated events.",
+      "description_ar": null,
+      "pages": [
+        4,
+        5,
+        6,
+        28
+      ]
+    },
+    {
+      "code": "ICI316",
+      "name_en": "Data Visualization",
+      "name_ar": "تصور البيانات",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g8",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Introduction to data science",
+          "name_ar": "مقدمة في علوم البيانات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Data visualization is a study of the hardware and software principles of interactive raster graphics. Topics include an introduction to the basic concepts, 2-D and 3-D modeling and transformations, viewing transformations, projections, rendering techniques, graphical software packages and graphics systems. Students will use a standard computer graphics API to reinforce concepts and study fundamental computer graphics algorithms. This course examines one or more selected current issues in the area of image synthesis. Specific topics covered are dependent on the instructor. Potential topics include scientific visualization, computational geometry, photo-realistic image rendering and computer animation.",
+      "description_ar": null,
+      "pages": [
+        5,
+        7,
+        29
+      ]
+    },
+    {
+      "code": "ICI218",
+      "name_en": "Introduction to Big Data",
+      "name_ar": "مقدمة الى البيانات الضخمة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g8",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Introduction to data science",
+          "name_ar": "مقدمة في علوم البيانات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course covers the knowledge of big data science. It serves as a graduate level course for graduate students. The focus will be big data computer system, storage, processing, analysis, visualization, and applications. State-of-the-art computational frameworks for big data will be introduced to students. Students will learn the essentials of big data analytics. Delivery of knowledge incudes textbook, lectures, and programming projects.",
+      "description_ar": null,
+      "pages": [
+        5,
+        6,
+        28
+      ]
+    },
+    {
+      "code": "ICI226",
+      "name_en": "Introduction to Internet of Things",
+      "name_ar": "مقدمة في انترنت الاشياء",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g8",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Computer Networks",
+          "name_ar": "شبكات الحاسب"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "This course introduces concepts related to internet of things (IoT). Topics include recognizing IoT elements, designing and programing IoT devices, using real IoT protocols for communication, secure the elements of an IoT device, designing an IoT device to work with a cloud computing infrastructure, transferring IoT data to the cloud and in between cloud providers, defining the infrastructure for supporting IoT deployments.",
+      "description_ar": null,
+      "pages": [
+        5,
+        6,
+        28
+      ]
+    },
+    {
+      "code": "ICI428",
+      "name_en": "IOT for Mobile Technology",
+      "name_ar": "انترنت الاشياء في تكنولوجيا المحمول",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g8",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Introduction to Internet of Things",
+          "name_ar": "مقدمة في انترنت الاشياء"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": null,
+      "description_ar": null,
+      "pages": [
+        5,
+        7
+      ]
+    },
+    {
+      "code": "ICI334",
+      "name_en": "IOT Protocols",
+      "name_ar": "برتوكولات انترنت الاشياء",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g8",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Introduction to Internet of Things",
+          "name_ar": "مقدمة في انترنت الاشياء"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": null,
+      "description_ar": null,
+      "pages": [
+        5,
+        7
+      ]
+    },
+    {
+      "code": "ICI336",
+      "name_en": "Big Data Analytics",
+      "name_ar": "تحليل البيانات الضخمة",
+      "credit_hours": 3,
+      "lecture_hours": 2,
+      "lab_or_tutorial_hours": 2,
+      "course_type": null,
+      "requirement_group_id": "g8",
+      "prerequisites": [
+        {
+          "code": null,
+          "name_en": "Database Systems",
+          "name_ar": "نظم قواعد البيانات"
+        }
+      ],
+      "corequisites": [],
+      "prerequisite_text_as_printed": null,
+      "description_en": "Availability of massive datasets is revolutionizing science and industry. This course discusses data mining and machine learning algorithms for analyzing very large amounts of data. The focus is on algorithms and systems for mining big data. Topics include: Big data systems (Hadoop, Spark, Hive); Link Analysis (PageRank, spam detection, hubs-and-authorities); Similarity search (locality-sensitive hashing, shingling, manhating, random hyperplanes); Stream data processing; Analysis of social-network graphs; Association rules; Dimensionality reduction (UI/; SVD, and CUR decompositions); Algorithms for very-large-scale mining (clustering, nearest-neighbor search); Large-scale machine learning (gradient descent, support-vector machines, classification, and regression); Submodular function optimization; Computational advertising",
+      "description_ar": null,
+      "pages": [
+        5,
+        7,
+        29
+      ]
+    }
+  ],
+  "study_plan": [
+    {
+      "level_en": "Level 1",
+      "level_ar": "المستوى الأول",
+      "semesters": [
+        {
+          "semester_en": "First Semester",
+          "semester_ar": "الفصل الدراسي الأول",
+          "courses": [
+            {
+              "code": "GEN101",
+              "name_en": "Introduction to Quality Assurance",
+              "name_ar": "مدخل الي علم الجودة",
+              "credit_hours": 0
+            },
+            {
+              "code": "GEN103",
+              "name_en": "Technical Report Writing",
+              "name_ar": "صياغة التقارير الفنية",
+              "credit_hours": 3
+            },
+            {
+              "code": "MBS105",
+              "name_en": "Mathematics - 1",
+              "name_ar": "رياضيات - ١",
+              "credit_hours": 3
+            },
+            {
+              "code": "MBS106",
+              "name_en": "Discrete Mathematics",
+              "name_ar": "تراكيب محددة",
+              "credit_hours": 3
+            },
+            {
+              "code": "MBS108",
+              "name_en": "Introductory Electronics",
+              "name_ar": "مبادئ إلكترونيات",
+              "credit_hours": 3
+            },
+            {
+              "code": "MBS143",
+              "name_en": "Introduction to computers",
+              "name_ar": "مقدمة في الحاسبات",
+              "credit_hours": 3
+            },
+            {
+              "code": "GEN1XX",
+              "name_en": "General Requirement Elective",
+              "name_ar": "اختياري متطلبات عامة",
+              "credit_hours": 3
+            }
+          ],
+          "total_credit_hours_as_printed": 18
+        },
+        {
+          "semester_en": "Second Semester",
+          "semester_ar": "الفصل الدراسي الثاني",
+          "courses": [
+            {
+              "code": "GEN102",
+              "name_en": "Societal Issues",
+              "name_ar": "القضايا المجتمعية",
+              "credit_hours": 0
+            },
+            {
+              "code": "MBS107",
+              "name_en": "Mathematics - 2",
+              "name_ar": "رياضيات - ٢",
+              "credit_hours": 3
+            },
+            {
+              "code": "MBS109",
+              "name_en": "Statistics and Probability",
+              "name_ar": "الاحصاء والاحتمالات",
+              "credit_hours": 3
+            },
+            {
+              "code": "ICI115",
+              "name_en": "Introduction to data science",
+              "name_ar": "مقدمة في علوم البيانات",
+              "credit_hours": 3
+            },
+            {
+              "code": "BCS111",
+              "name_en": "Computer Programming - 1",
+              "name_ar": "برمجة حاسبات - ١",
+              "credit_hours": 3
+            },
+            {
+              "code": "BCS113",
+              "name_en": "Logic Design",
+              "name_ar": "التصميم المنطقي",
+              "credit_hours": 3
+            },
+            {
+              "code": "GEN104",
+              "name_en": "Fundamentals of Management",
+              "name_ar": "مبادئ الادارة",
+              "credit_hours": 3
+            }
+          ],
+          "total_credit_hours_as_printed": 18
+        }
+      ]
+    },
+    {
+      "level_en": "Level 2",
+      "level_ar": "المستوى الثاني",
+      "semesters": [
+        {
+          "semester_en": "First Semester",
+          "semester_ar": "الفصل الدراسي الأول",
+          "courses": [
+            {
+              "code": "BCS214",
+              "name_en": "Data Structures",
+              "name_ar": "هياكل البيانات",
+              "credit_hours": 3
+            },
+            {
+              "code": "BCS212",
+              "name_en": "Computer Programming – 2",
+              "name_ar": "برمجة حاسبات - ٢",
+              "credit_hours": 3
+            },
+            {
+              "code": "BCS219",
+              "name_en": "Systems Analysis & Design-1",
+              "name_ar": "تحليل وتصميم نظم",
+              "credit_hours": 3
+            },
+            {
+              "code": "BCS225",
+              "name_en": "Computer Networks",
+              "name_ar": "شبكات الحاسبات",
+              "credit_hours": 3
+            },
+            {
+              "code": "ICI226",
+              "name_en": "Introduction to Internet of Things",
+              "name_ar": "مقدمة في أنترنت الأشياء",
+              "credit_hours": 3
+            },
+            {
+              "code": "MBS210",
+              "name_en": "Statistical Methods",
+              "name_ar": "طرق احصائية",
+              "credit_hours": 3
+            }
+          ],
+          "total_credit_hours_as_printed": 18
+        },
+        {
+          "semester_en": "Second Semester",
+          "semester_ar": "الفصل الدراسي الثاني",
+          "courses": [
+            {
+              "code": "BCS243",
+              "name_en": "Computer Programming – 3",
+              "name_ar": "برمجة حاسبات - 3",
+              "credit_hours": 3
+            },
+            {
+              "code": "BCS220",
+              "name_en": "Operating Systems",
+              "name_ar": "نظم تشغيل",
+              "credit_hours": 3
+            },
+            {
+              "code": "BCS221",
+              "name_en": "Software Engineering",
+              "name_ar": "هندسة البرمجيات",
+              "credit_hours": 3
+            },
+            {
+              "code": "BCS223",
+              "name_en": "Database Systems",
+              "name_ar": "نظم قواعد البيانات",
+              "credit_hours": 3
+            },
+            {
+              "code": "ICI218",
+              "name_en": "Introduction to Big Data",
+              "name_ar": "مقدمة الى البيانات الضخمة",
+              "credit_hours": 3
+            },
+            {
+              "code": "IOT240",
+              "name_en": "Mobile programming",
+              "name_ar": "برمجة المحمول",
+              "credit_hours": 3
+            }
+          ],
+          "total_credit_hours_as_printed": 18
+        }
+      ]
+    },
+    {
+      "level_en": "Level 3",
+      "level_ar": "المستوى الثالث",
+      "semesters": [
+        {
+          "semester_en": "First Semester",
+          "semester_ar": "الفصل الدراسي الأول",
+          "courses": [
+            {
+              "code": "IOT331",
+              "name_en": "Advanced Database Systems",
+              "name_ar": "قواعد البيانات المتقدمة",
+              "credit_hours": 3
+            },
+            {
+              "code": "IOT330",
+              "name_en": "Algorithms Analysis and Design",
+              "name_ar": "تحليل وتصميم الخوارزميات",
+              "credit_hours": 3
+            },
+            {
+              "code": "BCS222",
+              "name_en": "Introduction to Artificial Intelligence",
+              "name_ar": "مقدمة في الذكاء الاصطناعي",
+              "credit_hours": 3
+            },
+            {
+              "code": "ICI336",
+              "name_en": "Big Data Analytics",
+              "name_ar": "تحليل البيانات الضخمة",
+              "credit_hours": 3
+            },
+            {
+              "code": "ICI316",
+              "name_en": "Data Visualization",
+              "name_ar": "تصور البيانات",
+              "credit_hours": 3
+            },
+            {
+              "code": "IOT3XX",
+              "name_en": "Elective - 1",
+              "name_ar": "اختياري تخصصي - ١",
+              "credit_hours": 3
+            }
+          ],
+          "total_credit_hours_as_printed": 18
+        },
+        {
+          "semester_en": "Second Semester",
+          "semester_ar": "الفصل الدراسي الثاني",
+          "courses": [
+            {
+              "code": "IOT327",
+              "name_en": "Advanced Artificial Intelligence",
+              "name_ar": "الذكاء الاصطناعي المتقدم",
+              "credit_hours": 3
+            },
+            {
+              "code": "IOT333",
+              "name_en": "Information Retrieval",
+              "name_ar": "استرجاع المعلومات",
+              "credit_hours": 3
+            },
+            {
+              "code": "IOT341",
+              "name_en": "Business Analytics",
+              "name_ar": "تحليل الاعمال",
+              "credit_hours": 3
+            },
+            {
+              "code": "BCS324",
+              "name_en": "Data warehousing and mining",
+              "name_ar": "مستودعات وتنقيب عن البيانات",
+              "credit_hours": 3
+            },
+            {
+              "code": "ICI334",
+              "name_en": "IOT Protocols",
+              "name_ar": "برتوكولات انترنت الأشياء",
+              "credit_hours": 3
+            },
+            {
+              "code": "IOT3XX",
+              "name_en": "Elective - 2",
+              "name_ar": "اختياري تخصصي - ٢",
+              "credit_hours": 3
+            }
+          ],
+          "total_credit_hours_as_printed": 18
+        }
+      ]
+    },
+    {
+      "level_en": "Level 4",
+      "level_ar": "المستوى الرابع",
+      "semesters": [
+        {
+          "semester_en": "First Semester",
+          "semester_ar": "الفصل الدراسي الأول",
+          "courses": [
+            {
+              "code": "IOT442",
+              "name_en": "Graduation Project",
+              "name_ar": "المشروع",
+              "credit_hours": 3
+            },
+            {
+              "code": "IOT429",
+              "name_en": "Cybersecurity",
+              "name_ar": "الأمن السيبراني",
+              "credit_hours": 3
+            },
+            {
+              "code": "ICI428",
+              "name_en": "IoT for Mobile Technology",
+              "name_ar": "انترنت الاشياء في تكنولوجيا المحمول",
+              "credit_hours": 3
+            },
+            {
+              "code": "BCS417",
+              "name_en": "Computer Architecture and Organization",
+              "name_ar": "معمارية وتنظيم الحاسبات",
+              "credit_hours": 3
+            },
+            {
+              "code": "IOT435",
+              "name_en": "Digital Marketing",
+              "name_ar": "التسويق الرقمي",
+              "credit_hours": 3
+            },
+            {
+              "code": "IOT4XX",
+              "name_en": "Elective - 3",
+              "name_ar": "اختياري تخصصى - ٣",
+              "credit_hours": 3
+            }
+          ],
+          "total_credit_hours_as_printed": 18
+        },
+        {
+          "semester_en": "Second Semester",
+          "semester_ar": "الفصل الدراسي الثاني",
+          "courses": [
+            {
+              "code": "IOT442",
+              "name_en": "Graduation Project",
+              "name_ar": "المشروع",
+              "credit_hours": 3
+            },
+            {
+              "code": "IOT432",
+              "name_en": "Machine learning",
+              "name_ar": "تعلم الآلة",
+              "credit_hours": 3
+            },
+            {
+              "code": "IOT439",
+              "name_en": "Human Computer Interaction",
+              "name_ar": "اتصال الإنسان بالحاسب",
+              "credit_hours": 3
+            },
+            {
+              "code": "IOT437",
+              "name_en": "Computer Vision",
+              "name_ar": "الرؤيا بالحاسب",
+              "credit_hours": 3
+            },
+            {
+              "code": "IOT438",
+              "name_en": "Internet Computing",
+              "name_ar": "حسابات الإنترنت",
+              "credit_hours": 3
+            },
+            {
+              "code": "IOT4XX",
+              "name_en": "Elective - 4",
+              "name_ar": "اختياري تخصصى - ٤",
+              "credit_hours": 3
+            }
+          ],
+          "total_credit_hours_as_printed": 18
+        }
+      ]
+    }
+  ],
+  "extraction_notes": [
+    {
+      "page": 1,
+      "item": "متطلبات الكلية",
+      "note": "The paragraph prints (٥٠) credit hours, while its printed components are ٢١ + ٣٩ = 60."
+    },
+    {
+      "page": 4,
+      "item": "متطلبات التخصص الاختيارية",
+      "note": "The heading prints (١٢) hours; the footer prints Total hours 21, while eight listed courses of 3 hours total 24."
+    },
+    {
+      "page": 14,
+      "item": "BCS112 / BCS212",
+      "note": "The description prints BCS112 Computer Programming – 2; the course table and study plan print BCS212. Kept separate and description attached only to printed BCS112."
+    },
+    {
+      "page": 21,
+      "item": "IOT334 / ICI334",
+      "note": "The description prints IOT334 IOT Protocols; the course table and study plan print ICI334. Kept separate and description attached only to printed IOT334."
+    },
+    {
+      "page": 7,
+      "item": "BCS222 / BCS322",
+      "note": "The study plan prints BCS222 Introduction to Artificial Intelligence; the course table and description print BCS322."
+    },
+    {
+      "page": 6,
+      "item": "GEN102",
+      "note": "The study plan prints Societal Issues; the course table and description print Social issues."
+    },
+    {
+      "page": 6,
+      "item": "BCS219",
+      "note": "The study plan prints Systems Analysis & Design-1 and تحليل وتصميم نظم; the course table prints Systems Analysis and Design and تحليل وتصميم النظم."
+    },
+    {
+      "page": 6,
+      "item": "BCS243",
+      "note": "The study plan prints Computer Programming – 3; the course table prints Computer Programing – 3."
+    },
+    {
+      "page": 8,
+      "item": "GEN103",
+      "note": "The description prints Scientific & Technical Report Writing and صياغة التقارير العلمية والفنية; the course table prints Technical Report Writing and صياغة التقارير الفنية."
+    },
+    {
+      "page": 23,
+      "item": "IOT432",
+      "note": "The description prints تعليم الآلة; the course table and plan print تعلم الآلة."
+    },
+    {
+      "page": 22,
+      "item": "IOT356 / IOT357",
+      "note": "The table Arabic titles include والبيانات الضخمة; the description Arabic headings omit these words."
+    },
+    {
+      "page": 0,
+      "item": "program name",
+      "note": "No program name is printed in the supplied pages; name_en and name_ar are null."
+    }
+  ]
+}

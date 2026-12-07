@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEMSTER - Today's Project Updates</title>
+  <style>
+    :root { --navy:#10243b; --ink:#20374f; --cyan:#22b8cf; --teal:#168e9d; --muted:#62758a; --pale:#f2f6fa; --line:#d9e3ec; --green:#197a5b; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#eaf0f5; color:var(--ink); font:14px/1.5 Arial, sans-serif; }
+    .sheet { width:min(210mm, 100%); min-height:297mm; margin:24px auto; background:#fff; box-shadow:0 12px 34px #19364a22; }
+    header { min-height:39mm; padding:10mm 16mm 7mm; background:var(--navy); color:#fff; position:relative; }
+    .brand { display:flex; align-items:center; gap:10px; font-size:10px; font-weight:700; letter-spacing:.08em; }
+    .mark { display:grid; place-items:center; width:30px; height:30px; border-radius:8px; background:var(--cyan); color:var(--navy); font-size:15px; }
+    .brand small { display:block; color:#bbd2e2; font-size:8px; font-weight:400; margin-top:1px; }
+    .date { position:absolute; right:16mm; top:13mm; color:#d7eaf2; font-size:9px; font-weight:700; }
+    h1 { margin:8px 0 1px; font-size:25px; line-height:1.2; }
+    .subtitle { margin:0; color:#d3e0ea; font-size:11px; }
+    main { padding:8mm 16mm 14mm; }
+    .eyebrow { margin:0 0 8px; color:var(--teal); font-size:9px; font-weight:700; letter-spacing:.1em; }
+    .metrics { display:grid; grid-template-columns:repeat(4,1fr); background:var(--pale); border:1px solid var(--line); }
+    .metric { padding:9px 11px; border-right:1px solid var(--line); } .metric:last-child { border:0; }
+    .metric strong { display:block; color:var(--navy); font-size:21px; line-height:1.1; }
+    .metric span { color:var(--muted); font-size:8px; }
+    .cards { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+    .card { border:1px solid var(--line); border-left:3px solid var(--cyan); padding:10px 12px 8px; break-inside:avoid; }
+    h2 { margin:0 0 6px; color:var(--navy); font-size:12px; }
+    ul { list-style:none; margin:0; padding:0; }
+    li { position:relative; padding-left:12px; margin:0 0 5px; font-size:10px; line-height:1.4; }
+    li::before { content:"-"; position:absolute; left:0; color:var(--teal); font-weight:bold; }
+    .check { display:flex; align-items:center; gap:14px; margin-top:11px; padding:9px 11px; border:1px solid #c8e6d8; background:#eaf6f1; font-size:9px; }
+    .check strong { color:var(--green); white-space:nowrap; }
+    footer { margin:0 16mm; border-top:1px solid var(--line); padding:7px 0 10px; color:var(--muted); font-size:8px; }
+    @media (max-width:650px) { .sheet { margin:0; width:100%; min-height:100vh; } header { padding:24px 20px 20px; } .date { position:static; margin-top:14px; } main { padding:20px; } .metrics { grid-template-columns:1fr 1fr; } .metric:nth-child(2) { border-right:0; } .metric:nth-child(-n+2) { border-bottom:1px solid var(--line); } .cards { grid-template-columns:1fr; } footer { margin:0 20px; } }
+    @page { size:A4; margin:0; }
+    @media print { body { background:white; } .sheet { margin:0; width:210mm; min-height:297mm; box-shadow:none; } }
+  </style>
+</head>
+<body>
+  <article class="sheet">
+    <header>
+      <div class="brand"><span class="mark">S</span><span>SEMSTER<small>ACADEMIC AI ASSISTANT</small></span></div>
+      <div class="date">DAILY PROJECT UPDATE&nbsp; | &nbsp;06 DEC 2026</div>
+      <h1>Today's Project Updates</h1>
+      <p class="subtitle">Frontend navigation, Python retrieval, student records, and prototype scope</p>
+    </header>
+    <main>
+      <p class="eyebrow">UPDATE AT A GLANCE</p>
+      <div class="metrics"><div class="metric"><strong>4</strong><span>SIDEBAR GROUPS</span></div><div class="metric"><strong>7</strong><span>NEW PROTOTYPE AREAS</span></div><div class="metric"><strong>3</strong><span>RETRIEVAL MODES</span></div><div class="metric"><strong>20</strong><span>SYNTHETIC STUDENTS</span></div></div>
+      <div class="cards"><section class="card"><h2>01  Navigation and new areas</h2><ul><li>The sidebar is grouped into Academic AI, My Academics, Career &amp;amp; Development, and University Updates.</li><li>Added separate pages for study support, CV/profile, skills/projects, sample internships, announcements, exams/deadlines, and Telegram, with English and Arabic labels.</li></ul></section><section class="card"><h2>02  Python retrieval and answers</h2><ul><li>Structured Lookup uses the existing SQLite catalog, study plans, recorded prerequisites/corequisites, requirement groups, and program notes.</li><li>Hybrid retrieval handles descriptive course questions; Agentic RAG is reserved for questions that need multiple coordinated lookups.</li><li>The language model explains retrieved records. Missing rules are reported as unavailable instead of guessed.</li></ul></section><section class="card"><h2>03  Student records and database</h2><ul><li>An authenticated student&#x27;s own record can inform answers about passed, failed, repeated, and current courses, plus the remaining study plan.</li><li>Recorded prerequisite checks are compared with that student&#x27;s passed courses; they are not presented as official registration approval.</li><li>No schema rebuild was needed: the current database already holds the official programs/courses/plans and synthetic student records.</li><li>GPA is reported from its stored synthetic value; no official calculation or registration eligibility is inferred.</li></ul></section><section class="card"><h2>04  Prototype boundaries and checks</h2><ul><li>Profile drafts, skills/projects, saved sample opportunities, reminder preferences, and Telegram state are stored only in the browser.</li><li>Announcements and academic dates have no live official feed. Telegram has no sign-in, bot, messaging, or API connection.</li><li>Python compile, TypeScript type check, and the production frontend build all passed.</li></ul></section></div>
+      <div class="check"><strong>READY FOR REVIEW</strong><span>Python compile passed&nbsp; | &nbsp;TypeScript check passed&nbsp; | &nbsp;Production build passed</span></div>
+    </main>
+    <footer>Project copy: D:\SEMSTER &nbsp; | &nbsp; Summary of changes made today</footer>
+  </article>
+</body>
+</html>

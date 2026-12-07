@@ -1,0 +1,1196 @@
+{
+  "data_science": {
+    "program": {
+      "name_en": "Data Science Program",
+      "name_ar": "برنامج علوم البيانات",
+      "faculty_en": "Faculty of Computers and Artificial Intelligence",
+      "faculty_ar": "كلية الحاسبات والذكاء الاصطناعي",
+      "university_en": "Menoufia National University",
+      "university_ar": "جامعة المنوفية الأهلية",
+      "source_file": "Data science program - Subjects-395c8cd7-f9d4-4994-98d0-d97ab06bf4eb.pdf",
+      "page_count": 58
+    },
+    "study_plan": [
+      {
+        "level_en": "Level 1 (Data Science)",
+        "level_ar": "المستوى الأول (علوم البيانات)",
+        "semesters": [
+          {
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "courses": [
+              {
+                "code": "HU101",
+                "name_en": "Quality",
+                "name_ar": "مدخل الي الجودة",
+                "credit_hours": 0
+              },
+              {
+                "code": "HU111",
+                "name_en": "Technical Report Writing",
+                "name_ar": "كتابة التقارير الفنية",
+                "credit_hours": 2
+              },
+              {
+                "code": "MA111",
+                "name_en": "Calculus",
+                "name_ar": "التفاضل والتكامل",
+                "credit_hours": 3
+              },
+              {
+                "code": "MA112",
+                "name_en": "Discrete Mathematics",
+                "name_ar": "تراكيب محددة",
+                "credit_hours": 3
+              },
+              {
+                "code": "PH111",
+                "name_en": "Introductory Electronics",
+                "name_ar": "إلكترونيات",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS111",
+                "name_en": "Structured Programming",
+                "name_ar": "برمجة هيكلية",
+                "credit_hours": 3
+              },
+              {
+                "code": "PH112",
+                "name_en": "Mechanics, Electricity and Magnetism",
+                "name_ar": "ميكانيكا الكهرومغناطيسية",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 17
+          },
+          {
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "courses": [
+              {
+                "code": "HU102",
+                "name_en": "Human rights",
+                "name_ar": "حقوق الانسان",
+                "credit_hours": 0
+              },
+              {
+                "code": "MA113",
+                "name_en": "Linear Algebra",
+                "name_ar": "الجبر الخطي",
+                "credit_hours": 3
+              },
+              {
+                "code": "HU12X",
+                "name_en": "General Requirement Elective-1",
+                "name_ar": "اختياري متطلبات عامة-١",
+                "credit_hours": 2
+              },
+              {
+                "code": "MA114",
+                "name_en": "Probability and Statistics",
+                "name_ar": "احصاء واحتمالات",
+                "credit_hours": 3
+              },
+              {
+                "code": "MA12X",
+                "name_en": "Math & Basic science elective",
+                "name_ar": "اختياري رياضيات وعلوم أساسية.",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS112",
+                "name_en": "Object Oriented Programming",
+                "name_ar": "برمجة شيئية",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS113",
+                "name_en": "Logic Design",
+                "name_ar": "تصميم منطقي",
+                "credit_hours": 3
+              },
+              {
+                "code": "HU112",
+                "name_en": "Creative Thinking & Communication Skills",
+                "name_ar": "التفكير الإبداعي ومهارات الاتصال",
+                "credit_hours": 2
+              }
+            ],
+            "total_credit_hours_as_printed": 19
+          }
+        ]
+      },
+      {
+        "level_en": "Level 2 (Data Science)",
+        "level_ar": "المستوى الثاني (علوم البيانات)",
+        "semesters": [
+          {
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "courses": [
+              {
+                "code": "CS22X",
+                "name_en": "Basic Computer Science Ellective-1",
+                "name_ar": "اختياري أساسيات علوم حاسب -١",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS22X",
+                "name_en": "Basic Computer Science Ellective-2",
+                "name_ar": "اختياري أساسيات علوم حاسب -٢",
+                "credit_hours": 3
+              },
+              {
+                "code": "MA211",
+                "name_en": "Mathematical Foundations of Computing",
+                "name_ar": "الأسس الرياضية للحوسبة",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS211",
+                "name_en": "Data Structures & algorithms",
+                "name_ar": "الخوارزميات و هياكل البيانات",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS212",
+                "name_en": "Introduction to Software Engineering",
+                "name_ar": "مقدمة في هندسة البرمجيات",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI211",
+                "name_en": "Artificial Intelligence: Principles and Techniques",
+                "name_ar": "الذكاء الاصطناعي: المبادئ والتقنيات",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          },
+          {
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "courses": [
+              {
+                "code": "CS213",
+                "name_en": "Introduction to Database Systems",
+                "name_ar": "مقدمة في نظم قواعد البيانات",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS214",
+                "name_en": "Operating Systems",
+                "name_ar": "نظم التشغيل",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS215",
+                "name_en": "Digital image processing",
+                "name_ar": "معالجة الصور الرقمية",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI212",
+                "name_en": "Introduction to Machine Learning",
+                "name_ar": "مقدمة في تعلم الآلة",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI213",
+                "name_en": "Cyber security fundamentals",
+                "name_ar": "أساسيات الأمن السيبراني",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI214",
+                "name_en": "Data science and analytics",
+                "name_ar": "علم البيانات والتحليلات",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          }
+        ]
+      },
+      {
+        "level_en": "Level 3 (Data Science)",
+        "level_ar": "المستوى الثالث (علوم البيانات)",
+        "semesters": [
+          {
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "courses": [
+              {
+                "code": "AI311",
+                "name_en": "Introduction to Automata",
+                "name_ar": "مقدمة الى الميكنة المنطقية",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI312",
+                "name_en": "Introduction to Robotics",
+                "name_ar": "مقدمة في الروبوتات",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI313",
+                "name_en": "Logic Programming",
+                "name_ar": "البرمجة المنطقية",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI314",
+                "name_en": "Deep Learning",
+                "name_ar": "التعلم العميق",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI315",
+                "name_en": "Computer Vision",
+                "name_ar": "الرؤية بالحاسب",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS311",
+                "name_en": "Computer Networks",
+                "name_ar": "شبكات الحاسب",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          },
+          {
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "courses": [
+              {
+                "code": "AI316",
+                "name_en": "Applied Machine Learning",
+                "name_ar": "تعلم الآلة التطبيقي",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI317",
+                "name_en": "Natural Language Processing with Deep Learning",
+                "name_ar": "معالجة اللغة الطبيعية مع التعلم العميق",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI318",
+                "name_en": "Reinforcement Learning",
+                "name_ar": "التعلم المعزز",
+                "credit_hours": 3
+              },
+              {
+                "code": "DS311",
+                "name_en": "Introduction to Perception",
+                "name_ar": "مقدمة في علم الإدراك",
+                "credit_hours": 3
+              },
+              {
+                "code": "DS312",
+                "name_en": "Fundamentals of Data Science",
+                "name_ar": "أساسيات علم البيانات",
+                "credit_hours": 3
+              },
+              {
+                "code": "DS313",
+                "name_en": "Introduction to Big Data Technologies",
+                "name_ar": "مقدمة في تقنيات البيانات الضخمة",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          }
+        ]
+      },
+      {
+        "level_en": "Level 4 (Data Science)",
+        "level_ar": "المستوى الرابع (علوم البيانات)",
+        "semesters": [
+          {
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "courses": [
+              {
+                "code": "DS411",
+                "name_en": "NLP: From Language to Information",
+                "name_ar": "البرمجة اللغوية العصبية: من اللغة إلى المعلومات",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI412",
+                "name_en": "Representation learning in Computer Vision",
+                "name_ar": "التعلم التمثيلي للرؤية بالحاسب",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI411",
+                "name_en": "Decision making under uncertainty",
+                "name_ar": "اتخاذ القرار ومبدأ الشك",
+                "credit_hours": 3
+              },
+              {
+                "code": "DS4X2",
+                "name_en": "1-Elective",
+                "name_ar": "إختيارى تخصصى -١",
+                "credit_hours": 3
+              },
+              {
+                "code": "XXXXX",
+                "name_en": "1-College Elective",
+                "name_ar": "إختيارى كلية -١",
+                "credit_hours": 3
+              },
+              {
+                "code": "GP441",
+                "name_en": "1-Graduation Project",
+                "name_ar": "مشروع تخرج -١",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          },
+          {
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "courses": [
+              {
+                "code": "DS412",
+                "name_en": "Analysis of categorical Data",
+                "name_ar": "تحليل البيانات الفئوية",
+                "credit_hours": 3
+              },
+              {
+                "code": "DS413",
+                "name_en": "Data visualization",
+                "name_ar": "البيانات المرئية",
+                "credit_hours": 3
+              },
+              {
+                "code": "DS414",
+                "name_en": "Deep Generative Models",
+                "name_ar": "النماذج العميقة المتولدة",
+                "credit_hours": 3
+              },
+              {
+                "code": "DS4X2",
+                "name_en": "2-Elective",
+                "name_ar": "مقرر اختياري ٢",
+                "credit_hours": 3
+              },
+              {
+                "code": "XXXXX",
+                "name_en": "2-College Elective",
+                "name_ar": "مقرر اختياري من الكلية ٢",
+                "credit_hours": 3
+              },
+              {
+                "code": "GP441",
+                "name_en": "2-Graduation Project",
+                "name_ar": "مشروع التخرج ٢",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          }
+        ]
+      }
+    ]
+  },
+  "iot_big_data": {
+    "program": {
+      "name_en": null,
+      "name_ar": null,
+      "faculty_en": "Faculty of Computers and Artificial Intelligence",
+      "faculty_ar": "كلية الحاسبات والذكاء الاصطناعي",
+      "university_en": "Menoufia National University",
+      "university_ar": "جامعة المنوفية الأهلية",
+      "source_file": "Internet of things and big data analytics program - Subjects-6cabed69-d782-4c13-a094-43bc967ee001.pdf",
+      "page_count": 30
+    },
+    "study_plan": [
+      {
+        "level_en": "Level 1",
+        "level_ar": "المستوى الأول",
+        "semesters": [
+          {
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "courses": [
+              {
+                "code": "GEN101",
+                "name_en": "Introduction to Quality Assurance",
+                "name_ar": "مدخل الي علم الجودة",
+                "credit_hours": 0
+              },
+              {
+                "code": "GEN103",
+                "name_en": "Technical Report Writing",
+                "name_ar": "صياغة التقارير الفنية",
+                "credit_hours": 3
+              },
+              {
+                "code": "MBS105",
+                "name_en": "Mathematics - 1",
+                "name_ar": "رياضيات - ١",
+                "credit_hours": 3
+              },
+              {
+                "code": "MBS106",
+                "name_en": "Discrete Mathematics",
+                "name_ar": "تراكيب محددة",
+                "credit_hours": 3
+              },
+              {
+                "code": "MBS108",
+                "name_en": "Introductory Electronics",
+                "name_ar": "مبادئ إلكترونيات",
+                "credit_hours": 3
+              },
+              {
+                "code": "MBS143",
+                "name_en": "Introduction to computers",
+                "name_ar": "مقدمة في الحاسبات",
+                "credit_hours": 3
+              },
+              {
+                "code": "GEN1XX",
+                "name_en": "General Requirement Elective",
+                "name_ar": "اختياري متطلبات عامة",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          },
+          {
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "courses": [
+              {
+                "code": "GEN102",
+                "name_en": "Societal Issues",
+                "name_ar": "القضايا المجتمعية",
+                "credit_hours": 0
+              },
+              {
+                "code": "MBS107",
+                "name_en": "Mathematics - 2",
+                "name_ar": "رياضيات - ٢",
+                "credit_hours": 3
+              },
+              {
+                "code": "MBS109",
+                "name_en": "Statistics and Probability",
+                "name_ar": "الاحصاء والاحتمالات",
+                "credit_hours": 3
+              },
+              {
+                "code": "ICI115",
+                "name_en": "Introduction to data science",
+                "name_ar": "مقدمة في علوم البيانات",
+                "credit_hours": 3
+              },
+              {
+                "code": "BCS111",
+                "name_en": "Computer Programming - 1",
+                "name_ar": "برمجة حاسبات - ١",
+                "credit_hours": 3
+              },
+              {
+                "code": "BCS113",
+                "name_en": "Logic Design",
+                "name_ar": "التصميم المنطقي",
+                "credit_hours": 3
+              },
+              {
+                "code": "GEN104",
+                "name_en": "Fundamentals of Management",
+                "name_ar": "مبادئ الادارة",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          }
+        ]
+      },
+      {
+        "level_en": "Level 2",
+        "level_ar": "المستوى الثاني",
+        "semesters": [
+          {
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "courses": [
+              {
+                "code": "BCS214",
+                "name_en": "Data Structures",
+                "name_ar": "هياكل البيانات",
+                "credit_hours": 3
+              },
+              {
+                "code": "BCS212",
+                "name_en": "Computer Programming – 2",
+                "name_ar": "برمجة حاسبات - ٢",
+                "credit_hours": 3
+              },
+              {
+                "code": "BCS219",
+                "name_en": "Systems Analysis & Design-1",
+                "name_ar": "تحليل وتصميم نظم",
+                "credit_hours": 3
+              },
+              {
+                "code": "BCS225",
+                "name_en": "Computer Networks",
+                "name_ar": "شبكات الحاسبات",
+                "credit_hours": 3
+              },
+              {
+                "code": "ICI226",
+                "name_en": "Introduction to Internet of Things",
+                "name_ar": "مقدمة في أنترنت الأشياء",
+                "credit_hours": 3
+              },
+              {
+                "code": "MBS210",
+                "name_en": "Statistical Methods",
+                "name_ar": "طرق احصائية",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          },
+          {
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "courses": [
+              {
+                "code": "BCS243",
+                "name_en": "Computer Programming – 3",
+                "name_ar": "برمجة حاسبات - 3",
+                "credit_hours": 3
+              },
+              {
+                "code": "BCS220",
+                "name_en": "Operating Systems",
+                "name_ar": "نظم تشغيل",
+                "credit_hours": 3
+              },
+              {
+                "code": "BCS221",
+                "name_en": "Software Engineering",
+                "name_ar": "هندسة البرمجيات",
+                "credit_hours": 3
+              },
+              {
+                "code": "BCS223",
+                "name_en": "Database Systems",
+                "name_ar": "نظم قواعد البيانات",
+                "credit_hours": 3
+              },
+              {
+                "code": "ICI218",
+                "name_en": "Introduction to Big Data",
+                "name_ar": "مقدمة الى البيانات الضخمة",
+                "credit_hours": 3
+              },
+              {
+                "code": "IOT240",
+                "name_en": "Mobile programming",
+                "name_ar": "برمجة المحمول",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          }
+        ]
+      },
+      {
+        "level_en": "Level 3",
+        "level_ar": "المستوى الثالث",
+        "semesters": [
+          {
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "courses": [
+              {
+                "code": "IOT331",
+                "name_en": "Advanced Database Systems",
+                "name_ar": "قواعد البيانات المتقدمة",
+                "credit_hours": 3
+              },
+              {
+                "code": "IOT330",
+                "name_en": "Algorithms Analysis and Design",
+                "name_ar": "تحليل وتصميم الخوارزميات",
+                "credit_hours": 3
+              },
+              {
+                "code": "BCS222",
+                "name_en": "Introduction to Artificial Intelligence",
+                "name_ar": "مقدمة في الذكاء الاصطناعي",
+                "credit_hours": 3
+              },
+              {
+                "code": "ICI336",
+                "name_en": "Big Data Analytics",
+                "name_ar": "تحليل البيانات الضخمة",
+                "credit_hours": 3
+              },
+              {
+                "code": "ICI316",
+                "name_en": "Data Visualization",
+                "name_ar": "تصور البيانات",
+                "credit_hours": 3
+              },
+              {
+                "code": "IOT3XX",
+                "name_en": "Elective - 1",
+                "name_ar": "اختياري تخصصي - ١",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          },
+          {
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "courses": [
+              {
+                "code": "IOT327",
+                "name_en": "Advanced Artificial Intelligence",
+                "name_ar": "الذكاء الاصطناعي المتقدم",
+                "credit_hours": 3
+              },
+              {
+                "code": "IOT333",
+                "name_en": "Information Retrieval",
+                "name_ar": "استرجاع المعلومات",
+                "credit_hours": 3
+              },
+              {
+                "code": "IOT341",
+                "name_en": "Business Analytics",
+                "name_ar": "تحليل الاعمال",
+                "credit_hours": 3
+              },
+              {
+                "code": "BCS324",
+                "name_en": "Data warehousing and mining",
+                "name_ar": "مستودعات وتنقيب عن البيانات",
+                "credit_hours": 3
+              },
+              {
+                "code": "ICI334",
+                "name_en": "IOT Protocols",
+                "name_ar": "برتوكولات انترنت الأشياء",
+                "credit_hours": 3
+              },
+              {
+                "code": "IOT3XX",
+                "name_en": "Elective - 2",
+                "name_ar": "اختياري تخصصي - ٢",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          }
+        ]
+      },
+      {
+        "level_en": "Level 4",
+        "level_ar": "المستوى الرابع",
+        "semesters": [
+          {
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "courses": [
+              {
+                "code": "IOT442",
+                "name_en": "Graduation Project",
+                "name_ar": "المشروع",
+                "credit_hours": 3
+              },
+              {
+                "code": "IOT429",
+                "name_en": "Cybersecurity",
+                "name_ar": "الأمن السيبراني",
+                "credit_hours": 3
+              },
+              {
+                "code": "ICI428",
+                "name_en": "IoT for Mobile Technology",
+                "name_ar": "انترنت الاشياء في تكنولوجيا المحمول",
+                "credit_hours": 3
+              },
+              {
+                "code": "BCS417",
+                "name_en": "Computer Architecture and Organization",
+                "name_ar": "معمارية وتنظيم الحاسبات",
+                "credit_hours": 3
+              },
+              {
+                "code": "IOT435",
+                "name_en": "Digital Marketing",
+                "name_ar": "التسويق الرقمي",
+                "credit_hours": 3
+              },
+              {
+                "code": "IOT4XX",
+                "name_en": "Elective - 3",
+                "name_ar": "اختياري تخصصى - ٣",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          },
+          {
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "courses": [
+              {
+                "code": "IOT442",
+                "name_en": "Graduation Project",
+                "name_ar": "المشروع",
+                "credit_hours": 3
+              },
+              {
+                "code": "IOT432",
+                "name_en": "Machine learning",
+                "name_ar": "تعلم الآلة",
+                "credit_hours": 3
+              },
+              {
+                "code": "IOT439",
+                "name_en": "Human Computer Interaction",
+                "name_ar": "اتصال الإنسان بالحاسب",
+                "credit_hours": 3
+              },
+              {
+                "code": "IOT437",
+                "name_en": "Computer Vision",
+                "name_ar": "الرؤيا بالحاسب",
+                "credit_hours": 3
+              },
+              {
+                "code": "IOT438",
+                "name_en": "Internet Computing",
+                "name_ar": "حسابات الإنترنت",
+                "credit_hours": 3
+              },
+              {
+                "code": "IOT4XX",
+                "name_en": "Elective - 4",
+                "name_ar": "اختياري تخصصى - ٤",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          }
+        ]
+      }
+    ]
+  },
+  "machine_intelligence": {
+    "program": {
+      "name_en": "Machine intelligence Program",
+      "name_ar": "برنامج ذكاء الآلة",
+      "faculty_en": "Faculty of Computers and Artificial Intelligence",
+      "faculty_ar": "كلية الحاسبات والذكاء الاصطناعي",
+      "university_en": "Menoufia National University",
+      "university_ar": "جامعة المنوفية الأهلية",
+      "source_file": "Machine intelligence program - Subjects-d4bfe791-6c60-4b38-ac25-d696ddb31fa2.pdf",
+      "page_count": 63
+    },
+    "study_plan": [
+      {
+        "level_en": "Level 1 (Machine Intelligence)",
+        "level_ar": "المستوى الأول (ذكاء الآلة)",
+        "semesters": [
+          {
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "courses": [
+              {
+                "code": "HU101",
+                "name_en": "Quality",
+                "name_ar": "مدخل الي الجودة",
+                "credit_hours": 0
+              },
+              {
+                "code": "HU111",
+                "name_en": "Technical Report Writing",
+                "name_ar": "كتابة التقارير الفنية",
+                "credit_hours": 2
+              },
+              {
+                "code": "MA111",
+                "name_en": "Calculus",
+                "name_ar": "التفاضل والتكامل",
+                "credit_hours": 3
+              },
+              {
+                "code": "MA112",
+                "name_en": "Discrete Mathematics",
+                "name_ar": "تراكيب محددة",
+                "credit_hours": 3
+              },
+              {
+                "code": "PH111",
+                "name_en": "Introductory Electronics",
+                "name_ar": "إلكترونيات",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS111",
+                "name_en": "Structured Programming",
+                "name_ar": "برمجة هيكلية",
+                "credit_hours": 3
+              },
+              {
+                "code": "PH112",
+                "name_en": "Mechanics, Electricity and Magnetism",
+                "name_ar": "ميكانيكا الكهرومغناطيسية",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 17
+          },
+          {
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "courses": [
+              {
+                "code": "HU102",
+                "name_en": "Human rights",
+                "name_ar": "حقوق الانسان",
+                "credit_hours": 0
+              },
+              {
+                "code": "MA113",
+                "name_en": "Linear Algebra",
+                "name_ar": "الجبر الخطي",
+                "credit_hours": 3
+              },
+              {
+                "code": "HU12X",
+                "name_en": "General Requirement Elective-1",
+                "name_ar": "اختياري متطلبات عامة-١",
+                "credit_hours": 2
+              },
+              {
+                "code": "MA114",
+                "name_en": "Probability and Statistics",
+                "name_ar": "احصاء واحتمالات",
+                "credit_hours": 3
+              },
+              {
+                "code": "MA12X",
+                "name_en": "Math & Basic science elective",
+                "name_ar": "اختياري رياضيات وعلوم أساسية.",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS112",
+                "name_en": "Object Oriented Programming",
+                "name_ar": "برمجة شيئية",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS113",
+                "name_en": "Logic Design",
+                "name_ar": "تصميم منطقي",
+                "credit_hours": 3
+              },
+              {
+                "code": "HU112",
+                "name_en": "Creative Thinking & Communication Skills",
+                "name_ar": "التفكير الإبداعي ومهارات الاتصال",
+                "credit_hours": 2
+              }
+            ],
+            "total_credit_hours_as_printed": 19
+          }
+        ]
+      },
+      {
+        "level_en": "Level 2 (Machine Intelligence)",
+        "level_ar": "المستوى الثاني (ذكاء الآلة)",
+        "semesters": [
+          {
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "courses": [
+              {
+                "code": "CS22X",
+                "name_en": "Basic Computer Science Ellective-1",
+                "name_ar": "اختياري أساسيات علوم حاسب -١",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS22X",
+                "name_en": "Basic Computer Science Ellective-2",
+                "name_ar": "اختياري أساسيات علوم حاسب -٢",
+                "credit_hours": 3
+              },
+              {
+                "code": "MA211",
+                "name_en": "Mathematical Foundations of Computing",
+                "name_ar": "الأسس الرياضية للحوسبة",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS211",
+                "name_en": "Data Structures & algorithms",
+                "name_ar": "الخوارزميات و هياكل البيانات",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS212",
+                "name_en": "Introduction to Software Engineering",
+                "name_ar": "مقدمة في هندسة البرمجيات",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI211",
+                "name_en": "Artificial Intelligence: Principles and Techniques",
+                "name_ar": "الذكاء الاصطناعي: المبادئ والتقنيات",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          },
+          {
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "courses": [
+              {
+                "code": "CS213",
+                "name_en": "Introduction to Database Systems",
+                "name_ar": "مقدمة في نظم قواعد البيانات",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS214",
+                "name_en": "Operating Systems",
+                "name_ar": "نظم التشغيل",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS215",
+                "name_en": "Digital image processing",
+                "name_ar": "معالجة الصور الرقمية",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI212",
+                "name_en": "Introduction to Machine Learning & robotics",
+                "name_ar": "مقدمة في تعلم الآلة والروبوتات",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI213",
+                "name_en": "Cyber security fundamentals",
+                "name_ar": "اساسيات الامن السيبراني",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI214",
+                "name_en": "Data science and analytics",
+                "name_ar": "علم البيانات والتحليلات",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          }
+        ]
+      },
+      {
+        "level_en": "Level 3 (Machine Intelligence)",
+        "level_ar": "المستوى الثالث (ذكاء الآلة)",
+        "semesters": [
+          {
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "courses": [
+              {
+                "code": "AI311",
+                "name_en": "Introduction to Automata",
+                "name_ar": "مقدمة الى الميكنة المنطقية",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI312",
+                "name_en": "Introduction to Robotics",
+                "name_ar": "مقدمة في الروبوتات",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI313",
+                "name_en": "Logic Programming",
+                "name_ar": "البرمجة المنطقية",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI314",
+                "name_en": "Deep Learning",
+                "name_ar": "التعلم العميق",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI315",
+                "name_en": "Computer Vision",
+                "name_ar": "الرؤية بالحاسب",
+                "credit_hours": 3
+              },
+              {
+                "code": "CS311",
+                "name_en": "Computer Networks",
+                "name_ar": "شبكات الحاسب",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          },
+          {
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "courses": [
+              {
+                "code": "MI311",
+                "name_en": "advanced Software engineering",
+                "name_ar": "هندسة البرمجيات المتقدمة",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI318",
+                "name_en": "Reinforcement Learning",
+                "name_ar": "التعلم المعزز",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI316",
+                "name_en": "Applied Machine Learning",
+                "name_ar": "تعلم الآلة التطبيقي",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI317",
+                "name_en": "Natural Language Processing with Deep Learning",
+                "name_ar": "معالجة اللغة الطبيعية مع التعلم العميق",
+                "credit_hours": 3
+              },
+              {
+                "code": "MI312",
+                "name_en": "Database Applications Design & Implementation",
+                "name_ar": "تصميم وتنفيذ تطبيقات قواعد البيانات",
+                "credit_hours": 3
+              },
+              {
+                "code": "MI313",
+                "name_en": "Data driven solutions & applications",
+                "name_ar": "الحلول والتطبيقات القائمة على البيانات",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          }
+        ]
+      },
+      {
+        "level_en": "Level 4 (Machine Intelligence)",
+        "level_ar": "المستوى الرابع (ذكاء الآلة)",
+        "semesters": [
+          {
+            "semester_en": "First Semester",
+            "semester_ar": "الفصل الدراسي الأول",
+            "courses": [
+              {
+                "code": "MI411",
+                "name_en": "Convolutional Neural Networks for Visual Recognition",
+                "name_ar": "الشبكات العصبية التلافيفية للتعرف البصري",
+                "credit_hours": 3
+              },
+              {
+                "code": "MI412",
+                "name_en": "Embedded and Real-time Systems",
+                "name_ar": "الأنظمة المدمجة والانظمة المتزامنة",
+                "credit_hours": 3
+              },
+              {
+                "code": "AI411",
+                "name_en": "Decision making under uncertainty",
+                "name_ar": "اتخاذ القرار في ظل عدم اليقين",
+                "credit_hours": 3
+              },
+              {
+                "code": "MI4X2",
+                "name_en": "1-Elective",
+                "name_ar": "إختيارى تخصصى -١",
+                "credit_hours": 3
+              },
+              {
+                "code": "XXXXX",
+                "name_en": "1-Collage Elective",
+                "name_ar": "مقرر اختياري من الكلية ١",
+                "credit_hours": 3
+              },
+              {
+                "code": "GP441",
+                "name_en": "Graduation Project 1",
+                "name_ar": "مشروع التخرج ١",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          },
+          {
+            "semester_en": "Second Semester",
+            "semester_ar": "الفصل الدراسي الثاني",
+            "courses": [
+              {
+                "code": "AI412",
+                "name_en": "Representation learning in Computer Vision",
+                "name_ar": "التعلم التمثيلي للرؤية بالحاسب",
+                "credit_hours": 3
+              },
+              {
+                "code": "MI413",
+                "name_en": "Probabilistic Approaches in Artificial Intelligence",
+                "name_ar": "الأساليب الاحتمالية في الذكاء الاصطناعي",
+                "credit_hours": 3
+              },
+              {
+                "code": "MI414",
+                "name_en": "Intelligent games",
+                "name_ar": "الألعاب الذكية",
+                "credit_hours": 3
+              },
+              {
+                "code": "MI4X2",
+                "name_en": "2-Elective",
+                "name_ar": "مقرر اختياري ٢",
+                "credit_hours": 3
+              },
+              {
+                "code": "XXXXX",
+                "name_en": "2-Collage Elective",
+                "name_ar": "مقرر اختياري من الكلية ٢",
+                "credit_hours": 3
+              },
+              {
+                "code": "GP441",
+                "name_en": "Graduation Project 2",
+                "name_ar": "مشروع التخرج ٢",
+                "credit_hours": 3
+              }
+            ],
+            "total_credit_hours_as_printed": 18
+          }
+        ]
+      }
+    ]
+  }
+}

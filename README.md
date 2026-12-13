@@ -1,57 +1,72 @@
-# SEMSTER Academic Assistant - Share Package
+# SEMSTER Academic Assistant
 
-This package contains the SEMSTER application source, official course and study-plan data, the academic SQLite database with 20 synthetic student records, the RAG notebook/index, and project reports.
+SEMSTER is an English and Arabic academic assistant for Menoufia National University’s Faculty of Computers and Artificial Intelligence. It answers from the university course and study-plan records and, after student sign-in, that student’s own synthetic academic record.
 
-## Intentionally excluded
+## Features
 
-- The local BAAI/bge-m3 embedding-model snapshot (about 2.2 GB)
-- `backend/rag_vendor` (a copied Python package bundle of about 1 GB)
-- Python virtual environments, `node_modules`, build/cache output, and temporary files
-- `.env` credentials, local chat history, and SQLite WAL/shared-memory files
+- Student dashboard, first-login password change, and private conversation history with conversation deletion
+- Structured SQLite lookup for factual questions, Hybrid retrieval for descriptive questions, and Agentic RAG for questions requiring multiple coordinated lookups
+- One evidence-grounded answer-generation path for retrieved records; Fast, Balanced, and Deep change answer detail without changing retrieval
+- Arabic and English chat with cited source cards
+- Synthetic student database with 20 fictional test records
 
-The model and package bundle are excluded to keep the share archive compact. This is a source-and-data package, not a fully offline, ready-to-run bundle. The Python API's Agentic RAG startup requires a local BGE-M3 model folder at `backend/rag_assets/bge-m3`.
+## GitHub share contents
+
+This folder keeps the application source, lockfiles, project documentation, evaluation reports, source datasets, compact semantic vectors and keyword index, and the SQLite academic database. The student data is synthetic test data.
+
+Large or local-only files are intentionally excluded:
+
+- `node_modules/`, Python virtual environments, and the copied `backend/rag_vendor/` package bundle
+- The local `backend/rag_assets/bge-m3/` model snapshot (about 2.27 GB)
+- `.env` credentials, chat history, request logs, SQLite WAL/SHM sidecars, caches, scratch files, and build output
+
+This is a source-and-data package, not an offline-ready bundle. Hybrid semantic retrieval and the full Agentic RAG runtime require compatible RAG dependencies and a local BGE-M3 snapshot at `backend/rag_assets/bge-m3`. The app does not fetch model files automatically.
+
+## Requirements
+
+- Windows, Bun, and Python 3.12
+- An APINEX API key for Muse Spark 1.3
+- The BGE-M3 model snapshot placed in `backend/rag_assets/bge-m3` for Hybrid semantic search and full RAG readiness
 
 ## Setup on Windows
 
-Requirements: Python 3.12, Bun, and an APINEX API key.
+From the project folder, install the frontend and Python packages:
 
-1. Install frontend packages from the project folder:
+```powershell
+bun install
+py -3.12 -m venv backend\.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt -r backend\requirements-rag.txt
+Copy-Item .env.example .env
+```
 
-   ```powershell
-   bun install
-   ```
+Edit `.env` and replace the `APINEX_API_KEY` placeholder with your own key. Never upload `.env`.
 
-2. Create the Python environment and install the API and RAG packages:
+Obtain the BAAI/bge-m3 model snapshot separately and put its files in `backend/rag_assets/bge-m3`. The model is excluded from this share folder and is not downloaded at startup.
 
-   ```powershell
-   py -3.12 -m venv backend\.venv
-   .\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt -r backend\requirements-rag.txt
-   ```
+Start the backend in one PowerShell terminal:
 
-3. Obtain the BAAI/bge-m3 model snapshot separately and place its files in `backend/rag_assets/bge-m3`. The model is not in this ZIP and the application does not download it automatically.
+```powershell
+.\backend\.venv\Scripts\python.exe -m uvicorn backend.university_assistant_api:app --host 127.0.0.1 --port 8000
+```
 
-4. Copy `.env.example` to `.env` and replace the placeholder with your own `APINEX_API_KEY`. Do not share your `.env` file.
+Start the frontend in another terminal:
 
-5. Start the backend in one PowerShell terminal:
+```powershell
+bun run dev -- --host 127.0.0.1 --port 8080
+```
 
-   ```powershell
-   .\backend\.venv\Scripts\python.exe -m uvicorn backend.university_assistant_api:app --host 127.0.0.1 --port 8000
-   ```
+Open `http://127.0.0.1:8080/`. The backend health endpoint is `http://127.0.0.1:8000/api/health`.
 
-6. Start the frontend in another terminal:
+## Student test accounts
 
-   ```powershell
-   bun run dev -- --host 127.0.0.1 --port 8080
-   ```
+The included database contains fictional students only. For first sign-in, use a student ID as both the username and initial password; the portal then requires a password change. See [database/README.md](database/README.md) for sample accounts, schema, and source-data notes.
 
-Open `http://127.0.0.1:8080/`. Student records in the included database are synthetic test data. First login uses the student's ID as both username and initial password; the portal then asks for a new password. See `database/README.md` for sample accounts and schema notes.
+The academic database can be rebuilt from the included source files with:
 
-## Included RAG files
+```powershell
+py -3.12 database\build_university_database.py
+```
 
-- `backend/rag_assets/university_agentic_rag.ipynb`: existing agent and retrieval notebook, with saved cell output cleared for sharing
-- `backend/rag_assets/university_assistant_instructions.py`: assistant instructions and helper functions
-- `backend/rag_assets/university_keyword_index.db`: keyword search index
-- `backend/rag_assets/university_embeddings.npz`: compact precomputed vectors; the model that creates query embeddings is excluded
-- `database/source_data/`: official program catalogs and study plans
+## Evaluation
 
-The archive also includes the recent project update summary under `reports/`.
+Routing and retrieval evaluation reports are in `reports/`. To run the evaluation scripts, use `bun run evaluate:routing` or `bun run evaluate:rag`. Provider-backed evaluation uses APINEX requests and remains subject to the provider account’s rate limit.

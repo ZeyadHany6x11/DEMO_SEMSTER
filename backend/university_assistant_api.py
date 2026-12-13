@@ -2,28 +2,34 @@
 
 from __future__ import annotations
 
+import asyncio
+import hmac
 import json
 import os
 import re
 import sqlite3
 import threading
+import time
 import uuid
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 from dotenv import load_dotenv
 
-from backend.university_rag_runtime import RagRuntime
+from backend.answer_meta import legacy_answer_meta, make_answer_meta
+from backend.system_health import build_system_health
+from backend.university_rag_runtime import DEFAULT_RAG_ROOT, RagRuntime
 from backend.university_records import (
     AcademicDatabaseUnavailable,
-    academic_database_ready,
+    academic_database_path,
     get_student as get_academic_student,
     list_programs as list_academic_programs,
 )
@@ -35,6 +41,16 @@ from backend.student_auth import (
     change_student_password,
     get_student_session,
     login_student,
+    logout_student_session,
+    sweep_expired_sessions,
+)
+from backend.security import (
+    chat_limiter,
+    clear_session_cookie,
+    client_key,
+    login_limiter,
+    read_session_token,
+    set_session_cookie,
 )
 
 
@@ -52,6 +68,7 @@ class ChatRequest(BaseModel):
 
     message: str = Field(min_length=1, max_length=1200)
     session_id: str | None = Field(default=None, min_length=1, max_length=128)
+    response_mode: Literal["fast", "balanced", "deep"] = "balanced"
 
     @field_validator("message")
     @classmethod
@@ -76,6 +93,25 @@ class StudentPasswordChangeRequest(BaseModel):
 def _database_path() -> Path:
     configured = os.environ.get("SEMSTER_CHAT_DB")
     return Path(configured).expanduser().resolve() if configured else DEFAULT_CHAT_DB
+
+
+def _safe_error_summary(exc: Exception) -> str:
+    summary = " ".join(str(exc).split())
+    for name in ("APINEX_API_KEY", "OPENAI_API_KEY", "SEMSTER_ADMIN_TOKEN"):
+        secret = os.environ.get(name)
+        if secret:
+            summary = summary.replace(secret, "[redacted]")
+    return (summary or "no additional error detail")[:240]
+
+
+def _retry_after_seconds(exc: Exception, default: int = 60) -> int:
+    response = getattr(exc, "response", None)
+    headers = getattr(response, "headers", None)
+    value = headers.get("retry-after") if headers is not None else None
+    try:
+        return max(1, int(float(value))) if value is not None else default
+    except (TypeError, ValueError):
+        return default
 
 
 def _connect() -> sqlite3.Connection:
@@ -105,6 +141,7 @@ def _initialize_history() -> None:
                 role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
                 content TEXT NOT NULL,
                 sources_json TEXT NOT NULL DEFAULT '[]',
+                meta_json TEXT,
                 created_at TEXT NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_messages_session_created
@@ -115,6 +152,9 @@ def _initialize_history() -> None:
         if "owner_id" not in columns:
             connection.execute("ALTER TABLE sessions ADD COLUMN owner_id TEXT")
         connection.execute("CREATE INDEX IF NOT EXISTS idx_sessions_owner_updated ON sessions(owner_id, updated_at DESC)")
+        message_columns = {row["name"] for row in connection.execute("PRAGMA table_info(messages)")}
+        if "meta_json" not in message_columns:
+            connection.execute("ALTER TABLE messages ADD COLUMN meta_json TEXT")
 
 
 def _now() -> str:
@@ -129,54 +169,6 @@ def _load_history(session_id: str, owner_id: str) -> list[dict[str, str]]:
             (session_id, owner_id),
         ).fetchall()
     return [{"role": row["role"], "content": row["content"]} for row in rows]
-
-
-def _related_previous_sources(session_id: str, message: str, answer: str) -> list[dict[str, str]]:
-    with _connect() as connection:
-        row = connection.execute(
-            "SELECT sources_json FROM messages WHERE session_id = ? AND role = 'assistant' "
-            "ORDER BY rowid DESC LIMIT 1",
-            (session_id,),
-        ).fetchone()
-    if not row:
-        return []
-    try:
-        previous_sources = json.loads(row["sources_json"])
-    except (json.JSONDecodeError, TypeError):
-        return []
-    if not isinstance(previous_sources, list):
-        return []
-
-    query_terms = {
-        term.casefold()
-        for term in re.findall(r"[\w\u0600-\u06ff]+", message)
-        if len(term) > 2
-    }
-    if not query_terms:
-        return []
-    answer_text = answer.casefold()
-    mentioned_programs = _mentioned_programs(answer_text)
-    if len(mentioned_programs) == 1:
-        scoped_sources = [
-            source
-            for source in previous_sources
-            if isinstance(source, dict) and _source_program_key(source.get("program")) in mentioned_programs
-        ]
-        if scoped_sources:
-            previous_sources = scoped_sources
-
-    ranked: list[tuple[int, dict[str, str]]] = []
-    for source in previous_sources:
-        if not isinstance(source, dict):
-            continue
-        source_text = " ".join(
-            str(source.get(field, "")) for field in ("title", "snippet", "content")
-        ).casefold()
-        matches = sum(1 for term in query_terms if term in source_text)
-        if matches:
-            ranked.append((matches, source))
-    ranked.sort(key=lambda item: item[0], reverse=True)
-    return [source for _, source in ranked[:5]]
 
 
 def _mentioned_programs(text: str) -> set[str]:
@@ -213,11 +205,11 @@ def _number_token(value: str) -> str | None:
 
 
 def _requested_plan_part(message: str, part: str) -> str | None:
-    text = message.casefold()
+    text = message.casefold().translate(str.maketrans("٠١٢٣٤", "01234"))
     if part == "level":
         match = re.search(r"\blevel\s*(1st|2nd|3rd|4th|first|second|third|fourth|one|two|three|four|[1-4])\b", text)
         if not match:
-            match = re.search(r"المستوى\s*(الأول|الاول|الأولى|الاولى|الثاني|الثانية|الثالث|الثالثة|الرابع|الرابعة|[1-4])", text)
+            match = re.search(r"(?:ال)?مستوى\s*(?:رقم\s*)?(الأول|الاول|الأولى|الاولى|الثاني|الثانية|الثالث|الثالثة|الرابع|الرابعة|[1-4])", text)
     else:
         match = re.search(r"\b(first|second|third|fourth|1st|2nd|3rd|4th)\s+(?:semester|term)\b", text)
         if not match:
@@ -241,12 +233,17 @@ def _scope_sources_to_question(sources: list[dict[str, str]], message: str) -> l
         semester_match = semester is None or bool(re.search(rf"semester[ _·-]*{semester}(?:\b|_)", searchable))
         if level_match and semester_match:
             matched_plans.append(source)
-    if not matched_plans:
-        return sources
     return [source for source in sources if source not in plans] + matched_plans
 
 
-def _save_turn(session_id: str, owner_id: str, question: str, answer: str, sources: list[dict[str, str]]) -> None:
+def _save_turn(
+    session_id: str,
+    owner_id: str,
+    question: str,
+    answer: str,
+    sources: list[dict[str, str]],
+    meta: dict[str, Any],
+) -> None:
     timestamp = _now()
     with _connect() as connection:
         existing = connection.execute(
@@ -263,11 +260,15 @@ def _save_turn(session_id: str, owner_id: str, question: str, answer: str, sourc
                 (session_id, title, timestamp, timestamp, owner_id),
             )
         connection.executemany(
-            "INSERT INTO messages(message_id, session_id, role, content, sources_json, created_at) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT INTO messages(message_id, session_id, role, content, sources_json, meta_json, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
             [
-                (str(uuid.uuid4()), session_id, "user", question, "[]", timestamp),
-                (str(uuid.uuid4()), session_id, "assistant", answer, json.dumps(sources, ensure_ascii=False), timestamp),
+                (str(uuid.uuid4()), session_id, "user", question, "[]", None, timestamp),
+                (
+                    str(uuid.uuid4()), session_id, "assistant", answer,
+                    json.dumps(sources, ensure_ascii=False),
+                    json.dumps(meta, ensure_ascii=False), timestamp,
+                ),
             ],
         )
         connection.execute(
@@ -294,7 +295,7 @@ def _session_turns(session_id: str, owner_id: str) -> list[dict[str, Any]] | Non
         if not session:
             return None
         rows = connection.execute(
-            "SELECT role, content, sources_json, created_at FROM messages "
+            "SELECT role, content, sources_json, meta_json, created_at FROM messages "
             "WHERE session_id = ? ORDER BY created_at, rowid",
             (session_id,),
         ).fetchall()
@@ -309,12 +310,19 @@ def _session_turns(session_id: str, owner_id: str) -> list[dict[str, Any]] | Non
                 sources = json.loads(row["sources_json"])
             except (json.JSONDecodeError, TypeError):
                 sources = []
+            try:
+                meta = json.loads(row["meta_json"]) if row["meta_json"] else None
+            except (json.JSONDecodeError, TypeError):
+                meta = None
+            if not isinstance(meta, dict):
+                meta = legacy_answer_meta(sources if isinstance(sources, list) else [])
             turns.append(
                 {
                     "id": f"{pending_question['created_at']}-{len(turns)}",
                     "question": pending_question["content"],
                     "answer": row["content"],
                     "sources": sources if isinstance(sources, list) else [],
+                    "meta": meta,
                 }
             )
             pending_question = None
@@ -331,8 +339,23 @@ async def lifespan(application: FastAPI):
     except Exception:
         application.state.rag_ready = False
         raise
-    yield
-    RUNTIME = None
+    async def sweep_sessions() -> None:
+        while True:
+            await asyncio.sleep(600)
+            sweep_expired_sessions()
+            login_limiter.sweep()
+            chat_limiter.sweep()
+
+    sweeper = asyncio.create_task(sweep_sessions())
+    try:
+        yield
+    finally:
+        sweeper.cancel()
+        try:
+            await sweeper
+        except asyncio.CancelledError:
+            pass
+        RUNTIME = None
 
 
 app = FastAPI(
@@ -347,21 +370,20 @@ app.add_middleware(
         origin.strip()
         for origin in os.environ.get(
             "RAG_CORS_ORIGINS",
-            "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000",
+            "http://localhost:8080,http://127.0.0.1:8080",
         ).split(",")
         if origin.strip()
     ],
+    allow_credentials=True,
     allow_methods=["GET", "POST", "DELETE"],
-    allow_headers=["Authorization", "Content-Type", "X-Guest-ID"],
+    allow_headers=["Content-Type", "X-Guest-ID", "X-Admin-Token"],
 )
 
 
-async def require_student_session(authorization: str | None = Header(default=None)) -> StudentSession:
-    if not authorization or not authorization.lower().startswith("bearer "):
-        raise HTTPException(status_code=401, detail="Sign in with your student ID to continue.")
-    token = authorization[7:].strip()
+async def require_student_session(request: Request) -> StudentSession:
+    token = read_session_token(request)
     if not token:
-        raise HTTPException(status_code=401, detail="Your student session is invalid. Sign in again.")
+        raise HTTPException(status_code=401, detail="Sign in with your student ID to continue.")
     session = await run_in_threadpool(get_student_session, token)
     if session is None:
         raise HTTPException(status_code=401, detail="Your student session expired. Sign in again.")
@@ -375,12 +397,12 @@ class ChatPrincipal:
 
 
 async def require_chat_principal(
-    authorization: str | None = Header(default=None),
+    request: Request,
     x_guest_id: str | None = Header(default=None),
 ) -> ChatPrincipal:
-    if authorization and authorization.lower().startswith("bearer "):
-        token = authorization[7:].strip()
-        session = await run_in_threadpool(get_student_session, token) if token else None
+    token = read_session_token(request)
+    if token:
+        session = await run_in_threadpool(get_student_session, token)
         if session is None:
             raise HTTPException(status_code=401, detail="Your student session expired. Sign in again.")
         if session.must_change_password:
@@ -396,15 +418,40 @@ async def require_chat_principal(
     raise HTTPException(status_code=401, detail="Sign in to SEMSTER AI to continue.")
 
 
+def require_local_or_admin(
+    request: Request,
+    x_admin_token: str | None = Header(default=None),
+) -> None:
+    address = request.client.host if request.client else ""
+    local = address in {"127.0.0.1", "::1"} or address.startswith("127.")
+    expected = os.environ.get("SEMSTER_ADMIN_TOKEN", "")
+    if local or (expected and x_admin_token and hmac.compare_digest(expected, x_admin_token)):
+        return
+    raise HTTPException(status_code=403, detail="This local operations endpoint is not available to this client.")
+
+
 @app.get("/api/health")
 async def health() -> dict[str, Any]:
-    return {
-        "status": "ready" if RUNTIME is not None else "starting",
-        "model": "free/muse-spark-1.3",
-        "retrieval": ["structured_lookup", "hybrid", "agentic_multi_step"],
-        "model_loaded": RUNTIME is not None,
-        "academic_database_ready": academic_database_ready(),
-    }
+    return build_system_health(
+        runtime=RUNTIME,
+        academic_db=academic_database_path(),
+        chat_db=_database_path(),
+        rag_root=DEFAULT_RAG_ROOT,
+    )
+
+
+@app.get("/api/admin/request-log/latency")
+async def request_latency(_: None = Depends(require_local_or_admin)) -> dict[str, Any]:
+    from backend.request_log import latency_by_route
+
+    return {"latency_by_route": latency_by_route()}
+
+
+@app.get("/api/admin/request-log.csv")
+async def request_log_csv(_: None = Depends(require_local_or_admin)) -> FileResponse:
+    from backend.request_log import export_csv
+
+    return FileResponse(export_csv(), media_type="text/csv", filename="request_log.csv")
 
 
 @app.get("/api/sessions")
@@ -437,33 +484,49 @@ async def academic_programs() -> dict[str, Any]:
 
 
 @app.post("/api/academic/auth/login")
-async def academic_login(request: StudentLoginRequest) -> dict[str, Any]:
+async def academic_login(payload: StudentLoginRequest, request: Request, response: Response) -> dict[str, Any]:
+    login_limiter.check(client_key(request, payload.username.strip().upper()))
     try:
-        result = await run_in_threadpool(login_student, request.username, request.password)
+        result = await run_in_threadpool(login_student, payload.username, payload.password)
     except StudentDatabaseUnavailable as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     if result is None:
         raise HTTPException(status_code=401, detail="The student ID or password is incorrect.")
+    set_session_cookie(response, result["access_token"])
+    result.pop("access_token", None)
+    result.pop("token_type", None)
     return result
+
+
+@app.post("/api/academic/auth/logout")
+async def academic_logout(request: Request, response: Response) -> dict[str, bool]:
+    logout_student_session(read_session_token(request))
+    clear_session_cookie(response)
+    return {"ok": True}
 
 
 @app.post("/api/academic/auth/change-password")
 async def academic_change_password(
-    request: StudentPasswordChangeRequest,
+    payload: StudentPasswordChangeRequest,
+    request: Request,
+    response: Response,
     session: StudentSession = Depends(require_student_session),
-    authorization: str | None = Header(default=None),
 ) -> dict[str, Any]:
-    token = authorization[7:].strip() if authorization and authorization.lower().startswith("bearer ") else ""
+    token = read_session_token(request)
+    if not token:
+        raise HTTPException(status_code=401, detail="Please sign in again.")
     try:
-        return await run_in_threadpool(
-            change_student_password, token, request.current_password, request.new_password
-        )
+        result = await run_in_threadpool(change_student_password, token, payload.current_password, payload.new_password)
     except StudentAuthenticationError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
     except PasswordPolicyError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except StudentDatabaseUnavailable as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+    set_session_cookie(response, result["access_token"])
+    result.pop("access_token", None)
+    result.pop("token_type", None)
+    return result
 
 
 @app.get("/api/academic/me")
@@ -515,8 +578,11 @@ async def academic_student(
 @app.post("/api/chat")
 async def chat(
     request: ChatRequest,
+    http_request: Request,
     principal: ChatPrincipal = Depends(require_chat_principal),
 ) -> dict[str, Any]:
+    limiter_key = f"student:{principal.student_id}" if principal.student_id else client_key(http_request)
+    chat_limiter.check(limiter_key)
     session_id = (request.session_id or str(uuid.uuid4())).strip()
     if not session_id:
         raise HTTPException(status_code=422, detail="Please provide a valid session_id.")
@@ -538,39 +604,74 @@ async def chat(
         if student is None:
             raise HTTPException(status_code=404, detail="Academic student record not found.")
     try:
-        def invoke_assistant() -> tuple[str, list[dict[str, str]]]:
+        def invoke_assistant() -> tuple[str, list[dict[str, str]], str]:
             assert RUNTIME is not None
             with AGENT_LOCK:
-                return RUNTIME.ask(student, history, request.message)
+                return RUNTIME.ask(student, history, request.message, request.response_mode)
 
-        answer, sources = await run_in_threadpool(invoke_assistant)
-        if not sources:
-            sources = _related_previous_sources(session_id, request.message, answer)
-        mentioned_programs = _mentioned_programs(answer.casefold())
+        started_at = time.perf_counter()
+        answer, sources, route = await run_in_threadpool(invoke_assistant)
+        mentioned_programs = _mentioned_programs(request.message.casefold())
         if len(mentioned_programs) == 1:
-            scoped_sources = [source for source in sources if _source_program_key(source.get("program")) in mentioned_programs]
-            if scoped_sources:
-                sources = scoped_sources
+            requested_program = next(iter(mentioned_programs))
+            sources = [
+                source for source in sources
+                if source.get("type") == "student_record"
+                or _source_program_key(source.get("program")) == requested_program
+            ]
         sources = _scope_sources_to_question(sources, request.message)
+        meta = make_answer_meta(
+            route=route,
+            sources=sources,
+            latency_ms=(time.perf_counter() - started_at) * 1000,
+        ).to_dict()
     except Exception as exc:
         if isinstance(exc, PermissionError):
             raise HTTPException(status_code=404, detail="Conversation not found.") from exc
-        if "ratelimit" in type(exc).__name__.casefold() or "429" in str(exc):
+        exception_name = type(exc).__name__.casefold()
+        exception_text = str(exc).casefold()
+        if "ratelimit" in exception_name or "429" in exception_text:
+            retry_after = _retry_after_seconds(exc)
             raise HTTPException(
                 status_code=429,
-                detail="SEMSTER AI is temporarily busy. Please wait a moment and try again.",
+                detail="The model provider reached its request limit. Wait for its rate-limit window to reset, then try again.",
+                headers={"Retry-After": str(retry_after)},
             ) from exc
-        print(f"SEMSTER AI request failed: {type(exc).__name__}")
+        if isinstance(exc, sqlite3.Error):
+            print(f"SEMSTER AI local database failure [{type(exc).__name__}]: {_safe_error_summary(exc)}")
+            if "locked" in exception_text or "busy" in exception_text:
+                raise HTTPException(
+                    status_code=503,
+                    detail="The local academic database is busy. Wait a few seconds and try again.",
+                ) from exc
+            raise HTTPException(
+                status_code=503,
+                detail="A local academic/search database is unavailable. Please retry; check the backend log if this continues.",
+            ) from exc
+        if "timeout" in exception_name or "timed out" in exception_text:
+            print(f"SEMSTER AI timeout [{type(exc).__name__}]: {_safe_error_summary(exc)}")
+            raise HTTPException(
+                status_code=504,
+                detail="The answer service took too long to respond. Please try again shortly.",
+            ) from exc
+        if "authentication" in exception_name or "401" in exception_text:
+            print(f"SEMSTER AI provider authentication failure [{type(exc).__name__}]: {_safe_error_summary(exc)}")
+            raise HTTPException(
+                status_code=502,
+                detail="The model provider rejected the configured API credentials. Check the project key and provider account.",
+            ) from exc
+        print(f"SEMSTER AI request failed [{type(exc).__name__}]: {_safe_error_summary(exc)}")
         raise HTTPException(
             status_code=502,
-            detail=(
-                "The university assistant could not complete this request. Check the configured "
-                "LLM service and APINEX_API_KEY, then try again."
-            ),
+            detail="SEMSTER AI could not complete this request. Please retry. If it continues, check the sanitized error in the backend terminal.",
         ) from exc
 
     try:
-        _save_turn(session_id, principal.owner_id, request.message, answer, sources)
+        _save_turn(session_id, principal.owner_id, request.message, answer, sources, meta)
     except PermissionError as exc:
         raise HTTPException(status_code=404, detail="Conversation not found.") from exc
-    return {"answer": answer, "session_id": session_id, "sources": sources}
+    from backend.request_log import log_request
+
+    language = "ar" if re.search(r"[\u0600-\u06ff]", request.message) else "en"
+    log_request(principal.owner_id, meta, request.message, language)
+    return {"answer": answer, "session_id": session_id, "sources": sources, "meta": meta}

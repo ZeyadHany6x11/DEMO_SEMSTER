@@ -199,7 +199,7 @@
           </span>
           AI University Assistant
         </div>
-        <div class="date-chip"><span class="pulse" aria-hidden="true"></span> Project report · 17 Nov 2026</div>
+        <div class="date-chip"><span class="pulse" aria-hidden="true"></span> Project report · 7 Dec 2026</div>
       </div>
 
       <section class="hero" aria-labelledby="page-title">
@@ -228,7 +228,7 @@
         <div class="stat"><strong>06</strong><span>Team roles</span><small>as assigned in the proposal</small></div>
         <div class="stat"><strong>373</strong><span>University records</span><small>across four local JSON datasets</small></div>
         <div class="stat"><strong>04</strong><span>Agent tools</span><small>keyword and semantic retrieval</small></div>
-        <div class="stat"><strong>06</strong><span>Sample eval questions</span><small>recorded for the browser-safe corpus</small></div>
+        <div class="stat"><strong>06</strong><span>Retrieval benchmark questions</span><small>the separate browser-safe sample</small></div>
       </section>
 
       <section class="section" aria-labelledby="phase-title">
@@ -245,7 +245,7 @@
           <article class="phase active">
             <span class="phase-num">Phase 02 · Test</span><span class="phase-state">In progress</span>
             <h3>Validate the whole experience</h3>
-            <p>Automated checks and a small sample evaluation exist; live-agent end-to-end coverage is the next gap to close.</p>
+            <p>The 170-case routing check is in place; APInex-backed retrieval scoring awaits accepted model credentials.</p>
           </article>
           <article class="phase">
             <span class="phase-num">Phase 03 · Deliver</span><span class="phase-state">Next</span>
@@ -270,6 +270,20 @@
             <div class="eval-metric"><strong>1.00</strong><span>Cited-source precision</span></div>
             <div class="eval-metric"><strong>1.00</strong><span>Cited-source recall</span></div>
             <div class="eval-metric"><strong>0.389</strong><span>Retrieval precision at 3</span></div>
+          </div>
+        </div>
+        <div class="eval-panel" style="margin-top: 12px; border-color: rgba(255, 194, 102, .3);">
+          <div>
+            <div class="section-kicker">Routing and live latency · checked 7 Dec 2026</div>
+            <h3 id="routing-eval-title">Routing checks pass; retrieval evaluation is blocked by APInex authentication</h3>
+            <p>The 170 labeled cases match both the TypeScript router and Python chatbot router (170/170); language detection also matches all 170 labels. These are local routing checks on this case set, not retrieval or answer-quality scores.</p>
+            <p>APInex returned HTTP 401 before query-expansion and citation evaluation could run. This indicates an authentication or model-access response, not a rate-limit response. The route/latency log has no successful chat samples, so live per-route response latency is not available yet. The existing six-query retrieval results above are a separate benchmark and remain unchanged.</p>
+            <p>APInex’s free-tier cap remains 15 requests per minute per account, shared across its API keys. The project does not change that provider limit; agentic questions may consume multiple provider requests.</p>
+          </div>
+          <div class="eval-metrics" aria-label="Routing evaluation status">
+            <div class="eval-metric"><strong>170</strong><span>Routing cases checked</span></div>
+            <div class="eval-metric"><strong>401</strong><span>Provider response</span></div>
+            <div class="eval-metric"><strong>—</strong><span>Live latency samples</span></div>
           </div>
         </div>
       </section>

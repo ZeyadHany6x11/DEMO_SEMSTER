@@ -149,6 +149,22 @@ def get_student_session(token: str) -> StudentSession | None:
         return session
 
 
+def logout_student_session(token: str | None) -> None:
+    if not token:
+        return
+    with _SESSIONS_LOCK:
+        _SESSIONS.pop(token, None)
+
+
+def sweep_expired_sessions() -> int:
+    now = time.monotonic()
+    with _SESSIONS_LOCK:
+        expired = [token for token, session in _SESSIONS.items() if session.expires_at <= now]
+        for token in expired:
+            _SESSIONS.pop(token, None)
+    return len(expired)
+
+
 def change_student_password(token: str, current_password: str, new_password: str) -> dict[str, Any]:
     session = get_student_session(token)
     if session is None:

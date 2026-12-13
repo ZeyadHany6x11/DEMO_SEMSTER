@@ -40,7 +40,11 @@ export type AcademicCourse = {
   prerequisite_text_as_printed?: string | null;
   prerequisite_checks?: AcademicCourseRequirementCheck[];
   corequisite_checks?: AcademicCourseRequirementCheck[];
-  prerequisite_status?: "recorded_prerequisites_passed" | "recorded_prerequisites_not_all_passed" | "prerequisite_text_available_check_unresolved" | "no_prerequisite_rule_recorded";
+  prerequisite_status?:
+    | "recorded_prerequisites_passed"
+    | "recorded_prerequisites_not_all_passed"
+    | "prerequisite_text_available_check_unresolved"
+    | "no_prerequisite_rule_recorded";
 };
 
 export type AcademicStudentRecord = AcademicStudentSummary & {
@@ -66,47 +70,49 @@ export type AcademicStudentRecord = AcademicStudentSummary & {
 };
 
 export type StudentAuthResponse = {
-  access_token: string;
-  token_type: "bearer";
   expires_in: number;
   must_change_password: boolean;
   student: AcademicStudentSummary;
 };
 
 async function readResponse<T>(response: Response): Promise<T> {
-  const body = await response.json().catch(() => ({})) as { detail?: string };
-  if (!response.ok) throw new Error(body.detail || "The student service could not complete your request.");
+  const body = (await response.json().catch(() => ({}))) as { detail?: string };
+  if (!response.ok)
+    throw new Error(body.detail || "The student service could not complete your request.");
   return body as T;
 }
 
 export async function loginStudent(username: string, password: string) {
   const response = await fetch("/api/academic/auth/login", {
     method: "POST",
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
   });
   return readResponse<StudentAuthResponse>(response);
 }
 
-export async function changeStudentPassword(
-  token: string,
-  currentPassword: string,
-  newPassword: string,
-) {
+export async function changeStudentPassword(currentPassword: string, newPassword: string) {
   const response = await fetch("/api/academic/auth/change-password", {
     method: "POST",
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
   });
   return readResponse<StudentAuthResponse>(response);
 }
 
-export async function getMyAcademicRecord(token: string) {
-  const response = await fetch("/api/academic/me", {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+export async function getMyAcademicRecord() {
+  const response = await fetch("/api/academic/me", { credentials: "include" });
   return readResponse<AcademicStudentRecord>(response);
+}
+
+export async function logoutStudent() {
+  const response = await fetch("/api/academic/auth/logout", {
+    method: "POST",
+    credentials: "include",
+  });
+  return readResponse<{ ok: boolean }>(response);
 }

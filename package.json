@@ -8,6 +8,7 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "evaluate:rag": "bun run scripts/evaluate-academic-rag.ts",
+    "evaluate:routing": "bun run scripts/evaluate-academic-routing.ts",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",

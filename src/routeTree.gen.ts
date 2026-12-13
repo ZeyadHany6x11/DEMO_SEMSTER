@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AgentsRouteImport } from './routes/agents'
 import { Route as AnnouncementsRouteImport } from './routes/announcements'
 import { Route as CareerProfileRouteImport } from './routes/career-profile'
 import { Route as ChatbotRouteImport } from './routes/chatbot'
@@ -31,6 +32,11 @@ import { Route as CoursesCodeRouteImport } from './routes/courses.$code'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgentsRoute = AgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AnnouncementsRoute = AnnouncementsRouteImport.update({
@@ -121,6 +127,7 @@ const CoursesCodeRoute = CoursesCodeRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/agents': typeof AgentsRoute
   '/announcements': typeof AnnouncementsRoute
   '/career-profile': typeof CareerProfileRoute
   '/chatbot': typeof ChatbotRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/agents': typeof AgentsRoute
   '/announcements': typeof AnnouncementsRoute
   '/career-profile': typeof CareerProfileRoute
   '/chatbot': typeof ChatbotRoute
@@ -162,6 +170,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/agents': typeof AgentsRoute
   '/announcements': typeof AnnouncementsRoute
   '/career-profile': typeof CareerProfileRoute
   '/chatbot': typeof ChatbotRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/agents'
     | '/announcements'
     | '/career-profile'
     | '/chatbot'
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/agents'
     | '/announcements'
     | '/career-profile'
     | '/chatbot'
@@ -224,6 +235,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/agents'
     | '/announcements'
     | '/career-profile'
     | '/chatbot'
@@ -245,6 +257,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AgentsRoute: typeof AgentsRoute
   AnnouncementsRoute: typeof AnnouncementsRoute
   CareerProfileRoute: typeof CareerProfileRoute
   ChatbotRoute: typeof ChatbotRoute
@@ -271,6 +284,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agents': {
+      id: '/agents'
+      path: '/agents'
+      fullPath: '/agents'
+      preLoaderRoute: typeof AgentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/announcements': {
@@ -397,6 +417,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AgentsRoute: AgentsRoute,
   AnnouncementsRoute: AnnouncementsRoute,
   CareerProfileRoute: CareerProfileRoute,
   ChatbotRoute: ChatbotRoute,

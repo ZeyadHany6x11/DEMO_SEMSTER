@@ -1,4 +1,12 @@
-import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import {
   ArrowUp,
   Bot,
@@ -10,8 +18,13 @@ import {
   Trash2,
 } from "lucide-react";
 import type { AcademicSource } from "@/lib/academic-chat/corpus";
+import type { AnswerMeta, AnswerSource } from "@/lib/answer-meta";
+import { normaliseMeta } from "@/lib/answer-meta";
+import { RouteBadge } from "@/components/semster/RouteBadge";
+import { SourceList as CitationSourceList } from "@/components/semster/SourceCard";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { getSession, usePrefs, useSession } from "@/lib/semster-store";
 import {
@@ -36,13 +49,62 @@ const prompts = [
   "Summarize the Machine Intelligence study plan for level 2.",
   "What is the description and credit load for CS111?",
 ];
+type ResponseMode = "fast" | "balanced" | "deep";
+const RESPONSE_MODE_OPTIONS: Array<{
+  value: ResponseMode;
+  label: string;
+  labelAr: string;
+  description: string;
+  descriptionAr: string;
+  useWhen: string;
+  useWhenAr: string;
+}> = [
+  {
+    value: "fast",
+    label: "Fast",
+    labelAr: "سريع",
+    description: "Quick, concise answers for simple questions and fast lookups.",
+    descriptionAr: "إجابات سريعة ومختصرة للأسئلة البسيطة والبحث السريع.",
+    useWhen: "Use for simple questions and quick facts.",
+    useWhenAr: "استخدمه للأسئلة البسيطة والحقائق السريعة.",
+  },
+  {
+    value: "balanced",
+    label: "Balanced",
+    labelAr: "متوازن",
+    description: "A useful balance of speed and explanation for everyday academic questions.",
+    descriptionAr: "توازن مناسب بين السرعة والشرح للأسئلة الأكاديمية اليومية.",
+    useWhen: "Use for everyday academic questions.",
+    useWhenAr: "استخدمه للأسئلة الأكاديمية اليومية.",
+  },
+  {
+    value: "deep",
+    label: "Deep",
+    labelAr: "متعمق",
+    description: "More detailed explanations for complex questions that need careful reasoning.",
+    descriptionAr: "شرح أكثر تفصيلًا للأسئلة المعقدة التي تحتاج إلى تحليل متأنٍ.",
+    useWhen: "Use for complex questions that need careful reasoning.",
+    useWhenAr: "استخدمه للأسئلة المعقدة التي تحتاج إلى تحليل متأنٍ.",
+  },
+];
 
-type ConversationTurn = { id: string; question: string; answer: string; sources: AcademicSource[] };
+function normaliseResponseMode(value: unknown): ResponseMode {
+  return value === "fast" || value === "deep" || value === "balanced" ? value : "balanced";
+}
+
+type ConversationTurn = {
+  id: string;
+  question: string;
+  answer: string;
+  sources: AcademicSource[];
+  meta?: AnswerMeta;
+};
 type ConversationSession = {
   id: string;
   title: string;
   updatedAt: number;
   turns: ConversationTurn[];
+  responseMode?: ResponseMode;
 };
 type RemoteSession = { session_id: string; title: string; updated_at: string };
 const API_BASE = (import.meta.env["VITE_RAG_API_URL"] ?? "").replace(/\/$/u, "");
@@ -73,8 +135,51 @@ function isTurn(value: unknown): value is ConversationTurn {
     typeof turn["question"] === "string" &&
     typeof turn["answer"] === "string" &&
     Array.isArray(turn["sources"]) &&
-    turn["sources"].every(isSource)
+    turn["sources"].every(isSource) &&
+    (turn["meta"] === undefined || (typeof turn["meta"] === "object" && turn["meta"] !== null))
   );
+}
+
+function answerSourceFromLegacy(source: AcademicSource): AnswerSource {
+  const type = source.type.toLowerCase();
+  const kind: AnswerSource["kind"] = type.includes("student")
+    ? "student_record"
+    : type.includes("study plan")
+      ? "study_plan"
+      : type.includes("requirement") || type.includes("rule")
+        ? "requirement"
+        : type.includes("course")
+          ? "course"
+          : "programme_note";
+  return {
+    id: source.id,
+    kind,
+    title: source.title,
+    ...(source.program ? { programme: source.program } : {}),
+    ...(source.snippet ? { snippet: source.snippet } : {}),
+    ...([source.reference, source.location].filter(Boolean).join(" · ")
+      ? { reference: [source.reference, source.location].filter(Boolean).join(" · ") }
+      : {}),
+  };
+}
+
+function metadataForTurn(turn: ConversationTurn): AnswerMeta {
+  if (turn.meta) return normaliseMeta(turn.meta);
+  const sources = turn.sources.map(answerSourceFromLegacy);
+  const hasRecord = sources.some((source) => source.kind === "student_record");
+  const hasDocuments = sources.some((source) => source.kind !== "student_record");
+  return normaliseMeta({
+    route: sources.length ? "unknown" : "none",
+    basis:
+      hasRecord && hasDocuments
+        ? "both"
+        : hasRecord
+          ? "record"
+          : hasDocuments
+            ? "documents"
+            : "none",
+    sources,
+  });
 }
 
 function isSession(value: unknown): value is ConversationSession {
@@ -284,18 +389,16 @@ function AnswerContent({ text }: { text: string }) {
 async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const session = getSession();
   const authHeaders: Record<string, string> = {};
-  if (session?.token) authHeaders["Authorization"] = `Bearer ${session.token}`;
   if (session?.guestId) authHeaders["X-Guest-ID"] = session.guestId;
   let response: Response;
   try {
     response = await fetch(`${API_BASE}/api${path}`, {
       ...init,
+      credentials: "include",
       headers: { "Content-Type": "application/json", ...authHeaders, ...init?.headers },
     });
   } catch {
-    throw new Error(
-      "Could not reach SEMSTER AI. Start the Python service and try again.",
-    );
+    throw new Error("Could not reach SEMSTER AI. Start the Python service and try again.");
   }
   const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
@@ -360,10 +463,18 @@ function SourceCard({
   );
 }
 
-export function AcademicChatView({ initialQ, courseCode, newConversationKey }: { initialQ?: string; courseCode?: string; newConversationKey?: string }) {
+export function AcademicChatView({
+  initialQ,
+  courseCode,
+  newConversationKey,
+}: {
+  initialQ?: string;
+  courseCode?: string;
+  newConversationKey?: string;
+}) {
   const currentSession = useSession();
   const arabic = usePrefs().lang === "ar";
-  const historyKey = `semster-ai-history-v3:${currentSession?.guest ? currentSession.guestId : currentSession?.id ?? "local"}`;
+  const historyKey = `semster-ai-history-v3:${currentSession?.guest ? currentSession.guestId : (currentSession?.id ?? "local")}`;
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [activityIndex, setActivityIndex] = useState(0);
@@ -378,6 +489,7 @@ export function AcademicChatView({ initialQ, courseCode, newConversationKey }: {
   const endRef = useRef<HTMLDivElement>(null);
   const activeSession = sessions.find((session) => session.id === activeSessionId);
   const turns = activeSession?.turns ?? [];
+  const responseMode = normaliseResponseMode(activeSession?.responseMode);
 
   useEffect(() => {
     if (!loading) {
@@ -390,7 +502,8 @@ export function AcademicChatView({ initialQ, courseCode, newConversationKey }: {
 
   useEffect(() => {
     if (initialQ) setInput(initialQ);
-    else if (courseCode) setInput(arabic ? `اشرح لي مقرر ${courseCode}` : `Describe course ${courseCode}`);
+    else if (courseCode)
+      setInput(arabic ? `اشرح لي مقرر ${courseCode}` : `Describe course ${courseCode}`);
   }, [initialQ, courseCode, arabic]);
 
   useEffect(() => {
@@ -416,7 +529,15 @@ export function AcademicChatView({ initialQ, courseCode, newConversationKey }: {
 
     if (!cachedSessions.length) {
       const id = cachedActiveId || newSessionId();
-      cachedSessions = [{ id, title: "New conversation", updatedAt: Date.now(), turns: [] }];
+      cachedSessions = [
+        {
+          id,
+          title: "New conversation",
+          updatedAt: Date.now(),
+          turns: [],
+          responseMode: "balanced",
+        },
+      ];
       cachedActiveId = id;
     } else if (!cachedSessions.some((session) => session.id === cachedActiveId)) {
       cachedActiveId = cachedSessions[0]!.id;
@@ -438,6 +559,7 @@ export function AcademicChatView({ initialQ, courseCode, newConversationKey }: {
               title: remote.title,
               updatedAt: Date.parse(remote.updated_at) || cached?.updatedAt || Date.now(),
               turns: cached?.turns ?? [],
+              responseMode: cached?.responseMode ?? "balanced",
             });
           }
           return [...merged.values()].sort((left, right) => right.updatedAt - left.updatedAt);
@@ -472,10 +594,19 @@ export function AcademicChatView({ initialQ, courseCode, newConversationKey }: {
     );
   };
 
+  const setActiveResponseMode = (mode: ResponseMode) => {
+    if (!activeSessionId) return;
+    setSessions((current) =>
+      current.map((session) =>
+        session.id === activeSessionId ? { ...session, responseMode: mode } : session,
+      ),
+    );
+  };
+
   const createSession = useCallback(() => {
     const id = newSessionId();
     setSessions((current) => [
-      { id, title: "New conversation", updatedAt: Date.now(), turns: [] },
+      { id, title: "New conversation", updatedAt: Date.now(), turns: [], responseMode: "balanced" },
       ...current,
     ]);
     setActiveSessionId(id);
@@ -499,7 +630,13 @@ export function AcademicChatView({ initialQ, courseCode, newConversationKey }: {
       const remaining = sessions.filter((item) => item.id !== session.id);
       const replacement = remaining.length
         ? null
-        : { id: newSessionId(), title: "New conversation", updatedAt: Date.now(), turns: [] };
+        : {
+            id: newSessionId(),
+            title: "New conversation",
+            updatedAt: Date.now(),
+            turns: [],
+            responseMode: "balanced",
+          };
       setSessions(replacement ? [replacement] : remaining);
       if (activeSessionId === session.id) {
         setActiveSessionId(replacement?.id ?? remaining[0]!.id);
@@ -534,6 +671,7 @@ export function AcademicChatView({ initialQ, courseCode, newConversationKey }: {
     const trimmed = value.trim();
     if (!trimmed || loading || !activeSessionId) return;
     const sessionId = activeSessionId;
+    const selectedMode = responseMode;
     setLoading(true);
     setError(null);
     setInput("");
@@ -542,16 +680,30 @@ export function AcademicChatView({ initialQ, courseCode, newConversationKey }: {
         answer: string;
         session_id: string;
         sources: AcademicSource[];
+        meta?: unknown;
       }>("/chat", {
         method: "POST",
-        body: JSON.stringify({ message: trimmed, session_id: sessionId }),
+        body: JSON.stringify({
+          message: trimmed,
+          session_id: sessionId,
+          response_mode: selectedMode,
+        }),
       });
       const sources = Array.isArray(result.sources) ? result.sources.filter(isSource) : [];
+      const meta = result.meta
+        ? normaliseMeta(result.meta)
+        : metadataForTurn({
+            id: "legacy",
+            question: trimmed,
+            answer: result.answer,
+            sources,
+          });
       const turn = {
         id: `${Date.now()}-${sessionId}`,
         question: trimmed,
         answer: result.answer,
         sources,
+        meta,
       };
       setSessions((current) => {
         const found = current.some((session) => session.id === result.session_id);
@@ -620,7 +772,9 @@ export function AcademicChatView({ initialQ, courseCode, newConversationKey }: {
                 <FileText className="h-3.5 w-3.5 text-cyan" />
                 {arabic ? "خطط دراسية" : "Study plans"}
               </span>
-              <span className="rounded-full bg-white/10 px-3 py-1.5">{arabic ? "٣ برامج" : "3 programs"}</span>
+              <span className="rounded-full bg-white/10 px-3 py-1.5">
+                {arabic ? "٣ برامج" : "3 programs"}
+              </span>
             </div>
           </div>
         </div>
@@ -632,7 +786,9 @@ export function AcademicChatView({ initialQ, courseCode, newConversationKey }: {
           className="h-fit rounded-2xl border bg-card p-3 shadow-soft"
         >
           <div className="flex items-center justify-between gap-2 px-1 pb-2">
-            <div className="text-sm font-semibold">{arabic ? "محادثاتك" : "Your conversations"}</div>
+            <div className="text-sm font-semibold">
+              {arabic ? "محادثاتك" : "Your conversations"}
+            </div>
             <button
               type="button"
               onClick={createSession}
@@ -660,7 +816,8 @@ export function AcademicChatView({ initialQ, courseCode, newConversationKey }: {
                 >
                   <span className="block truncate text-xs font-medium">{session.title}</span>
                   <span className="mt-1 block text-[10px] text-muted-foreground">
-                    {session.turns.length} {arabic ? "أسئلة" : session.turns.length === 1 ? "question" : "questions"}
+                    {session.turns.length}{" "}
+                    {arabic ? "أسئلة" : session.turns.length === 1 ? "question" : "questions"}
                   </span>
                 </button>
                 <button
@@ -693,40 +850,62 @@ export function AcademicChatView({ initialQ, courseCode, newConversationKey }: {
                 <Sparkles className="h-4 w-4 text-primary" />
                 {arabic ? "جرّب سؤالًا" : "Try a question"}
               </div>
-              <div className="mt-3 grid gap-2 md:grid-cols-3">
-                {prompts.map((prompt) => {
-                  const shownPrompt = arabic
-                    ? prompt === prompts[0] ? "ما مقررات الفصل الدراسي الأول في علوم البيانات؟"
-                      : prompt === prompts[1] ? "لخّص الخطة الدراسية لذكاء الآلة في المستوى الثاني."
-                      : "ما وصف مقرر CS111 وعدد ساعاته المعتمدة؟"
-                    : prompt;
-                  return (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {(arabic
+                  ? [
+                      "ما متطلبات مقرر الذكاء الاصطناعي؟",
+                      "اعرض خطة المستوى الثاني لبرنامج علوم البيانات.",
+                      "ما المقررات المتبقية لي؟",
+                    ]
+                  : prompts
+                ).map((shownPrompt) => (
                   <button
-                    key={prompt}
-                    onClick={() => void submitQuestion(shownPrompt)}
-                    className="rounded-xl border bg-background p-3 text-start text-sm text-muted-foreground transition hover:border-primary/50 hover:bg-accent/50 hover:text-foreground"
+                    key={shownPrompt}
+                    type="button"
+                    onClick={() => setInput(shownPrompt)}
+                    className="rounded-full border bg-background px-3.5 py-2 text-start text-xs font-medium text-muted-foreground transition hover:border-primary/50 hover:bg-accent/50 hover:text-foreground"
                   >
                     {shownPrompt}
                   </button>
-                );})}
+                ))}
               </div>
             </div>
           )}
 
           {loading && (
-            <div className="rounded-2xl border bg-card p-5 shadow-soft" aria-live="polite" role="status">
+            <div
+              className="rounded-2xl border bg-card p-5 shadow-soft"
+              aria-live="polite"
+              role="status"
+            >
               <div className="flex items-center gap-2 text-xs font-semibold text-primary">
                 <Bot className="h-4 w-4" /> SEMSTER AI
               </div>
               <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground transition-opacity">
                 <LoaderCircle className="h-3.5 w-3.5 animate-spin text-primary/70" />
                 {arabic
-                  ? (currentSession?.guest
-                    ? ["أبحث في المعلومات الجامعية…", "أراجع بيانات المقررات والخطط الدراسية…", "أجهّز إجابة واضحة…"][activityIndex]
-                    : ["أراجع سجلك الأكاديمي…", "أبحث في بيانات المقررات والخطط الدراسية…", "أجهّز إجابة واضحة…"][activityIndex])
-                  : (currentSession?.guest
-                    ? ["Searching university information…", "Checking course and study-plan records…", "Preparing a clear answer…"][activityIndex]
-                    : ["Checking your academic record…", "Searching course and study-plan records…", "Preparing a clear answer…"][activityIndex])}
+                  ? currentSession?.guest
+                    ? [
+                        "أبحث في المعلومات الجامعية…",
+                        "أراجع بيانات المقررات والخطط الدراسية…",
+                        "أجهّز إجابة واضحة…",
+                      ][activityIndex]
+                    : [
+                        "أراجع سجلك الأكاديمي…",
+                        "أبحث في بيانات المقررات والخطط الدراسية…",
+                        "أجهّز إجابة واضحة…",
+                      ][activityIndex]
+                  : currentSession?.guest
+                    ? [
+                        "Searching university information…",
+                        "Checking course and study-plan records…",
+                        "Preparing a clear answer…",
+                      ][activityIndex]
+                    : [
+                        "Checking your academic record…",
+                        "Searching course and study-plan records…",
+                        "Preparing a clear answer…",
+                      ][activityIndex]}
               </p>
             </div>
           )}
@@ -740,62 +919,54 @@ export function AcademicChatView({ initialQ, courseCode, newConversationKey }: {
             </div>
           )}
 
-          {turns.map((turn) => (
-            <div key={turn.id} className="space-y-4 animate-fade-up">
-              <article className="rounded-2xl border bg-card p-5 shadow-soft sm:p-6">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
-                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-info-soft">
-                    <Bot className="h-4 w-4" />
-                  </span>
-                  SEMSTER AI
-                </div>
-                <h2
-                  dir={textDirection(turn.question)}
-                  className="mt-4 text-start text-base font-semibold leading-7"
-                >
-                  {turn.question}
-                </h2>
-                <div
-                  dir={textDirection(turn.answer)}
-                  className="mt-4 rounded-2xl bg-muted/30 px-4 py-3 text-start text-sm leading-7 text-foreground/90 sm:px-5 sm:py-4"
-                >
-                  <AnswerContent text={turn.answer} />
-                </div>
-                {!turn.sources.length && (
-                  <p className="mt-4 rounded-xl bg-warning/10 p-3 text-xs text-muted-foreground">
-                    {arabic ? "لم تظهر مصادر جامعية داعمة لهذه الإجابة. جرّب صياغة السؤال بتفصيل أكبر." : "No supporting university records were found. Try asking with more detail."}
-                  </p>
-                )}
-              </article>
-              {turn.sources.length > 0 && (
-                <details className="rounded-2xl border bg-card p-4" aria-label="Answer sources">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
-                    <span>
-                      <span className="block text-sm font-semibold">{arabic ? "مصادر الإجابة" : "Sources for this answer"}</span>
-                      <span className="mt-0.5 block text-xs text-muted-foreground">
-                        {arabic ? "السجلات الجامعية التي استندت إليها الإجابة" : "University records used in this answer"}
-                      </span>
+          {turns.map((turn) => {
+            const meta = metadataForTurn(turn);
+            return (
+              <div key={turn.id} className="space-y-4 animate-fade-up">
+                <article className="rounded-2xl border bg-card p-5 shadow-soft sm:p-6">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
+                    <span className="grid h-7 w-7 place-items-center rounded-lg bg-info-soft">
+                      <Bot className="h-4 w-4" />
                     </span>
-                    <span className="shrink-0 rounded-full bg-info-soft px-2.5 py-1 text-[11px] font-semibold text-info">
-                      {turn.sources.length} {arabic ? "مصادر" : turn.sources.length === 1 ? "source" : "sources"}
-                    </span>
-                  </summary>
-                  <div
-                    className={cn("mt-4 grid gap-3", turn.sources.length > 1 && "md:grid-cols-2")}
-                  >
-                    {turn.sources.map((source, index) => (
-                      <SourceCard
-                        key={source.id}
-                        source={source}
-                        index={index}
-                        onOpen={openSource}
-                      />
-                    ))}
+                    SEMSTER AI
                   </div>
-                </details>
-              )}
-            </div>
-          ))}
+                  <RouteBadge
+                    route={meta.route}
+                    basis={meta.basis}
+                    latencyMs={meta.latency_ms}
+                    className="mt-3"
+                  />
+                  <h2
+                    dir={textDirection(turn.question)}
+                    className="mt-4 text-start text-base font-semibold leading-7"
+                  >
+                    {turn.question}
+                  </h2>
+                  <div
+                    dir={textDirection(turn.answer)}
+                    className="mt-3 rounded-2xl bg-muted/30 px-4 py-3 text-start text-sm leading-7 text-foreground/90 sm:px-5 sm:py-4"
+                  >
+                    <AnswerContent text={turn.answer} />
+                  </div>
+                  {!meta.sources.length && !meta.warnings.length && (
+                    <p className="mt-4 rounded-xl bg-warning/10 p-3 text-xs text-muted-foreground">
+                      {arabic
+                        ? "لم تظهر مصادر جامعية داعمة لهذه الإجابة. جرّب صياغة السؤال بتفصيل أكبر."
+                        : "No supporting university records were found. Try asking with more detail."}
+                    </p>
+                  )}
+                </article>
+                <CitationSourceList
+                  sources={meta.sources}
+                  warnings={meta.warnings}
+                  onOpen={(source) => {
+                    const original = turn.sources.find((item) => item.id === source.id);
+                    if (original) openSource(original);
+                  }}
+                />
+              </div>
+            );
+          })}
 
           <form
             onSubmit={handleSubmit}
@@ -814,15 +985,75 @@ export function AcademicChatView({ initialQ, courseCode, newConversationKey }: {
                   void submitQuestion(input);
                 }
               }}
-              placeholder={arabic ? "اسأل عن مقرر أو برنامج أو فصل دراسي أو خطتك…" : "Ask about a course, program, semester, or study plan…"}
+              placeholder={
+                arabic
+                  ? "اسأل عن مقرر أو برنامج أو فصل دراسي أو خطتك…"
+                  : "Ask about a course, program, semester, or study plan…"
+              }
               rows={2}
               maxLength={1200}
               className="min-h-16 resize-y border-0 bg-transparent px-2 shadow-none focus-visible:ring-0"
             />
-            <div className="mt-2 flex items-center justify-between border-t pt-3">
-              <span className="text-[11px] text-muted-foreground">
-                {arabic ? "Enter للإرسال · Shift + Enter لسطر جديد" : "Enter to ask · Shift + Enter for a new line"}
-              </span>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <span
+                  id="response-mode-label"
+                  className="text-[11px] font-medium text-muted-foreground"
+                >
+                  {arabic ? "نمط الرد" : "Response mode"}
+                </span>
+                <TooltipProvider delayDuration={250}>
+                  <div
+                    role="group"
+                    aria-labelledby="response-mode-label"
+                    className="inline-flex rounded-lg bg-muted/70 p-1"
+                  >
+                    {RESPONSE_MODE_OPTIONS.map((option) => {
+                      const selected = responseMode === option.value;
+                      return (
+                        <Tooltip key={option.value}>
+                          <TooltipTrigger asChild>
+                            <button
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => setActiveResponseMode(option.value)}
+                              className={cn(
+                                "min-h-8 rounded-md px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+                                selected
+                                  ? "bg-background text-primary shadow-sm"
+                                  : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
+                              )}
+                            >
+                              {arabic ? option.labelAr : option.label}
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent
+                            side="top"
+                            align="center"
+                            sideOffset={8}
+                            collisionPadding={12}
+                            dir={arabic ? "rtl" : "ltr"}
+                            className="max-w-72 whitespace-normal rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg"
+                          >
+                            <p className="text-xs font-semibold">
+                              {arabic ? option.labelAr : option.label}
+                            </p>
+                            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                              {arabic ? option.descriptionAr : option.description}
+                            </p>
+                            <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                              <span className="font-semibold text-foreground">
+                                {arabic ? "متى تستخدمه: " : "Use when: "}
+                              </span>
+                              {arabic ? option.useWhenAr : option.useWhen}
+                            </p>
+                          </TooltipContent>
+                        </Tooltip>
+                      );
+                    })}
+                  </div>
+                </TooltipProvider>
+              </div>
               <Button
                 type="submit"
                 size="sm"
@@ -834,7 +1065,13 @@ export function AcademicChatView({ initialQ, courseCode, newConversationKey }: {
                 ) : (
                   <ArrowUp className="h-4 w-4" />
                 )}
-                {loading ? (arabic ? "جارٍ البحث…" : "Searching records…") : (arabic ? "اسأل سمستر" : "Ask SEMSTER AI")}
+                {loading
+                  ? arabic
+                    ? "جارٍ البحث…"
+                    : "Searching records…"
+                  : arabic
+                    ? "اسأل سمستر"
+                    : "Ask SEMSTER AI"}
               </Button>
             </div>
           </form>
@@ -849,26 +1086,40 @@ export function AcademicChatView({ initialQ, courseCode, newConversationKey }: {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{arabic ? "حذف هذه المحادثة؟" : "Delete this conversation?"}</AlertDialogTitle>
+            <AlertDialogTitle>
+              {arabic ? "حذف هذه المحادثة؟" : "Delete this conversation?"}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              {arabic ? `سيتم حذف «${sessionToDelete?.title}» وجميع رسائلها نهائيًا.` : `“${sessionToDelete?.title}” and all its saved messages will be permanently removed.`}
+              {arabic
+                ? `سيتم حذف «${sessionToDelete?.title}» وجميع رسائلها نهائيًا.`
+                : `“${sessionToDelete?.title}” and all its saved messages will be permanently removed.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deletingSession}>{arabic ? "إلغاء" : "Cancel"}</AlertDialogCancel>
+            <AlertDialogCancel disabled={deletingSession}>
+              {arabic ? "إلغاء" : "Cancel"}
+            </AlertDialogCancel>
             <Button
               type="button"
               variant="destructive"
               onClick={() => void deleteSession()}
               disabled={deletingSession}
             >
-              {deletingSession ? (arabic ? "جارٍ الحذف…" : "Deleting…") : (arabic ? "حذف المحادثة" : "Delete conversation")}
+              {deletingSession
+                ? arabic
+                  ? "جارٍ الحذف…"
+                  : "Deleting…"
+                : arabic
+                  ? "حذف المحادثة"
+                  : "Delete conversation"}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
       <p className="text-center text-[11px] text-muted-foreground">
-        {arabic ? "تستند الإجابات ومصادرها إلى السجلات الجامعية المتاحة. راجع كليتك للتأكد من القرارات الأكاديمية الرسمية." : "Answers and sources use the university records available. Confirm official academic decisions with your faculty."}
+        {arabic
+          ? "تستند الإجابات ومصادرها إلى السجلات الجامعية المتاحة. راجع كليتك للتأكد من القرارات الأكاديمية الرسمية."
+          : "Answers and sources use the university records available. Confirm official academic decisions with your faculty."}
       </p>
 
       <Sheet

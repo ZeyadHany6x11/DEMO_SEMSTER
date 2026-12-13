@@ -210,7 +210,7 @@ def structured_university_lookup(
     limit: int = 12,
 ) -> list[dict[str, Any]]:
     """Return grounded course, study-plan, and program-rule records from SQLite."""
-    text = query.casefold()
+    text = query.casefold().translate(str.maketrans("٠١٢٣٤", "01234"))
     with closing(_connect()) as connection:
         def course_relations(course_id: int | None) -> list[str]:
             if course_id is None:
@@ -249,19 +249,29 @@ def structured_university_lookup(
         code = re.sub(r"\s+", "", code_match.group(0)) if code_match else None
         is_plan = any(term in text for term in (
             "study plan", "study-plan", "plan", "semester", "term", "level", "courses in", "course list",
-            "الخطة", "الفصل", "المستوى", "مقررات", "مواد المستوى",
+            "الخطة", "خطة", "الفصل", "المستوى", "مستوى", "مقررات", "مواد المستوى", "مواد الفصل",
         ))
 
         def ordinal(part: str) -> int | None:
             if part == "level":
-                match = re.search(r"\blevel\s*(first|second|third|fourth|1st|2nd|3rd|4th|[1-4])\b|المستوى\s*(الأول|الاول|الثاني|الثالث|الرابع|[1-4])", text)
+                match = re.search(
+                    r"\blevel\s*(first|second|third|fourth|1st|2nd|3rd|4th|[1-4])\b"
+                    r"|(?:ال)?مستوى\s*(?:رقم\s*)?(الأول|الاول|الأولى|الاولى|الثاني|الثانية|الثالث|الثالثة|الرابع|الرابعة|[1-4])",
+                    text,
+                )
             else:
-                match = re.search(r"\b(?:semester|term)\s*(first|second|third|fourth|1st|2nd|3rd|4th|[1-4])\b|\b(first|second|third|fourth|1st|2nd|3rd|4th)\s+(?:semester|term)\b|الفصل(?:\s*الدراسي)?\s*(الأول|الاول|الثاني|الثالث|الرابع|[1-4])", text)
+                match = re.search(
+                    r"\b(?:semester|term)\s*(first|second|third|fourth|1st|2nd|3rd|4th|[1-4])\b"
+                    r"|\b(first|second|third|fourth|1st|2nd|3rd|4th)\s+(?:semester|term)\b"
+                    r"|(?:الفصل(?:\s*الدراسي)?|الترم)\s*(الأول|الاول|الأولى|الاولى|الثاني|الثانية|الثالث|الثالثة|الرابع|الرابعة|[1-4])",
+                    text,
+                )
             if not match:
                 return None
             value = next((group for group in match.groups() if group), "")
             return {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4,
-                    "الأول": 1, "الاول": 1, "الثاني": 2, "الثالث": 3, "الرابع": 4}.get(value, int(value) if value.isdigit() else None)
+                    "الأول": 1, "الاول": 1, "الأولى": 1, "الاولى": 1, "الثاني": 2, "الثانية": 2,
+                    "الثالث": 3, "الثالثة": 3, "الرابع": 4, "الرابعة": 4}.get(value, int(value) if value.isdigit() else None)
 
         if is_plan and selected_program:
             where = ["sp.program_id = ?"]
@@ -370,7 +380,9 @@ def structured_university_lookup(
             if len(term) > 2 and term not in ignored
         ))[:10]
         if terms:
-            scope = " WHERE program_id=?" if selected_program else ""
+            # All three lookups below join their source table to programs, so
+            # qualify this shared filter to avoid SQLite's ambiguous-column error.
+            scope = " WHERE p.program_id=?" if selected_program else ""
             scope_args: tuple[Any, ...] = (selected_program,) if selected_program else ()
             candidates: list[tuple[int, int, str, dict[str, Any]]] = []
 

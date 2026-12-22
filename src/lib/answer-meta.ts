@@ -1,5 +1,5 @@
 export type AnswerRoute =
-  "structured" | "hybrid" | "agentic" | "student_record" | "none" | "unknown";
+  "structured" | "hybrid" | "agentic" | "student_record" | "identity" | "conversation" | "none" | "unknown";
 
 export type AnswerBasis = "documents" | "record" | "both" | "none";
 
@@ -38,7 +38,7 @@ export function normaliseMeta(input: unknown): AnswerMeta {
   if (!input || typeof input !== "object") return EMPTY_META;
   const m = input as Partial<AnswerMeta>;
   return {
-    route: ["structured", "hybrid", "agentic", "student_record", "none", "unknown"].includes(
+    route: ["structured", "hybrid", "agentic", "student_record", "identity", "conversation", "none", "unknown"].includes(
       String(m.route),
     )
       ? (m.route as AnswerRoute)

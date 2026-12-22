@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { AcademicAgentsCommandCentre } from "@/components/semster/AcademicAgentsCommandCentre";
+import { AgentOSCommandCenter } from "@/components/semster/AgentOSCommandCenter";
 import { AppShell } from "@/components/semster/AppShell";
 
 export const Route = createFileRoute("/agents")({
   head: () => ({
     meta: [
-      { title: "Academic Agents — SEMSTER" },
+      { title: "SEMSTER AI Agents" },
       {
         name: "description",
-        content: "Interactive command centre for SEMSTER's academic AI routing workflows.",
+        content: "Explore SEMSTER's ten assistant areas, implementation status, connected workspaces, and data sources.",
       },
     ],
   }),
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/agents")({
 function AcademicAgentsPage() {
   return (
     <AppShell>
-      <AcademicAgentsCommandCentre />
+      <AgentOSCommandCenter />
     </AppShell>
   );
 }

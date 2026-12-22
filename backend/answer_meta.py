@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
-AnswerRoute = Literal["structured", "hybrid", "agentic", "student_record", "none", "unknown"]
+AnswerRoute = Literal["structured", "hybrid", "agentic", "student_record", "identity", "conversation", "none", "unknown"]
 AnswerBasis = Literal["documents", "record", "both", "none"]
 SourceKind = Literal["course", "study_plan", "requirement", "programme_note", "student_record"]
 
@@ -183,7 +183,7 @@ def make_answer_meta(
     latency_ms: float,
     warnings: list[str] | None = None,
 ) -> AnswerMeta:
-    valid_routes = {"structured", "hybrid", "agentic", "student_record", "none", "unknown"}
+    valid_routes = {"structured", "hybrid", "agentic", "student_record", "identity", "conversation", "none", "unknown"}
     selected_route: AnswerRoute = route if route in valid_routes else "none"  # type: ignore[assignment]
     unique: list[AnswerSource] = []
     seen: set[str] = set()
@@ -207,7 +207,7 @@ def make_answer_meta(
         basis=basis,
         latency_ms=max(0.0, latency_ms),
         warnings=clean_warnings,
-        sources=unique[:6],
+        sources=unique[:12],
     )
 
 

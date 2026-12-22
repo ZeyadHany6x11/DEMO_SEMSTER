@@ -149,8 +149,12 @@ function Login() {
               )}
             </p>
           </div>
-          <div className="mx-auto grid aspect-square w-full max-w-[230px] place-items-center rounded-[2rem] border border-white/10 bg-white/5 shadow-glow">
-            <LogoMark className="h-28 w-28 text-brand" />
+          <div className="mx-auto aspect-square w-full max-w-[230px] overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 shadow-glow">
+            <img
+              src="/semster-logo.png"
+              alt="SEMSTER AI Academic Assistant — مساعدك الأكاديمي الذكي"
+              className="h-full w-full object-contain"
+            />
           </div>
         </div>
         <div className="border-t border-navy-foreground/15 pt-5">

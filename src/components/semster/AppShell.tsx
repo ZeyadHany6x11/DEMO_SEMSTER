@@ -2,6 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   BookOpen,
+  Bot,
   BriefcaseBusiness,
   CalendarDays,
   BrainCircuit,
@@ -41,6 +42,12 @@ const NAV_GROUPS = [
         to: "/study-assistant",
         label: ["Study Assistant", "مساعد الدراسة"],
         icon: GraduationCap,
+        guest: true,
+      },
+      {
+        to: "/study-agent",
+        label: ["Study Agent", "وكيل الدراسة"],
+        icon: Bot,
         guest: true,
       },
       {
@@ -235,6 +242,7 @@ export function AppShell({ children, flush }: { children: ReactNode; flush?: boo
       !path.startsWith("/chat") &&
       !path.startsWith("/courses") &&
       !path.startsWith("/study-assistant") &&
+      !path.startsWith("/study-agent") &&
       !path.startsWith("/professor-faq") &&
       !path.startsWith("/agents")
     )

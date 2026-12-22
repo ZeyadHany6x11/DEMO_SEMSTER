@@ -234,8 +234,50 @@ function markdownCells(line: string): string[] {
     .map((cell) => cell.trim());
 }
 
-function AnswerContent({ text }: { text: string }) {
-  const lines = text.replace(/\r\n/gu, "\n").split("\n");
+function AnswerContent({
+  text,
+  typing = false,
+  onTypingComplete,
+}: {
+  text: string;
+  typing?: boolean;
+  onTypingComplete?: () => void;
+}) {
+  const [visibleText, setVisibleText] = useState(typing ? "" : text);
+  const completionRef = useRef(onTypingComplete);
+  useEffect(() => {
+    completionRef.current = onTypingComplete;
+  }, [onTypingComplete]);
+
+  useEffect(() => {
+    if (!typing) {
+      setVisibleText(text);
+      return;
+    }
+
+    const graphemes = text.match(/\P{M}\p{M}*|\p{M}+/gu) ?? Array.from(text);
+    if (!graphemes.length) {
+      setVisibleText(text);
+      completionRef.current?.();
+      return;
+    }
+
+    setVisibleText("");
+    let position = 0;
+    const chunkSize = Math.max(1, Math.ceil(graphemes.length / 48));
+    const timer = window.setInterval(() => {
+      position = Math.min(graphemes.length, position + chunkSize);
+      setVisibleText(graphemes.slice(0, position).join(""));
+      if (position >= graphemes.length) {
+        window.clearInterval(timer);
+        completionRef.current?.();
+      }
+    }, 24);
+
+    return () => window.clearInterval(timer);
+  }, [text, typing]);
+
+  const lines = visibleText.replace(/\r\n/gu, "\n").split("\n");
   const blocks: ReactNode[] = [];
   const headingPattern = /^\s{0,3}(#{1,3})\s+(.+)$/u;
   const bulletPattern = /^\s*[-*]\s+(.+)$/u;
@@ -383,7 +425,17 @@ function AnswerContent({ text }: { text: string }) {
     );
   }
 
-  return <div className="space-y-1">{blocks}</div>;
+  return (
+    <div className="space-y-1">
+      {blocks}
+      {typing && visibleText.length < text.length && (
+        <span
+          aria-hidden="true"
+          className="ms-1 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse rounded-full bg-primary"
+        />
+      )}
+    </div>
+  );
 }
 
 async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
@@ -477,6 +529,7 @@ export function AcademicChatView({
   const historyKey = `semster-ai-history-v3:${currentSession?.guest ? currentSession.guestId : (currentSession?.id ?? "local")}`;
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [typingTurnId, setTypingTurnId] = useState<string | null>(null);
   const [activityIndex, setActivityIndex] = useState(0);
   const [sessions, setSessions] = useState<ConversationSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState("");
@@ -605,6 +658,7 @@ export function AcademicChatView({
 
   const createSession = useCallback(() => {
     const id = newSessionId();
+    setTypingTurnId(null);
     setSessions((current) => [
       { id, title: "New conversation", updatedAt: Date.now(), turns: [], responseMode: "balanced" },
       ...current,
@@ -639,6 +693,7 @@ export function AcademicChatView({
           };
       setSessions(replacement ? [replacement] : remaining);
       if (activeSessionId === session.id) {
+        setTypingTurnId(null);
         setActiveSessionId(replacement?.id ?? remaining[0]!.id);
         setInput("");
       }
@@ -654,6 +709,7 @@ export function AcademicChatView({
   };
 
   const openSession = async (sessionId: string) => {
+    setTypingTurnId(null);
     setActiveSessionId(sessionId);
     setInput("");
     setError(null);
@@ -705,6 +761,7 @@ export function AcademicChatView({
         sources,
         meta,
       };
+      setTypingTurnId(turn.id);
       setSessions((current) => {
         const found = current.some((session) => session.id === result.session_id);
         const title = trimmed.length > 80 ? `${trimmed.slice(0, 77).trimEnd()}…` : trimmed;
@@ -921,6 +978,7 @@ export function AcademicChatView({
 
           {turns.map((turn) => {
             const meta = metadataForTurn(turn);
+            const turnArabic = arabic || /[\u0600-\u06ff]/u.test(turn.question);
             return (
               <div key={turn.id} className="space-y-4 animate-fade-up">
                 <article className="rounded-2xl border bg-card p-5 shadow-soft sm:p-6">
@@ -934,6 +992,7 @@ export function AcademicChatView({
                     route={meta.route}
                     basis={meta.basis}
                     latencyMs={meta.latency_ms}
+                    language={turnArabic ? "ar" : "en"}
                     className="mt-3"
                   />
                   <h2
@@ -946,15 +1005,23 @@ export function AcademicChatView({
                     dir={textDirection(turn.answer)}
                     className="mt-3 rounded-2xl bg-muted/30 px-4 py-3 text-start text-sm leading-7 text-foreground/90 sm:px-5 sm:py-4"
                   >
-                    <AnswerContent text={turn.answer} />
+                    <AnswerContent
+                      text={turn.answer}
+                      typing={turn.id === typingTurnId}
+                      onTypingComplete={() =>
+                        setTypingTurnId((current) => (current === turn.id ? null : current))
+                      }
+                    />
                   </div>
-                  {!meta.sources.length && !meta.warnings.length && (
+                  {["structured", "hybrid", "agentic"].includes(meta.route) &&
+                    !meta.sources.length &&
+                    !meta.warnings.length && (
                     <p className="mt-4 rounded-xl bg-warning/10 p-3 text-xs text-muted-foreground">
-                      {arabic
+                      {turnArabic
                         ? "لم تظهر مصادر جامعية داعمة لهذه الإجابة. جرّب صياغة السؤال بتفصيل أكبر."
                         : "No supporting university records were found. Try asking with more detail."}
                     </p>
-                  )}
+                    )}
                 </article>
                 <CitationSourceList
                   sources={meta.sources}

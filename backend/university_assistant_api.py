@@ -30,8 +30,10 @@ from backend.university_rag_runtime import DEFAULT_RAG_ROOT, RagRuntime
 from backend.university_records import (
     AcademicDatabaseUnavailable,
     academic_database_path,
+    extract_plan_part,
     get_student as get_academic_student,
     list_programs as list_academic_programs,
+    normalize_academic_text,
 )
 from backend.student_auth import (
     PasswordPolicyError,
@@ -52,6 +54,9 @@ from backend.security import (
     read_session_token,
     set_session_cookie,
 )
+from backend.study_agent import embeddings as study_embeddings
+from backend.study_agent import store as study_store
+from backend.study_agent.api import router as study_router
 
 
 BACKEND_DIR = Path(__file__).resolve().parent
@@ -172,12 +177,13 @@ def _load_history(session_id: str, owner_id: str) -> list[dict[str, str]]:
 
 
 def _mentioned_programs(text: str) -> set[str]:
+    text = normalize_academic_text(text)
     programs: set[str] = set()
-    if "data science" in text or "علوم البيانات" in text:
+    if "data science" in text or "علوم البيانات" in text or "علوم بيانات" in text:
         programs.add("data_science")
-    if "machine intelligence" in text or "ذكاء الآلة" in text or "ذكاء الالة" in text:
+    if "machine intelligence" in text or "ذكاء الالة" in text:
         programs.add("machine_intelligence")
-    if "internet of things" in text or re.search(r"\biot\b", text) or "big data" in text or "انترنت الاشياء" in text:
+    if "internet of things" in text or re.search(r"\biot\b", text) or "big data" in text or "انترنت الاشياء" in text or "بيانات ضخمة" in text:
         programs.add("iot_big_data")
     return programs
 
@@ -192,31 +198,9 @@ def _source_program_key(value: Any) -> str | None:
     return None
 
 
-def _number_token(value: str) -> str | None:
-    word_numbers = {
-        "first": "1", "one": "1", "1st": "1", "second": "2", "two": "2", "2nd": "2",
-        "third": "3", "three": "3", "3rd": "3", "fourth": "4", "four": "4", "4th": "4",
-        "الاول": "1", "الأول": "1", "الاولى": "1", "الأولى": "1", "واحد": "1", "واحدة": "1",
-        "الثاني": "2", "الثانية": "2", "اثنين": "2", "اثنان": "2",
-        "الثالث": "3", "الثالثة": "3", "ثلاثة": "3", "ثلاثه": "3",
-        "الرابع": "4", "الرابعة": "4", "أربعة": "4", "اربعة": "4",
-    }
-    return word_numbers.get(value.casefold(), value if value in {"1", "2", "3", "4"} else None)
-
-
 def _requested_plan_part(message: str, part: str) -> str | None:
-    text = message.casefold().translate(str.maketrans("٠١٢٣٤", "01234"))
-    if part == "level":
-        match = re.search(r"\blevel\s*(1st|2nd|3rd|4th|first|second|third|fourth|one|two|three|four|[1-4])\b", text)
-        if not match:
-            match = re.search(r"(?:ال)?مستوى\s*(?:رقم\s*)?(الأول|الاول|الأولى|الاولى|الثاني|الثانية|الثالث|الثالثة|الرابع|الرابعة|[1-4])", text)
-    else:
-        match = re.search(r"\b(first|second|third|fourth|1st|2nd|3rd|4th)\s+(?:semester|term)\b", text)
-        if not match:
-            match = re.search(r"\b(?:semester|term)\s*(1st|2nd|3rd|4th|first|second|third|fourth|one|two|three|four|[1-4])\b", text)
-        if not match:
-            match = re.search(r"الفصل\s*(?:الدراسي\s*)?(الأول|الاول|الأولى|الاولى|الثاني|الثانية|الثالث|الثالثة|الرابع|الرابعة|[1-4])", text)
-    return _number_token(match.group(1)) if match else None
+    number = extract_plan_part(message, part)
+    return str(number) if number is not None else None
 
 
 def _scope_sources_to_question(sources: list[dict[str, str]], message: str) -> list[dict[str, str]]:
@@ -333,9 +317,13 @@ def _session_turns(session_id: str, owner_id: str) -> list[dict[str, Any]] | Non
 async def lifespan(application: FastAPI):
     global RUNTIME
     _initialize_history()
+    study_store.initialize()
     try:
         RUNTIME = RagRuntime.load()
         application.state.rag_ready = True
+        # RUNTIME.model is the chat model; the loaded BGE-M3 embedding model lives in the notebook namespace.
+        namespace = RUNTIME.namespace if isinstance(getattr(RUNTIME, "namespace", None), dict) else {}
+        study_embeddings.use_shared_model(namespace.get("model"))
     except Exception:
         application.state.rag_ready = False
         raise
@@ -375,9 +363,10 @@ app.add_middleware(
         if origin.strip()
     ],
     allow_credentials=True,
-    allow_methods=["GET", "POST", "DELETE"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Content-Type", "X-Guest-ID", "X-Admin-Token"],
 )
+app.include_router(study_router)
 
 
 async def require_student_session(request: Request) -> StudentSession:

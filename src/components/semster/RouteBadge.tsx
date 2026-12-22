@@ -3,6 +3,8 @@ import {
   CircleSlash,
   Layers3,
   LockKeyhole,
+  MessageCircle,
+  Sparkles,
   SearchCheck,
   Timer,
   type LucideIcon,
@@ -38,6 +40,18 @@ const ROUTES: Record<AnswerRoute, RouteStyle> = {
     ar: "تمت الإجابة عبر سجل الطالب + البحث المنظم",
     classes: "border-violet-500/25 bg-violet-500/10 text-violet-700 dark:text-violet-200",
   },
+  identity: {
+    icon: Sparkles,
+    en: "Answered from SEMSTER profile",
+    ar: "تمت الإجابة من ملف تعريف سمستر",
+    classes: "border-sky-500/25 bg-sky-500/10 text-sky-700 dark:text-sky-200",
+  },
+  conversation: {
+    icon: MessageCircle,
+    en: "Conversational reply",
+    ar: "رد محادثة",
+    classes: "border-teal-500/25 bg-teal-500/10 text-teal-700 dark:text-teal-200",
+  },
   agentic: {
     icon: BrainCircuit,
     en: "Answered using Agentic RAG",
@@ -70,11 +84,12 @@ type RouteBadgeProps = {
   basis?: AnswerBasis;
   latencyMs?: number;
   className?: string;
+  language?: "en" | "ar";
 };
 
-export function RouteBadge({ route, basis, latencyMs, className }: RouteBadgeProps) {
+export function RouteBadge({ route, basis, latencyMs, className, language }: RouteBadgeProps) {
   const { lang } = usePrefs();
-  const ar = lang === "ar";
+  const ar = language ? language === "ar" : lang === "ar";
   const style = ROUTES[route] ?? ROUTES.none;
   const Icon = style.icon;
 

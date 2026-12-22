@@ -6,12 +6,68 @@ import json
 import os
 import re
 import sqlite3
+import unicodedata
 from contextlib import closing
 from pathlib import Path
 from typing import Any
 
 
 DEFAULT_ACADEMIC_DB = Path(__file__).resolve().parent.parent / "database" / "university_academic_records.db"
+_ARABIC_DIGIT_TRANSLATION = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+_ARABIC_DIACRITICS = re.compile(r"[\u064b-\u065f\u0670\u0640]")
+_ARABIC_LETTER_TRANSLATION = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي"})
+
+
+def normalize_academic_text(value: str) -> str:
+    """Normalize Arabic digits and spelling variants for parsing user queries."""
+    normalized = unicodedata.normalize("NFKC", value.casefold()).translate(_ARABIC_DIGIT_TRANSLATION)
+    normalized = _ARABIC_DIACRITICS.sub("", normalized)
+    return normalized.translate(_ARABIC_LETTER_TRANSLATION)
+
+
+def extract_plan_part(value: str, part: str) -> int | None:
+    """Extract a level or semester number from common English and Arabic phrasing."""
+    if part not in {"level", "semester"}:
+        raise ValueError("part must be 'level' or 'semester'")
+    text = normalize_academic_text(value)
+    ordinal = (
+        r"(?:first|second|third|fourth|1st|2nd|3rd|4th|one|two|three|four|[1-4]|"
+        r"اول|الاول|اولي|الاولي|اولى|الاولى|"
+        r"ثاني|الثاني|الثانيه|الثانية|تاني|التاني|التانيه|التانية|"
+        r"ثالث|الثالث|الثالثه|الثالثة|تالت|التالت|التالته|التالتة|"
+        r"رابع|الرابع|الرابعه|الرابعة)"
+    )
+    if part == "level":
+        patterns = (
+            rf"\blevel\s*(?:number\s*)?({ordinal})\b",
+            rf"\b(?:academic\s+)?year\s*(?:number\s*)?({ordinal})\b",
+            rf"(?:لل|بال|ل|ب)?(?:ال)?مستوي\s*(?:رقم\s*)?({ordinal})",
+            rf"(?:لل|بال|ل|ب)?(?:ال)?سن(?:ة|ه)\s*(?:رقم\s*)?({ordinal})",
+            rf"({ordinal})\s+(?:ل)?(?:ال)?مستوي\b",
+            rf"({ordinal})\s+(?:academic\s+)?year\b",
+            rf"({ordinal})\s+(?:ال)?سن(?:ة|ه)\b",
+        )
+    else:
+        patterns = (
+            rf"\b(?:semester|term)\s*(?:number\s*)?({ordinal})\b",
+            rf"\b({ordinal})\s+(?:semester|term)\b",
+            rf"(?:ل|ب)?(?:ال)?(?:فصل(?:\s+الدراسي)?|ترم(?:\s+الدراسي)?)\s*({ordinal})",
+            rf"({ordinal})\s*(?:ل)?(?:ال)?(?:ترم|فصل)\b",
+        )
+    values = {
+        "first": 1, "1st": 1, "one": 1, "اول": 1, "الاول": 1, "اولي": 1, "الاولي": 1,
+        "اولى": 1, "الاولى": 1, "second": 2, "2nd": 2, "two": 2, "ثاني": 2, "الثاني": 2,
+        "الثانيه": 2, "الثانية": 2, "تاني": 2, "التاني": 2, "التانيه": 2, "التانية": 2,
+        "third": 3, "3rd": 3, "three": 3, "ثالث": 3, "الثالث": 3, "الثالثه": 3,
+        "الثالثة": 3, "تالت": 3, "التالت": 3, "التالته": 3, "التالتة": 3,
+        "fourth": 4, "4th": 4, "four": 4, "رابع": 4, "الرابع": 4, "الرابعه": 4, "الرابعة": 4,
+    }
+    for pattern in patterns:
+        match = re.search(pattern, text)
+        if match:
+            token = match.group(1)
+            return values.get(token, int(token) if token.isdigit() else None)
+    return None
 
 
 class AcademicDatabaseUnavailable(RuntimeError):
@@ -46,9 +102,12 @@ def list_programs() -> list[dict[str, Any]]:
     with closing(_connect()) as connection:
         rows = connection.execute(
             """SELECT p.program_id,p.name_en,p.name_ar,
+                p.faculty_en,p.faculty_ar,p.university_en,p.university_ar,
+                f.file_name AS source_file,
                 (SELECT COUNT(*) FROM courses c WHERE c.program_id=p.program_id) AS course_count,
                 (SELECT COUNT(*) FROM students s WHERE s.program_id=p.program_id) AS synthetic_student_count
-                FROM programs p ORDER BY p.program_id"""
+                FROM programs p LEFT JOIN source_files f ON f.source_file_id=p.source_file_id
+                ORDER BY p.program_id"""
         ).fetchall()
     return [dict(row) for row in rows]
 
@@ -210,7 +269,8 @@ def structured_university_lookup(
     limit: int = 12,
 ) -> list[dict[str, Any]]:
     """Return grounded course, study-plan, and program-rule records from SQLite."""
-    text = query.casefold().translate(str.maketrans("٠١٢٣٤", "01234"))
+    text = query.casefold().translate(_ARABIC_DIGIT_TRANSLATION)
+    normalized_text = normalize_academic_text(query)
     with closing(_connect()) as connection:
         def course_relations(course_id: int | None) -> list[str]:
             if course_id is None:
@@ -239,7 +299,7 @@ def structured_university_lookup(
             "iot_big_data": ("internet of things", "big data", "انترنت الاشياء", "إنترنت الأشياء", "البيانات الضخمة"),
         }
         for candidate, values in aliases.items():
-            if any(value in text for value in values) or (candidate == "iot_big_data" and re.search(r"\biot\b", text)):
+            if any(normalize_academic_text(value) in normalized_text for value in values) or (candidate == "iot_big_data" and re.search(r"\biot\b", normalized_text)):
                 selected_program = candidate
                 break
         if not selected_program:
@@ -247,36 +307,27 @@ def structured_university_lookup(
 
         code_match = re.search(r"\b[A-Z]{2,6}\s*\d{2,4}\b", query.upper())
         code = re.sub(r"\s+", "", code_match.group(0)) if code_match else None
-        is_plan = any(term in text for term in (
-            "study plan", "study-plan", "plan", "semester", "term", "level", "courses in", "course list",
-            "الخطة", "خطة", "الفصل", "المستوى", "مستوى", "مقررات", "مواد المستوى", "مواد الفصل",
+        is_plan = any(term in normalized_text for term in (
+            "study plan", "study-plan", "curriculum", "plan", "semester", "term", "level", "year", "courses in", "course list", "subjects",
+            "الخطة", "خطة", "الفصل", "الترم", "ترم", "المستوي", "مستوي", "السنة", "سنة", "مقررات", "مواد المستوى", "مواد الفصل", "مواد",
         ))
 
         def ordinal(part: str) -> int | None:
-            if part == "level":
-                match = re.search(
-                    r"\blevel\s*(first|second|third|fourth|1st|2nd|3rd|4th|[1-4])\b"
-                    r"|(?:ال)?مستوى\s*(?:رقم\s*)?(الأول|الاول|الأولى|الاولى|الثاني|الثانية|الثالث|الثالثة|الرابع|الرابعة|[1-4])",
-                    text,
-                )
-            else:
-                match = re.search(
-                    r"\b(?:semester|term)\s*(first|second|third|fourth|1st|2nd|3rd|4th|[1-4])\b"
-                    r"|\b(first|second|third|fourth|1st|2nd|3rd|4th)\s+(?:semester|term)\b"
-                    r"|(?:الفصل(?:\s*الدراسي)?|الترم)\s*(الأول|الاول|الأولى|الاولى|الثاني|الثانية|الثالث|الثالثة|الرابع|الرابعة|[1-4])",
-                    text,
-                )
-            if not match:
-                return None
-            value = next((group for group in match.groups() if group), "")
-            return {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4,
-                    "الأول": 1, "الاول": 1, "الأولى": 1, "الاولى": 1, "الثاني": 2, "الثانية": 2,
-                    "الثالث": 3, "الثالثة": 3, "الرابع": 4, "الرابعة": 4}.get(value, int(value) if value.isdigit() else None)
+            return extract_plan_part(query, part)
 
-        if is_plan and selected_program:
-            where = ["sp.program_id = ?"]
-            params: list[Any] = [selected_program]
+        if is_plan:
+            where = ["sp.program_id = ?"] if selected_program else []
+            params: list[Any] = [selected_program] if selected_program else []
             level, semester = ordinal("level"), ordinal("semester")
+            across_levels = any(term in normalized_text for term in (
+                "all levels", "every level", "each level", "all academic years", "every academic year", "each year",
+                "كل المستويات", "جميع المستويات", "كل مستوى", "كل السنوات", "كل سنة",
+            ))
+            # In an academic programme, "the first/second semester" without a
+            # level normally means that semester in the first study year. Keep
+            # an explicit all-levels request broad.
+            if level is None and semester is not None and not across_levels:
+                level = 1
             if level is not None:
                 where.append("sp.level_no = ?")
                 params.append(level)
@@ -286,8 +337,9 @@ def structured_university_lookup(
             plans = connection.execute(
                 "SELECT sp.study_plan_id,sp.program_id,sp.level_no,sp.semester_no,"
                 "p.name_en,p.name_ar,sp.level_name_en,sp.level_name_ar,sp.semester_name_en,sp.semester_name_ar "
-                "FROM study_plans sp JOIN programs p ON p.program_id=sp.program_id WHERE "
-                + " AND ".join(where) + " ORDER BY sp.level_no,sp.semester_no LIMIT ?",
+                "FROM study_plans sp JOIN programs p ON p.program_id=sp.program_id "
+                + ("WHERE " + " AND ".join(where) + " " if where else "")
+                + "ORDER BY sp.program_id,sp.level_no,sp.semester_no LIMIT ?",
                 (*params, max(1, min(limit, 24))),
             ).fetchall()
             records: list[dict[str, Any]] = []
@@ -300,15 +352,17 @@ def structured_university_lookup(
                 ).fetchall()
                 entries = []
                 for item in placements:
-                    name = item["display_name_en"] or item["source_name_en"] or item["display_name_ar"] or item["source_name_ar"] or ""
-                    line = f"- {item['source_course_code']} — {name}"
+                    name_en = item["display_name_en"] or item["source_name_en"] or ""
+                    name_ar = item["display_name_ar"] or item["source_name_ar"] or ""
+                    names = " / ".join(name for name in (name_en, name_ar) if name)
+                    line = f"- {item['source_course_code']} — {names}"
                     if item["source_credit_hours"] is not None:
                         line += f" ({item['source_credit_hours']} credit hours)"
                     if item["prerequisite_text_as_printed"]:
                         line += f"; prerequisites: {item['prerequisite_text_as_printed']}"
                     line += "".join(f"; {relation}" for relation in course_relations(item["course_id"]))
                     entries.append(line)
-                title = f"{plan['name_en']} · Level {plan['level_no']} · Semester {plan['semester_no']}"
+                title = f"{plan['name_en']} ({plan['name_ar']}) · Level {plan['level_no']} · Semester {plan['semester_no']}"
                 content = "\n".join([title, *entries])
                 records.append({"id": f"plan-{plan['program_id']}-{plan['level_no']}-{plan['semester_no']}", "page_content": content,
                     "metadata": {"id": f"plan-{plan['program_id']}-{plan['level_no']}-{plan['semester_no']}", "document_type": "study_plan",
@@ -316,7 +370,6 @@ def structured_university_lookup(
                         "level": plan["level_no"], "semester": plan["semester_no"], "title": title}})
             if records:
                 return records
-
         if code or not is_plan:
             sql = (
                 "SELECT c.course_id,c.course_code,c.name_en,c.name_ar,c.credit_hours,c.lecture_hours,c.lab_or_tutorial_hours,"
@@ -458,3 +511,64 @@ def structured_university_lookup(
             candidates.sort(key=lambda item: (-item[0], item[1], item[2]))
             return [item[3] for item in candidates[:max(1, min(limit, 12))]]
     return []
+
+
+def institution_profile_records() -> list[dict[str, Any]]:
+    """Return university and faculty names recorded in the official catalogues."""
+    with closing(_connect()) as connection:
+        row = connection.execute(
+            """SELECT p.university_en,p.university_ar,p.faculty_en,p.faculty_ar,f.file_name AS source_file
+               FROM programs p LEFT JOIN source_files f ON f.source_file_id=p.source_file_id
+               WHERE COALESCE(university_en,'') <> '' OR COALESCE(university_ar,'') <> ''
+                  OR COALESCE(faculty_en,'') <> '' OR COALESCE(faculty_ar,'') <> ''
+               ORDER BY p.program_id LIMIT 1"""
+        ).fetchone()
+    if row is None:
+        return []
+    labels = (
+        ("University", row["university_en"]),
+        ("اسم الجامعة", row["university_ar"]),
+        ("Faculty", row["faculty_en"]),
+        ("اسم الكلية", row["faculty_ar"]),
+    )
+    content = "\n".join(f"{label}: {value}" for label, value in labels if value)
+    return [{
+        "id": "institution-profile",
+        "page_content": content,
+        "metadata": {
+            "id": "institution-profile",
+            "document_type": "programme_note",
+            "title": "University and faculty identity",
+            "source_file": row["source_file"],
+        },
+    }]
+
+
+def program_profile_records() -> list[dict[str, Any]]:
+    """Return the programme options so an unscoped plan request can be clarified."""
+    records = []
+    for program in list_programs():
+        content = "\n".join(
+            line for line in (
+                f"Programme: {program['name_en']}" if program.get("name_en") else "",
+                f"اسم البرنامج: {program['name_ar']}" if program.get("name_ar") else "",
+                f"University: {program['university_en']}" if program.get("university_en") else "",
+                f"اسم الجامعة: {program['university_ar']}" if program.get("university_ar") else "",
+                f"Faculty: {program['faculty_en']}" if program.get("faculty_en") else "",
+                f"اسم الكلية: {program['faculty_ar']}" if program.get("faculty_ar") else "",
+            ) if line
+        )
+        records.append({
+            "id": f"program-profile-{program['program_id']}",
+            "page_content": content,
+            "metadata": {
+                "id": f"program-profile-{program['program_id']}",
+                "document_type": "programme_note",
+                "program_id": program["program_id"],
+                "program_name_en": program.get("name_en"),
+                "program_name_ar": program.get("name_ar"),
+                "title": program.get("name_en") or program["program_id"],
+                "source_file": program.get("source_file"),
+            },
+        })
+    return records

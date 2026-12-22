@@ -21,6 +21,7 @@ import { Route as ProfessorFaqRouteImport } from './routes/professor-faq'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SkillsProjectsRouteImport } from './routes/skills-projects'
+import { Route as StudyAgentRouteImport } from './routes/study-agent'
 import { Route as StudyAssistantRouteImport } from './routes/study-assistant'
 import { Route as StudyPlansRouteImport } from './routes/study-plans'
 import { Route as TelegramRouteImport } from './routes/telegram'
@@ -89,6 +90,11 @@ const SkillsProjectsRoute = SkillsProjectsRouteImport.update({
   path: '/skills-projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StudyAgentRoute = StudyAgentRouteImport.update({
+  id: '/study-agent',
+  path: '/study-agent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StudyAssistantRoute = StudyAssistantRouteImport.update({
   id: '/study-assistant',
   path: '/study-assistant',
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/progress': typeof ProgressRoute
   '/settings': typeof SettingsRoute
   '/skills-projects': typeof SkillsProjectsRoute
+  '/study-agent': typeof StudyAgentRoute
   '/study-assistant': typeof StudyAssistantRoute
   '/study-plans': typeof StudyPlansRoute
   '/telegram': typeof TelegramRoute
@@ -159,6 +166,7 @@ export interface FileRoutesByTo {
   '/progress': typeof ProgressRoute
   '/settings': typeof SettingsRoute
   '/skills-projects': typeof SkillsProjectsRoute
+  '/study-agent': typeof StudyAgentRoute
   '/study-assistant': typeof StudyAssistantRoute
   '/study-plans': typeof StudyPlansRoute
   '/telegram': typeof TelegramRoute
@@ -181,6 +189,7 @@ export interface FileRoutesById {
   '/progress': typeof ProgressRoute
   '/settings': typeof SettingsRoute
   '/skills-projects': typeof SkillsProjectsRoute
+  '/study-agent': typeof StudyAgentRoute
   '/study-assistant': typeof StudyAssistantRoute
   '/study-plans': typeof StudyPlansRoute
   '/telegram': typeof TelegramRoute
@@ -204,6 +213,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/settings'
     | '/skills-projects'
+    | '/study-agent'
     | '/study-assistant'
     | '/study-plans'
     | '/telegram'
@@ -225,6 +235,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/settings'
     | '/skills-projects'
+    | '/study-agent'
     | '/study-assistant'
     | '/study-plans'
     | '/telegram'
@@ -246,6 +257,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/settings'
     | '/skills-projects'
+    | '/study-agent'
     | '/study-assistant'
     | '/study-plans'
     | '/telegram'
@@ -268,6 +280,7 @@ export interface RootRouteChildren {
   ProgressRoute: typeof ProgressRoute
   SettingsRoute: typeof SettingsRoute
   SkillsProjectsRoute: typeof SkillsProjectsRoute
+  StudyAgentRoute: typeof StudyAgentRoute
   StudyAssistantRoute: typeof StudyAssistantRoute
   StudyPlansRoute: typeof StudyPlansRoute
   TelegramRoute: typeof TelegramRoute
@@ -363,6 +376,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SkillsProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/study-agent': {
+      id: '/study-agent'
+      path: '/study-agent'
+      fullPath: '/study-agent'
+      preLoaderRoute: typeof StudyAgentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/study-assistant': {
       id: '/study-assistant'
       path: '/study-assistant'
@@ -428,6 +448,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProgressRoute: ProgressRoute,
   SettingsRoute: SettingsRoute,
   SkillsProjectsRoute: SkillsProjectsRoute,
+  StudyAgentRoute: StudyAgentRoute,
   StudyAssistantRoute: StudyAssistantRoute,
   StudyPlansRoute: StudyPlansRoute,
   TelegramRoute: TelegramRoute,

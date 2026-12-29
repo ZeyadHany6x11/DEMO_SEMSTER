@@ -2387,7 +2387,12 @@ class SceneAnimator:
             height = count * row_h
             return self.body_top + max(0.0, (self.body_bottom - self.body_top - height) / 2)
 
-        last_reveal = max(self.reveals[i] for i in revealed if i != 0 or self.kind != "table")
+        # Table header (index 0) is always visible, so at scene start it may be
+        # the only revealed item and the generator below would be empty.
+        last_reveal = max(
+            (self.reveals[i] for i in revealed if i != 0 or self.kind != "table"),
+            default=0.0,
+        )
         anim = _ease_out_cubic((t - last_reveal) / REVEAL_SECONDS)
         top = group_top(len(revealed) - 1) + (group_top(len(revealed))
                                               - group_top(len(revealed) - 1)) * anim \

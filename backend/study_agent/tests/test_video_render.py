@@ -362,3 +362,20 @@ class VideoV3Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TableSceneRegressionTests(unittest.TestCase):
+    def test_table_header_only_frame_does_not_crash(self) -> None:
+        # Regression: "max() iterable argument is empty" when a table scene
+        # starts with only its always-visible header revealed.
+        scene = {"title": "Compare", "kind": "table",
+                 "narration": "Here is a comparison table of the two models.",
+                 "visual_data": {"type": "table", "rows": [
+                     ["Model", "Accuracy"], ["A", "90%"], ["B", "85%"]]}}
+        prepared = {"duration": 6.0, "audio_duration": 4.9,
+                    "sentences": [{"text": scene["narration"], "start": 0, "end": 4.5}],
+                    "words": []}
+        animator = video_render.SceneAnimator(scene, prepared, 1, 1, "NLP")
+        for t in (0.0, 0.2, 0.5, 1.0, 3.0, 5.5):
+            frame = animator.render_frame(t)
+            self.assertEqual(frame.size, (video_render.WIDTH, video_render.HEIGHT))

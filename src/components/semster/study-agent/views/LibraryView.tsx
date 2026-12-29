@@ -78,10 +78,10 @@ export function StudyLibraryView({ onNavigate }: { onNavigate: (view: StudyView)
 
   return (
     <div className="space-y-5">
-      <section className="rounded-3xl border border-border/70 bg-card p-4 shadow-soft sm:p-5">
+      <section className="rounded-2xl border border-border/70 bg-card p-4 shadow-soft sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-start gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
               <LibraryBig className="h-5 w-5" />
             </span>
             <div className="min-w-0">
@@ -108,7 +108,7 @@ export function StudyLibraryView({ onNavigate }: { onNavigate: (view: StudyView)
             type="button"
             onClick={openPicker}
             disabled={uploading}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-br from-primary to-[#6d4df5] px-4 text-sm font-semibold text-white shadow-glow transition hover:brightness-110 disabled:opacity-60"
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-navy shadow-soft transition hover:brightness-110 disabled:opacity-60"
           >
             {uploading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -126,7 +126,7 @@ export function StudyLibraryView({ onNavigate }: { onNavigate: (view: StudyView)
       </section>
 
       <div className="flex flex-wrap items-center gap-2.5">
-        <label className="flex h-10 min-w-[220px] flex-1 items-center gap-2 rounded-xl border bg-card px-3">
+        <label className="flex h-10 min-w-[220px] flex-1 items-center gap-2 rounded-xl border border-border/70 bg-card px-3 shadow-soft focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input
             value={query}
@@ -140,7 +140,7 @@ export function StudyLibraryView({ onNavigate }: { onNavigate: (view: StudyView)
           value={collectionFilter}
           onChange={(event) => setCollectionFilter(event.target.value)}
           aria-label="Filter by collection"
-          className="h-10 rounded-xl border bg-card px-3 text-sm outline-none"
+          className="h-10 rounded-xl border border-border/70 bg-card px-3 text-sm shadow-soft outline-none focus:border-primary/50"
         >
           <option value="all">All collections</option>
           <option value="none">No collection</option>
@@ -238,8 +238,10 @@ export function StudyLibraryView({ onNavigate }: { onNavigate: (view: StudyView)
           })}
         </ul>
       ) : (
-        <div className="rounded-3xl border border-dashed bg-card/60 px-6 py-14 text-center">
-          <UploadCloud className="mx-auto h-8 w-8 text-muted-foreground" />
+        <div className="rounded-2xl border border-dashed bg-card/60 px-6 py-14 text-center">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-accent text-accent-foreground">
+            <UploadCloud className="h-5 w-5" />
+          </span>
           <h3 className="mt-3 font-display text-lg font-bold">
             {files.length ? "No files match these filters" : "Your library is empty"}
           </h3>
@@ -247,7 +249,7 @@ export function StudyLibraryView({ onNavigate }: { onNavigate: (view: StudyView)
             {files.length
               ? "Try a different search term or collection filter."
               : mode === "live"
-                ? "Upload your first study file to start asking the Study Agent about your own materials."
+                ? "Upload your first study file to start asking the Study Assistant about your own materials."
                 : "The sample preview normally includes example files. You can reopen the sample workspace from Settings, or connect the backend to add your own."}
           </p>
           {files.length ? (

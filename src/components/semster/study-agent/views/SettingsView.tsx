@@ -53,7 +53,7 @@ export function StudySettingsView({
     setBusy("reconnect");
     try {
       await reconnect();
-      toast.success("Rechecked the Study Agent workspace.");
+      toast.success("Rechecked the Study Assistant workspace.");
     } finally {
       setBusy(null);
     }
@@ -73,15 +73,15 @@ export function StudySettingsView({
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <section className="rounded-3xl border border-border/70 bg-card p-5 shadow-soft">
+      <section className="rounded-2xl border border-border/70 bg-card p-5 shadow-soft">
         <div className="flex items-start gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
             {isPreview ? <WifiOff className="h-5 w-5" /> : <Wifi className="h-5 w-5" />}
           </span>
           <div className="min-w-0">
             <h2 className="font-display text-lg font-bold">Workspace mode</h2>
             <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
-              The Study Agent always tells you whether answers are live or sample preview data.
+              The Study Assistant always tells you whether answers are live or sample preview data.
             </p>
           </div>
         </div>
@@ -133,7 +133,7 @@ export function StudySettingsView({
         {isPreview && previewReason === "guest" ? (
           <Link
             to="/"
-            className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-br from-primary to-[#6d4df5] px-4 text-sm font-semibold text-white shadow-glow transition hover:brightness-110"
+            className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-navy shadow-soft transition hover:brightness-110"
           >
             Sign in with Student ID
           </Link>
@@ -146,9 +146,9 @@ export function StudySettingsView({
         ) : null}
       </section>
 
-      <section className="rounded-3xl border border-border/70 bg-card p-5 shadow-soft">
+      <section className="rounded-2xl border border-border/70 bg-card p-5 shadow-soft">
         <div className="flex items-start gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
             <Server className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
@@ -197,11 +197,13 @@ export function StudySettingsView({
               tone={health.embeddings_available ? "success" : "warning"}
             />
             <Row
-              label="Verified web search"
+              label="Educational web search"
               value={
                 health.web_search_configured
-                  ? "Configured"
-                  : "Not configured (set TAVILY_API_KEY or EXA_API_KEY on the backend)"
+                  ? health.web_search_provider === "keyless" || !health.web_search_provider
+                    ? "Available — keyless DuckDuckGo, Wikipedia and OpenAlex"
+                    : `Configured — ${health.web_search_provider}`
+                  : "Not configured"
               }
               tone={health.web_search_configured ? "success" : "warning"}
             />
@@ -211,22 +213,26 @@ export function StudySettingsView({
             />
             <Row
               label="Video rendering"
-              value="Not configured — script and scene plans only"
-              tone="warning"
+              value={
+                health.video_render_available
+                  ? "Available — renders narrated MP4 lessons in the background"
+                  : `Unavailable — ${health.video_render_error ?? "renderer not installed"}`
+              }
+              tone={health.video_render_available ? "success" : "warning"}
             />
           </dl>
         ) : (
           <p className="mt-4 rounded-2xl border border-dashed bg-muted/30 px-4 py-5 text-xs leading-5 text-muted-foreground">
             {mode === "loading"
-              ? "Checking the Study Agent backend…"
-              : "Backend health is unavailable because the Python Study Agent service is not reachable. Sample preview stays fully labelled until it reconnects."}
+              ? "Checking the Study Assistant backend…"
+              : "Backend health is unavailable because the Python Study Assistant service is not reachable. Sample preview stays fully labelled until it reconnects."}
           </p>
         )}
       </section>
 
-      <section className="rounded-3xl border border-border/70 bg-card p-5 shadow-soft">
+      <section className="rounded-2xl border border-border/70 bg-card p-5 shadow-soft">
         <div className="flex items-start gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
             <Database className="h-5 w-5" />
           </span>
           <div className="min-w-0">
@@ -287,15 +293,15 @@ export function StudySettingsView({
         </div>
       </section>
 
-      <section className="rounded-3xl border border-border/70 bg-card p-5 shadow-soft">
+      <section className="rounded-2xl border border-border/70 bg-card p-5 shadow-soft">
         <div className="flex items-start gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
             <ShieldCheck className="h-5 w-5" />
           </span>
           <div className="min-w-0">
             <h2 className="font-display text-lg font-bold">What each agent can do</h2>
             <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
-              Honest limits of the current Study Agent configuration.
+              Honest limits of the current Study Assistant configuration.
             </p>
           </div>
         </div>
@@ -306,18 +312,24 @@ export function StudySettingsView({
             there is not enough relevant text, the agent says so instead of inventing content.
           </li>
           <li>
-            <strong className="text-foreground">Course finder:</strong> only lists verified results
-            from a configured web search provider. It does not make up course links and is
-            unavailable when no search provider key is configured.
+            <strong className="text-foreground">Course finder:</strong> only lists real results from
+            Tavily/Exa when a backend key is configured, or from keyless DuckDuckGo, Wikipedia and
+            OpenAlex. It never makes up course links and reports an explicit error if every source
+            fails.
           </li>
           <li>
-            <strong className="text-foreground">Video planner:</strong> produces a lesson script,
-            scene breakdown and on-screen text plan. Audio narration and video rendering are not
-            connected, so no video file is rendered.
+            <strong className="text-foreground">Video lessons:</strong> plans a lesson script and
+            scene breakdown, then a durable background job renders slide visuals, narration and an
+            MP4. The lesson is marked completed only after a playable MP4 is stored; otherwise the
+            actual rendering error is shown. If narration synthesis fails, the video is rendered
+            with silent audio and that is stated on the card.
           </li>
           <li>
-            <strong className="text-foreground">Open questions in exams</strong> show a model answer
-            and rubric for self-assessment; they are not auto-graded.
+            <strong className="text-foreground">Quizzes and exams:</strong> objective questions are
+            graded deterministically by the backend and saved to your account. Open exam answers
+            are evaluated against the model answer and rubric by the configured Qwen model; if the
+            model cannot evaluate them, objective marks are saved and pending questions are
+            reported.
           </li>
         </ul>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -333,7 +345,7 @@ export function StudySettingsView({
             onClick={() => onNavigate("agent")}
             className="inline-flex h-9 items-center rounded-xl border border-primary/30 px-3.5 text-xs font-semibold text-primary transition hover:bg-primary/5"
           >
-            Open Study Agent
+            Open Study Chat
           </button>
         </div>
       </section>

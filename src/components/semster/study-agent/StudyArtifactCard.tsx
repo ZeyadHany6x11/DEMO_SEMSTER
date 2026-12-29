@@ -31,8 +31,8 @@ export function StudyArtifactCard({
       return <StudySummaryCard artifact={artifact} onOpenView={onOpenView} />;
     default:
       return (
-        <div className="flex items-start gap-2.5 rounded-2xl border bg-muted/30 p-4">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+        <div className="flex items-start gap-2.5 rounded-2xl border border-border/70 bg-background/60 p-4">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
             <FileText className="h-4 w-4" />
           </span>
           <div className="min-w-0">

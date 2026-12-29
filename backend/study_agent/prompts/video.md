@@ -41,4 +41,4 @@ Return ONE JSON object and nothing else. Do not wrap it in a Markdown code fence
 - Use clear, accurate narration grounded in the source excerpts. Do not add facts absent from the material.
 - Prefer diagram-style visuals: labelled diagrams, flow arrows, highlighted equations, step lists. Avoid photorealistic footage.
 - Include simple worked examples if the student asked for them and the material supports them.
-- This plan is a script only. Do not claim that narration audio or a rendered video has been produced.
+- Output is a script and scene plan; narration audio and the MP4 are produced by a separate renderer. Do not claim that a rendered video already exists.

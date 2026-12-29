@@ -2,6 +2,44 @@
 
 SEMSTER AI is the university assistant at `/chat`. It answers from the signed-in student's academic record and Menoufia National University course and study-plan data, with source cards for retrieved records.
 
+## Setup from a fresh clone
+
+Prerequisites: Bun, Python 3.12, and a provider API key. The BGE-M3 weights are not committed. On first use the backend loads `backend/rag_assets/bge-m3` when present (offline) or downloads `BAAI/bge-m3` (about 2.3 GB) from Hugging Face. Set `SEMSTER_EMBEDDING_MODEL` to a different Hub model id or a local model directory.
+
+1. Install the JavaScript dependencies:
+   ```powershell
+   bun install
+   ```
+2. Create the Python environment and install the API and RAG dependencies:
+   ```powershell
+   py -3.12 -m venv backend\.venv
+   .\backend\.venv\Scripts\python.exe -m pip install --upgrade pip
+   .\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+   .\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements-rag.txt
+   ```
+   `requirements-rag.txt` includes PyTorch, Transformers, sentence-transformers, scikit-learn, numpy, sqlitesearch, LangChain/LangGraph, and the other packages used by the notebook and embedding loader. The first RAG request downloads the model; Hugging Face caches it.
+3. Create `.env` from `.env.example` (project root or `backend\`) and set `APINEX_API_KEY` or `OPENAI_API_KEY`. For local HTTP use `SEMSTER_SECURE_COOKIES=0`; keep the default `1` behind HTTPS. Never commit `.env`.
+4. Start the API in one terminal:
+   ```powershell
+   .\backend\.venv\Scripts\python.exe -m uvicorn backend.university_assistant_api:app --host 127.0.0.1 --port 8000
+   ```
+5. Start the website in another terminal:
+   ```powershell
+   bun run dev -- --host 127.0.0.1 --port 8080
+   ```
+
+Open `http://127.0.0.1:8080/` to sign in. Vite forwards `/api` requests to the API on port 8000; health is `http://127.0.0.1:8000/api/health`.
+
+## Rebuilding the RAG assets
+
+`university_embeddings.npz` and `university_keyword_index.db` are build artifacts. To rebuild them from the 373 chunks in `backend/rag_assets/source_data`:
+
+```powershell
+.\backend\.venv\Scripts\python.exe scripts\build_rag_assets.py
+```
+
+The script embeds every `page_content` with BGE-M3 (the local `bge-m3` folder when present, otherwise the configured Hugging Face model) and rebuilds the SQLite FTS index. Use `--help` for `--limit` (small test) and other options. A full rebuild needs the model download/access and takes as long as the embedding pass.
+
 ## What it includes
 
 - English and Arabic answers with readable headings, lists, and tables
@@ -10,13 +48,9 @@ SEMSTER AI is the university assistant at `/chat`. It answers from the signed-in
 - Student-private conversation history, with the option to delete any conversation
 - Structured SQLite lookup for factual questions, hybrid keyword and semantic retrieval for descriptions, and multi-step agent coordination when needed
 - Muse Spark 1.3 (`free/muse-spark-1.3`) for answer generation
-- The notebook, instructions, datasets, embedding vectors, and search database stored with this project
+- The notebook, instructions, 373 source chunks, embedding vectors, and search database stored with this project (BGE-M3 weights are downloaded on first use)
 - The bilingual SEMSTER brand asset in `public/semster-logo.png`
 - `SOUL.md`, a project-root assistant profile loaded into the chat prompts for questions about SEMSTER's identity and current capabilities
-
-## Operations research companion
-
-SEMSTER also includes a standalone Python planning interface that applies OR-Tools CP-SAT to unfinished study-plan courses. It schedules courses across future semesters, respects prerequisite order and a credit-hour limit, and provides an English project report with a separate mathematical model. See [the Operations Research Lab](or_optimization/README.md) for setup and run instructions.
 
 ## University assistant files
 
@@ -28,10 +62,9 @@ The runtime files are in `backend/rag_assets/`:
 | `university_assistant_instructions.py` | Agent instructions and duplicate filtering helpers |
 | `university_keyword_index.db` | Read-only SQLite search index |
 | `university_embeddings.npz` | Semantic-search vectors and document metadata |
-| `bge-m3/` | Local BAAI/bge-m3 model files used in offline mode |
-| `source_data/` | Four program and study-plan JSON datasets |
+| `source_data/` | Four program and study-plan JSON datasets (373 chunks) |
 
-The RAG Python dependencies are bundled locally in `backend/rag_vendor`, copied from the already-installed environment without downloading packages. The existing BGE-M3 snapshot is copied into `backend/rag_assets/bge-m3`. The runtime loads that project-local model with offline mode enabled and does not download model weights. The project reads `APINEX_API_KEY` or `OPENAI_API_KEY` from its root `.env` (or `backend/.env`). Secret values are not copied into source files or the database.
+`bge-m3/` is optional and not committed. When present, the backend uses it offline; otherwise it downloads `BAAI/bge-m3` (or the model in `SEMSTER_EMBEDDING_MODEL`) from Hugging Face on first use. RAG Python packages are installed from `backend/requirements-rag.txt`; they are not vendored in this share. The project reads `APINEX_API_KEY` or `OPENAI_API_KEY` from its root `.env` (or `backend/.env`). Secret values are not copied into source files or the database.
 
 ## Academic records database
 
@@ -45,42 +78,32 @@ py -3.12 database\build_university_database.py
 
 See [database/README.md](database/README.md) for the schema, source notes, example SQL queries, and API details.
 
-## Study Agent
+## Study Assistant
 
-SEMSTER also includes a Study Agent workspace at `/study-agent` (available from the sidebar). Signed-in students upload their own PDF, DOCX, PPTX, XLSX, TXT, Markdown, CSV, JSON or HTML study files and choose them in **Study context**, then work with six separate agents, each with its own module and Markdown instructions under `backend/study_agent/`:
+SEMSTER includes a Study Assistant workspace at `/study-assistant`, opened from the expandable **Study Assistant** submenu in the main sidebar (Study Chat, My Library, Summaries, Quizzes, Exams, Study Materials, Generated Content, Video Lessons) and rendered inside the normal SEMSTER app shell. The legacy `/study-agent` address redirects to it and keeps the `?view=` parameter. Signed-in students upload their own PDF, DOCX, PPTX, XLSX, TXT, Markdown, CSV, JSON or HTML study files and choose them in **Study context**, then work with six capabilities, each with its own module and Markdown instructions under `backend/study_agent/`:
 
-- **Tutor** — structured, step-by-step explanations with optional equations, a key takeaway and source citations
-- **Summarizer** — revision summaries saved as artifacts
-- **Quiz** — interactive practice quizzes graded in the browser
-- **Exam** — structured exam papers with sections, marks, model answers and rubrics
-- **Course finder** — verified external course recommendations only through a configured web search provider
-- **Video planner** — lesson scripts and scene plans (video rendering is not configured)
+- **Tutor** - grounded step-by-step explanations with citations to the selected files and follow-up context
+- **Summarizer** - full-document revision summaries (hierarchical map-reduce for long documents) saved as artifacts
+- **Quiz** - interactive practice quizzes; answers are graded deterministically on the backend and attempts are saved
+- **Exam** - structured exam papers with sections, marks, model answers and rubrics; objective questions are graded deterministically and open answers are evaluated by the configured Qwen model
+- **Course finder** - real educational web results from keyed Tavily/Exa when configured, otherwise keyless DuckDuckGo Lite, Wikipedia and OpenAlex, with an explicit error when every source fails
+- **Video lessons** - lesson script and scene plan, then a durable background job renders slide visuals, narration and a real MP4; it is marked completed only after the stored MP4 is decoded and validated
 
-The Python backend reuses the existing `APINEX_API_KEY` / `OPENAI_API_KEY` for Qwen `free/qwen4-35B-A3B` at `https://api.apinex.bond/v1` with no fallback model, stores per-student data in `backend/.data/study_agent.sqlite3` (override with `SEMSTER_STUDY_DB`) and uploads in `backend/.data/study_files` (override with `SEMSTER_STUDY_FILES`), and serves `/api/study/*`. Web search requires `TAVILY_API_KEY` or `EXA_API_KEY`. When a guest is browsing or the backend is unreachable, the workspace switches to a clearly labelled **Sample preview** with fixed browser-side sample data; it never pretends to process files or generate answers.
+The Python backend reuses the existing `APINEX_API_KEY` / `OPENAI_API_KEY` for Qwen `free/qwen4-35B-A3B` at `https://api.apinex.bond/v1` with no fallback model, stores per-student data in `backend/.data/study_agent.sqlite3` (override with `SEMSTER_STUDY_DB`), uploads in `backend/.data/study_files` (override with `SEMSTER_STUDY_FILES`) and rendered media in `backend/.data/study_artifacts` (override with `SEMSTER_STUDY_ARTIFACTS`), and serves `/api/study/*`. Background ingestion and video jobs survive backend restarts. When a guest is browsing or the backend is unreachable, the workspace switches to a clearly labelled **Sample preview** with fixed browser-side sample data; it never pretends to process files or generate answers.
 
 See [docs/study-agent/README.md](docs/study-agent/README.md) for configuration, endpoints, honest limits, tests, and the architecture and instruction docs.
 
 ## Requirements
 
 - Windows, Bun, and Python 3.12
-- The local RAG package bundle in `backend/rag_vendor`
-- The local `backend/rag_assets/bge-m3` model directory
+- Bun dependencies installed with `bun install`
+- Python packages installed from `backend/requirements.txt` and `backend/requirements-rag.txt`
+- Optional local `backend/rag_assets/bge-m3`; otherwise the BGE-M3 weights (about 2.3 GB) download from Hugging Face on first use
 - `APINEX_API_KEY` or `OPENAI_API_KEY` in the project `.env`
-
-No RAG packages or model weights are downloaded when the backend starts. The package files and model snapshot are already inside this project folder.
 
 ## Start the application
 
-This SEMSTER checkout already has its backend environment and local RAG files. To run it, use the existing `backend/.venv` commands below; you do not need to reinstall or download the RAG packages or model.
-
-For a fresh copy where `backend/.venv` does not exist, create the API environment and install its small web-service requirements once:
-
-```powershell
-py -3.12 -m venv backend\.venv
-.\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
-```
-
-Start the API in one terminal:
+For a new clone, follow "Setup from a fresh clone" first. Once `backend\.venv` and the JavaScript dependencies exist, start the API in one terminal:
 
 ```powershell
 .\backend\.venv\Scripts\python.exe -m uvicorn backend.university_assistant_api:app --host 127.0.0.1 --port 8000
@@ -89,7 +112,6 @@ Start the API in one terminal:
 Start the website in another terminal:
 
 ```powershell
-bun install
 bun run dev -- --host 127.0.0.1 --port 8080
 ```
 
@@ -145,4 +167,4 @@ bun run lint
 bun run build
 ```
 
-Python API and RAG dependencies are declared separately. The assistant loads its embedding model in offline mode and opens its copied search database read-only.
+Python API and RAG dependencies are declared in `backend/requirements.txt` and `backend/requirements-rag.txt`. The backend uses the local BGE-M3 snapshot offline when present; otherwise it loads the configured Hugging Face model. The keyword index is opened read-only.

@@ -51,7 +51,7 @@ export function gradeQuiz(
   const results = questions.map((question) => ({
     id: question.id,
     correct: gradeQuizAnswer(question, answers[question.id]),
-    topic: question.topic,
+    topic: question.topic ?? "",
   }));
   const correct = results.filter((item) => item.correct).length;
   const total = questions.length;

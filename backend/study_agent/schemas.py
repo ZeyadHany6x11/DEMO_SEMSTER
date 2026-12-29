@@ -167,7 +167,31 @@ class StudyHealthOut(BaseModel):
     llm_available: bool
     embeddings_available: bool
     web_search_configured: bool
+    web_search_provider: str = "keyless"
+    video_render_available: bool = False
+    video_render_error: str | None = None
     supported_extensions: list[str]
+
+
+class StudyQuizGradeIn(BaseModel):
+    answers: dict[str, int | str | None] = Field(default_factory=dict)
+
+
+class StudyExamEvaluateIn(BaseModel):
+    answers: dict[str, int | str | None] = Field(default_factory=dict)
+
+
+class StudyAttemptOut(BaseModel):
+    id: str
+    artifact_id: str
+    kind: str
+    answers: dict[str, Any] = Field(default_factory=dict)
+    result: dict[str, Any] = Field(default_factory=dict)
+    score_percent: int | None = None
+    awarded_marks: int | float | None = None
+    total_marks: int | None = None
+    status: str
+    created_at: str
 
 
 class StudyChatResponse(BaseModel):

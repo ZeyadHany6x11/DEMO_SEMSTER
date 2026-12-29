@@ -56,7 +56,7 @@ export function StudyCalendarView({
       status: null,
       action: isRest
         ? "Light review or rest — no new material scheduled."
-        : "Revisit weak points, or ask the Study Agent for a short quiz on your notes.",
+        : "Revisit weak points, or ask the Study Assistant for a short quiz on your notes.",
       minutes: isRest ? 0 : 25,
       topicLabel: null,
     };
@@ -77,7 +77,7 @@ export function StudyCalendarView({
               key={block.key}
               className={
                 block.isToday
-                  ? "rounded-2xl border border-primary/35 bg-gradient-to-b from-primary/[0.08] to-card p-4 shadow-soft"
+                  ? "rounded-2xl border border-primary/35 bg-accent/40 p-4 shadow-soft"
                   : "rounded-2xl border border-border/70 bg-card p-4 shadow-soft"
               }
             >
@@ -140,19 +140,21 @@ export function StudyCalendarView({
           ))}
         </div>
       ) : (
-        <div className="rounded-3xl border border-dashed bg-card/60 px-6 py-16 text-center">
-          <CalendarDays className="mx-auto h-8 w-8 text-muted-foreground" />
+        <div className="rounded-2xl border border-dashed bg-card/60 px-6 py-16 text-center">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-accent text-accent-foreground">
+            <CalendarDays className="h-5 w-5" />
+          </span>
           <h2 className="mt-3 font-display text-lg font-bold">No revision blocks yet</h2>
           <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-muted-foreground">
-            Once the Study Agent has recorded progress topics for a material, suggested 7-day
+            Once the Study Assistant has recorded progress topics for a material, suggested 7-day
             revision blocks will appear here.
           </p>
           <button
             type="button"
             onClick={() => onNavigate("agent")}
-            className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+            className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-navy shadow-soft transition hover:brightness-110"
           >
-            Open Study Agent
+            Open Study Chat
           </button>
         </div>
       )}

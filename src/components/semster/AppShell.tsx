@@ -2,14 +2,19 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   BookOpen,
-  Bot,
   BriefcaseBusiness,
   CalendarDays,
   BrainCircuit,
   ChevronDown,
+  CircleHelp,
+  ClipboardList,
+  FileText,
+  FolderOpen,
   GraduationCap,
   LayoutDashboard,
+  LibraryBig,
   LineChart,
+  ListChecks,
   Menu,
   MessageSquarePlus,
   MessagesSquare,
@@ -17,15 +22,24 @@ import {
   Settings,
   Sparkle,
   UserRound,
+  Video,
   Wrench,
   X,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Logo } from "./Logo";
 import { signOut, useIsGuest, useSession } from "@/lib/semster-store";
 import { LogIn } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  STUDY_NAV_ITEMS,
+  activeStudyNavView,
+  normalizeStudyView,
+  studyViewSearch,
+} from "@/lib/study-agent/navigation";
+import type { StudyView } from "@/lib/study-agent/types";
 
 const NAV_GROUPS = [
   {
@@ -42,12 +56,6 @@ const NAV_GROUPS = [
         to: "/study-assistant",
         label: ["Study Assistant", "مساعد الدراسة"],
         icon: GraduationCap,
-        guest: true,
-      },
-      {
-        to: "/study-agent",
-        label: ["Study Agent", "وكيل الدراسة"],
-        icon: Bot,
         guest: true,
       },
       {
@@ -97,6 +105,23 @@ const NAV_GROUPS = [
   },
 ] as const;
 
+const STUDY_CHILD_ICONS: Record<StudyView, LucideIcon> = {
+  agent: Sparkle,
+  library: LibraryBig,
+  summaries: FileText,
+  quizzes: CircleHelp,
+  exams: ClipboardList,
+  materials: FolderOpen,
+  generated: ListChecks,
+  videos: Video,
+  home: LayoutDashboard,
+  work: ListChecks,
+  collections: FolderOpen,
+  progress: LineChart,
+  calendar: CalendarDays,
+  settings: Settings,
+};
+
 export function initials(name: string) {
   return name
     .split(" ")
@@ -112,6 +137,17 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const guest = useIsGuest();
   const navigate = useNavigate();
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const searchStr = useRouterState({ select: (s) => s.location.searchStr });
+  const studyView = normalizeStudyView(new URLSearchParams(searchStr).get("view"));
+  const studyPathActive =
+    path === "/study-assistant" ||
+    path.startsWith("/study-assistant/") ||
+    path === "/study-agent" ||
+    path.startsWith("/study-agent/");
+  const [studyOpen, setStudyOpen] = useState(studyPathActive);
+  useEffect(() => {
+    if (studyPathActive) setStudyOpen(true);
+  }, [studyPathActive]);
   const startNewConversation = () => {
     void navigate({ to: "/chat", search: { new: String(Date.now()) } });
     onNavigate?.();
@@ -152,6 +188,70 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               <div className="space-y-0.5 pb-1">
                 {items.map(({ to, label, icon: Icon }) => {
                   const active = path === to || path.startsWith(`${to}/`);
+                  if (to === "/study-assistant") {
+                    const currentNavView = activeStudyNavView(studyView);
+                    return (
+                      <div key={to}>
+                        <button
+                          type="button"
+                          onClick={() => setStudyOpen((open) => !open)}
+                          aria-expanded={studyOpen}
+                          aria-controls="study-assistant-submenu"
+                          className={cn(
+                            "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition",
+                            active
+                              ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                              : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+                          )}
+                        >
+                          <Icon className={cn("h-4 w-4 shrink-0", active && "text-cyan")} />
+                          <span className="min-w-0 flex-1 truncate text-start">
+                            {label[ar ? 1 : 0]}
+                          </span>
+                          <ChevronDown
+                            className={cn(
+                              "h-3.5 w-3.5 shrink-0 transition-transform",
+                              studyOpen && "rotate-180",
+                            )}
+                          />
+                        </button>
+                        {studyOpen ? (
+                          <div
+                            id="study-assistant-submenu"
+                            className="relative ms-4 mt-0.5 space-y-0.5 border-s border-sidebar-border/70 ps-2"
+                          >
+                            {STUDY_NAV_ITEMS.map((child) => {
+                              const ChildIcon = STUDY_CHILD_ICONS[child.view];
+                              const childActive = active && currentNavView === child.view;
+                              return (
+                                <Link
+                                  key={child.view}
+                                  to="/study-assistant"
+                                  search={studyViewSearch(child.view)}
+                                  onClick={onNavigate}
+                                  aria-current={childActive ? "page" : undefined}
+                                  className={cn(
+                                    "flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition",
+                                    childActive
+                                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                                      : "text-sidebar-foreground/65 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+                                  )}
+                                >
+                                  <ChildIcon
+                                    className={cn(
+                                      "h-3.5 w-3.5 shrink-0",
+                                      childActive ? "text-cyan" : "text-sidebar-foreground/45",
+                                    )}
+                                  />
+                                  <span className="truncate">{child.label[ar ? 1 : 0]}</span>
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  }
                   return (
                     <Link
                       key={to}

@@ -67,10 +67,10 @@ export function StudyContextPanel({ onOpenLibrary }: { onOpenLibrary: () => void
     <>
       <section
         aria-label="Study context"
-        className="rounded-3xl border border-border/70 bg-card p-4 shadow-soft"
+        className="rounded-2xl border border-border/70 bg-card p-4 shadow-soft"
       >
         <div className="flex items-start gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
             <Layers className="h-5 w-5" />
           </span>
           <div className="min-w-0">
@@ -105,7 +105,7 @@ export function StudyContextPanel({ onOpenLibrary }: { onOpenLibrary: () => void
                     className={cn(
                       "flex items-center gap-2 rounded-2xl border p-2 transition",
                       selected
-                        ? "border-primary/25 bg-gradient-to-r from-primary/[0.08] to-transparent"
+                        ? "border-primary/25 bg-accent/50"
                         : "border-transparent hover:bg-muted/50",
                     )}
                   >
@@ -200,7 +200,9 @@ export function StudyContextPanel({ onOpenLibrary }: { onOpenLibrary: () => void
             </div>
           ) : (
             <div className="rounded-2xl border border-dashed bg-muted/30 px-4 py-6 text-center">
-              <UploadCloud className="mx-auto h-6 w-6 text-muted-foreground" />
+              <span className="mx-auto grid h-10 w-10 place-items-center rounded-xl bg-accent text-accent-foreground">
+                <UploadCloud className="h-5 w-5" />
+              </span>
               <p className="mt-2 text-sm font-semibold">No study files yet</p>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">
                 {mode === "live"

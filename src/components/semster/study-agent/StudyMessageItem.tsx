@@ -73,7 +73,7 @@ function EquationDisplay({ equation }: { equation: StudyEquation }) {
 
   return (
     <div className="mt-4">
-      <div className="rounded-xl border border-primary/10 bg-primary/[0.05] px-4 py-3 text-center font-mono text-[15px] text-foreground">
+      <div className="rounded-xl border border-border/70 bg-background/60 px-4 py-3 text-center font-mono text-[15px] text-foreground">
         <span className="inline-flex items-center justify-center">{formula}</span>
       </div>
       {caption ? (
@@ -191,7 +191,7 @@ function MessageActions({
           </DropdownMenuItem>
           {onOpenView ? (
             <DropdownMenuItem onSelect={() => onOpenView("work")}>
-              <FileText className="h-4 w-4" /> Open in My Work
+              <FileText className="h-4 w-4" /> Open Generated Content
             </DropdownMenuItem>
           ) : null}
           {onOpenView ? (
@@ -217,7 +217,7 @@ export function StudyMessageItem({
     return (
       <div className="flex items-start justify-end gap-2.5">
         <div className="max-w-[88%] sm:max-w-[76%]">
-          <div className="whitespace-pre-wrap rounded-2xl rounded-se-md border border-primary/10 bg-gradient-to-br from-primary/[0.09] to-primary/[0.05] px-4 py-3 text-[15px] leading-7 text-foreground">
+          <div className="whitespace-pre-wrap rounded-2xl rounded-se-md bg-navy px-4 py-3 text-[15px] leading-7 text-navy-foreground shadow-soft">
             {message.content}
           </div>
           {time ? (
@@ -253,10 +253,10 @@ export function StudyMessageItem({
 
   return (
     <div className="flex items-start gap-2.5 sm:gap-3">
-      <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary to-[#7c5cff] text-white shadow-glow sm:grid">
+      <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand text-navy shadow-soft sm:grid">
         <Sparkles className="h-4 w-4" />
       </span>
-      <div className="min-w-0 flex-1 rounded-3xl border border-border/70 bg-card p-4 shadow-soft sm:p-5">
+      <div className="min-w-0 flex-1 rounded-2xl border border-border/70 bg-card p-4 shadow-soft sm:p-5">
         {message.sample || toolError ? (
           <div className="mb-3 flex flex-wrap items-center gap-2">
             {message.sample ? (
@@ -306,7 +306,7 @@ export function StudyMessageItem({
                               className="absolute start-[13px] top-7 h-[calc(100%-0.25rem)] w-px bg-border"
                             />
                           ) : null}
-                          <span className="relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-primary/15 bg-primary/[0.07] text-xs font-bold text-primary">
+                          <span className="relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-primary/15 bg-accent text-xs font-bold text-accent-foreground">
                             {step.index}
                           </span>
                           <div className="min-w-0 pt-0.5">
@@ -330,8 +330,8 @@ export function StudyMessageItem({
             ) : null}
 
             {message.takeaway ? (
-              <div className="mt-5 flex items-start gap-3 rounded-2xl border border-primary/10 bg-info-soft/70 px-4 py-3.5">
-                <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-card text-primary shadow-soft">
+              <div className="mt-5 flex items-start gap-3 rounded-2xl border border-info/20 bg-info-soft/70 px-4 py-3.5">
+                <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-card text-info shadow-soft">
                   <Lightbulb className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">

@@ -7,14 +7,14 @@ export function FileTypeBadge({ type, className }: { type: string; className?: s
   const normalized = type.toLowerCase();
   const palette =
     normalized === "pdf"
-      ? "bg-red-500/10 text-red-600"
+      ? "bg-destructive/10 text-destructive"
       : normalized === "pptx" || normalized === "ppt"
-        ? "bg-orange-500/15 text-orange-600"
+        ? "bg-warning/20 text-foreground"
         : normalized === "docx" || normalized === "doc"
-          ? "bg-sky-500/15 text-sky-600"
+          ? "bg-info-soft text-info"
           : normalized === "xlsx" || normalized === "xls" || normalized === "csv"
-            ? "bg-emerald-500/15 text-emerald-700"
-            : "bg-primary/10 text-primary";
+            ? "bg-success-soft text-success"
+            : "bg-accent text-accent-foreground";
   return (
     <span
       aria-hidden="true"
@@ -97,11 +97,12 @@ export function StudyBadge({
     muted: "bg-muted text-muted-foreground",
     info: "bg-info-soft text-info",
   };
+  const safeTone = tones[tone] ?? tones["primary"];
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
-        tones[tone],
+        safeTone,
         className,
       )}
     >

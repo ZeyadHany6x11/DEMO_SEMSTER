@@ -30,6 +30,7 @@ def _env_path(name: str, default: Path) -> Path:
 
 STUDY_DB_PATH = _env_path("SEMSTER_STUDY_DB", DEFAULT_DATA_DIR / "study_agent.sqlite3")
 STUDY_FILES_DIR = _env_path("SEMSTER_STUDY_FILES", DEFAULT_DATA_DIR / "study_files")
+STUDY_ARTIFACTS_DIR = _env_path("SEMSTER_STUDY_ARTIFACTS", DEFAULT_DATA_DIR / "study_artifacts")
 
 QWEN_BASE_URL = os.environ.get("QWEN_API_BASE_URL", "https://api.apinex.bond/v1")
 QWEN_MODEL = os.environ.get("QWEN_MODEL", "free/qwen4-35B-A3B")

@@ -1,4 +1,4 @@
-"""Video-planner agent: lesson script and scene plan (no rendering yet)."""
+"""Video planner agent: lesson script and scene plan, queued for real rendering."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ from typing import Any
 
 from .. import retrieval
 from ..prompts import render_prompt
+from ..video_render import normalize_scene_timeline
 from .base import (
     AgentContext,
     AgentOutput,
@@ -131,16 +132,18 @@ def run(ctx: AgentContext) -> AgentOutput:
     objectives = data.get("learning_objectives")
     if not isinstance(objectives, list):
         objectives = []
+    planned_duration = max(1, planned_duration)
+    scenes = normalize_scene_timeline(scenes, planned_duration * 60.0)
     metadata = {
         "title": title,
         "duration_minutes": planned_duration,
         "learning_objectives": [str(item).strip() for item in objectives if str(item).strip()][:8],
         "scenes": scenes,
         "status": "SCRIPTED",
-        "render_state": "not_rendered",
+        "render_state": "queued",
         "file_ids": [str(file["id"]) for file in ready_files],
         "file_names": [str(file.get("name")) for file in ready_files],
-        "note": "Script and scene plan only. Audio narration and video rendering are not connected yet.",
+        "note": "Lesson script ready. A background job is queued to render the narrated MP4; the lesson is complete only after the rendered video is stored.",
     }
     outline = "\n".join(
         f"{scene['index']}. **{scene['title']}** ({scene['start_seconds']}s–{scene['end_seconds']}s) — {scene['visual'] or scene['narration'][:100]}"
@@ -149,14 +152,15 @@ def run(ctx: AgentContext) -> AgentOutput:
     content = (
         f"I prepared a **{planned_duration}-minute lesson plan** for {file_names}: **{title}**.\n\n"
         f"{outline}\n\n"
-        "> **Render status:** This is the script and scene plan. Audio narration and video rendering "
-        "are not connected yet, so no video file has been produced."
+        "> **Render status:** The lesson script and scene plan are ready. A background job has been "
+        "queued to render the narrated MP4; this card updates when the video is stored, or reports "
+        "the actual error if rendering fails."
     )
     return AgentOutput(
         agent=AGENT_ID,
         content=content,
         citations=citations_for(references),
-        tool_label="Prepared a video lesson plan",
+        tool_label="Prepared lesson plan and queued rendering",
         artifact_type="video_plan",
         artifact_title=title,
         artifact_status="SCRIPTED",

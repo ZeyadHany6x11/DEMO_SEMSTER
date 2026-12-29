@@ -54,7 +54,9 @@ def build_system_health(
         and namespace.get("semantic_search") is not None
     )
     model_dir = rag_root / "bge-m3"
-    bge_ok = bool(runtime is not None and (model_dir / "config.json").is_file())
+    embedding_model = namespace.get("model")
+    embedding_loaded = embedding_model is not None and callable(getattr(embedding_model, "encode", None))
+    bge_ok = bool(runtime is not None and ((model_dir / "config.json").is_file() or embedding_loaded))
     chat_model_ok = bool(runtime is not None and getattr(runtime, "model", None) is not None)
     agentic_ok = bool(
         runtime is not None
@@ -68,7 +70,7 @@ def build_system_health(
         Capability("chat_db", chat_ok, chat_detail),
         Capability("structured_lookup", structured_ok, None if structured_ok else "needs the academic database"),
         Capability("hybrid_index", hybrid_ok, None if hybrid_ok else "hybrid index or retrieval tools unavailable"),
-        Capability("bge_m3", bge_ok, None if bge_ok else "local BGE-M3 model unavailable"),
+        Capability("bge_m3", bge_ok, None if bge_ok else "BGE-M3 model unavailable (local snapshot or Hugging Face load failed)"),
         Capability("chat_model", chat_model_ok, None if chat_model_ok else "Muse Spark model unavailable"),
         Capability("agentic_rag", agentic_ok, None if agentic_ok else "agent or tools unavailable"),
     ]

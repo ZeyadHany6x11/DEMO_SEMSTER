@@ -90,7 +90,7 @@ export function StudyFileEditDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="study-file-dialog-title"
-        className="w-full max-w-md rounded-3xl border bg-card p-5 shadow-glow"
+        className="w-full max-w-md rounded-2xl border border-border/70 bg-card p-5 shadow-soft"
       >
         <div className="flex items-start gap-3">
           <FileTypeBadge type={file.type} />

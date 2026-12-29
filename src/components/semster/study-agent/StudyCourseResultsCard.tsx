@@ -16,10 +16,10 @@ export function StudyCourseResultsCard({ artifact }: { artifact: StudyArtifact }
     typeof artifact.metadata["provider"] === "string" ? artifact.metadata["provider"] : null;
 
   return (
-    <div className="space-y-3 rounded-2xl border bg-card p-4">
+    <div className="space-y-3 rounded-2xl border border-border/70 bg-background/60 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/10 text-primary">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-accent-foreground">
             <Globe className="h-4 w-4" />
           </span>
           <div>
@@ -37,7 +37,7 @@ export function StudyCourseResultsCard({ artifact }: { artifact: StudyArtifact }
           {results.map((result, index) => (
             <li
               key={`${artifact.id}-result-${index}`}
-              className="rounded-xl border bg-background/60 p-3"
+              className="rounded-xl border border-border/70 bg-card p-3"
             >
               <a
                 href={result.url}
@@ -60,7 +60,7 @@ export function StudyCourseResultsCard({ artifact }: { artifact: StudyArtifact }
       )}
 
       <p className="text-[11px] leading-5 text-muted-foreground">
-        Details such as price, level, and availability can change — confirm them on the provider's
+        Details such as price, level, and availability can change - confirm them on the provider's
         page.
       </p>
     </div>

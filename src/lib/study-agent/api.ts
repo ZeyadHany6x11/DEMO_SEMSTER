@@ -1,6 +1,7 @@
 import type {
   StudyAgentId,
   StudyArtifact,
+  StudyAttempt,
   StudyChatResponse,
   StudyCollection,
   StudyConversation,
@@ -257,6 +258,52 @@ export function deleteArtifact(artifactId: string): Promise<{ deleted: boolean }
 export function getProgress(fileId?: string | null): Promise<StudyProgress> {
   const query = fileId ? `?file_id=${encodeURIComponent(fileId)}` : "";
   return request<StudyProgress>(`/progress${query}`);
+}
+
+// ---------------------------------------------------------------------------
+// Backend grading, evaluation and rendered media
+// ---------------------------------------------------------------------------
+
+export function gradeQuiz(
+  artifactId: string,
+  answers: Record<string, number | string | null>,
+): Promise<StudyAttempt> {
+  return request<StudyAttempt>(`/artifacts/${encodeURIComponent(artifactId)}/quiz/grade`, {
+    method: "POST",
+    body: jsonBody({ answers }),
+  });
+}
+
+export function evaluateExam(
+  artifactId: string,
+  answers: Record<string, number | string | null>,
+): Promise<StudyAttempt> {
+  return request<StudyAttempt>(`/artifacts/${encodeURIComponent(artifactId)}/exam/evaluate`, {
+    method: "POST",
+    body: jsonBody({ answers }),
+  });
+}
+
+export function getLatestAttempt(artifactId: string, kind: "quiz" | "exam"): Promise<StudyAttempt> {
+  return request<StudyAttempt>(
+    `/artifacts/${encodeURIComponent(artifactId)}/attempts/latest?kind=${kind}`,
+  );
+}
+
+export async function fetchArtifactMedia(artifactId: string): Promise<Blob> {
+  let response: Response;
+  try {
+    response = await fetch(`${base()}/artifacts/${encodeURIComponent(artifactId)}/media`, {
+      credentials: "include",
+      headers: authHeaders({ Accept: "video/mp4" }),
+    });
+  } catch {
+    throw new StudyApiError("The Study Assistant backend could not be reached.", {
+      unreachable: true,
+    });
+  }
+  if (!response.ok) throw await parseError(response);
+  return response.blob();
 }
 
 export type StudyMessageView = StudyMessage;

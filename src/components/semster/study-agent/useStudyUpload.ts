@@ -19,9 +19,9 @@ export function previewUploadMessage(
     if (reason === "guest") {
       return "Sign in with your Student ID to upload files and keep them in your personal library.";
     }
-    return "The Study Agent backend is not reachable right now, so uploads are disabled in sample preview.";
+    return "The Study Assistant backend is not reachable right now, so uploads are disabled in sample preview.";
   }
-  return "Uploads are available once the Study Agent backend is connected.";
+  return "Uploads are available once the Study Assistant backend is connected.";
 }
 
 /**
@@ -37,7 +37,7 @@ export function useStudyUpload() {
       toast.error(
         previewReason === "guest"
           ? "Sign in with your Student ID to upload files and keep them in your personal library."
-          : "The Study Agent backend is not reachable right now, so uploads are disabled in sample preview.",
+          : "The Study Assistant backend is not reachable right now, so uploads are disabled in sample preview.",
       );
       return;
     }

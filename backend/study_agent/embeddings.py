@@ -1,15 +1,18 @@
 """Shared BGE-M3 embedding access for document ingestion and retrieval.
 
-The project already ships the local BGE-M3 snapshot under
-``backend/rag_assets/bge-m3``. We reuse it when the Python environment can load
-it; otherwise ingestion/retrieval fall back to keyword search and report the
-limitation instead of pretending semantic vectors exist.
+The project prefers a local BGE-M3 snapshot at ``backend/rag_assets/bge-m3`` and
+runs offline when it is present. When that snapshot is absent, the model is
+loaded from ``SEMSTER_EMBEDDING_MODEL`` (default ``BAAI/bge-m3``) from the
+Hugging Face Hub on first use. If neither is available, ingestion/retrieval fall
+back to keyword search and report the limitation instead of pretending semantic
+vectors exist.
 """
 
 from __future__ import annotations
 
 import os
 import threading
+from pathlib import Path
 from typing import Any
 
 from .config import RAG_ASSETS_DIR, ensure_vendor_path
@@ -21,6 +24,18 @@ _LOCK = threading.RLock()
 
 def _model_dir():
     return RAG_ASSETS_DIR / "bge-m3"
+
+
+def _configured_model() -> str:
+    return os.getenv("SEMSTER_EMBEDDING_MODEL", "BAAI/bge-m3").strip() or "BAAI/bge-m3"
+
+
+def _load_sentence_transformer(model: str | Path, local: bool) -> Any:
+    from sentence_transformers import SentenceTransformer
+
+    if local:
+        return SentenceTransformer(str(model), local_files_only=True)
+    return SentenceTransformer(str(model))
 
 
 def get_embedding_model() -> Any | None:
@@ -35,48 +50,23 @@ def get_embedding_model() -> Any | None:
         if _MODEL_ATTEMPTED:
             return None
         _MODEL_ATTEMPTED = True
-        model_dir = _model_dir()
-        if not model_dir.is_dir():
-            return None
-        ensure_vendor_path()
-        os.environ.setdefault("HF_HUB_OFFLINE", "1")
-        os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
-        try:
-            from sentence_transformers import SentenceTransformer
-
-            _MODEL = SentenceTransformer(str(model_dir), local_files_only=True)
-        except Exception:
-            _MODEL = None
+        local_dir = _model_dir()
+        configured = _configured_model()
+        configured_path = Path(configured).expanduser()
+        if local_dir.is_dir() or configured_path.is_dir():
+            model_path = local_dir if local_dir.is_dir() else configured_path
+            ensure_vendor_path()
+            os.environ.setdefault("HF_HUB_OFFLINE", "1")
+            os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+            try:
+                _MODEL = _load_sentence_transformer(model_path, local=True)
+            except Exception:
+                _MODEL = None
+        else:
+            # No local weights: allow the first run to download the model.
+            ensure_vendor_path()
+            try:
+                _MODEL = _load_sentence_transformer(configured, local=False)
+            except Exception:
+                _MODEL = None
     return _MODEL
-
-
-def use_shared_model(model: Any) -> None:
-    """Allow the API process to share an already-loaded BGE-M3 model."""
-
-    global _MODEL, _MODEL_ATTEMPTED
-    if model is not None and callable(getattr(model, "encode", None)):
-        _MODEL = model
-        _MODEL_ATTEMPTED = True
-
-
-def embeddings_available() -> bool:
-    model = get_embedding_model()
-    return model is not None and callable(getattr(model, "encode", None))
-
-
-def embed_texts(texts: list[str]) -> list[list[float]] | None:
-    if not texts:
-        return []
-    model = get_embedding_model()
-    if model is None or not callable(getattr(model, "encode", None)):
-        return None
-    try:
-        vectors = model.encode(texts, normalize_embeddings=True, show_progress_bar=False)
-        return [[float(value) for value in vector] for vector in vectors]
-    except Exception:
-        return None
-
-
-def embed_query(text: str) -> list[float] | None:
-    vectors = embed_texts([text])
-    return vectors[0] if vectors else None

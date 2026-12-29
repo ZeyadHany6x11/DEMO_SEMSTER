@@ -1,12 +1,25 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, CircleHelp, RotateCcw, X } from "lucide-react";
+import { Check, CircleHelp, Loader2, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { gradeQuiz, gradeQuizAnswer } from "@/lib/study-agent/grading";
-import type { StudyArtifact, StudyQuizQuestion } from "@/lib/study-agent/types";
+import { getLatestAttempt, gradeQuiz as gradeQuizApi, StudyApiError } from "@/lib/study-agent/api";
+import type {
+  StudyArtifact,
+  StudyAttempt,
+  StudyQuizQuestion,
+  StudyQuizResult,
+} from "@/lib/study-agent/types";
 import { cn } from "@/lib/utils";
 import { ProgressRing, StudyBadge } from "./shared";
 
 type Draft = number | string | null;
+
+type DisplayResult = {
+  results: Array<{ id: string; correct: boolean; topic?: string | undefined }>;
+  correct: number;
+  total: number;
+  percent: number;
+};
 
 function optionLetter(index: number): string {
   return String.fromCharCode(65 + index);
@@ -17,11 +30,15 @@ export function StudyQuizCard({ artifact }: { artifact: StudyArtifact }) {
     () => artifact.metadata.questions ?? [],
     [artifact.metadata.questions],
   );
+  const isSample = artifact.sample === true;
   const [index, setIndex] = useState(0);
   const [draft, setDraft] = useState<Draft>(null);
   const [checked, setChecked] = useState(false);
   const [answers, setAnswers] = useState<Record<string, number | string>>({});
   const [finished, setFinished] = useState(false);
+  const [attempt, setAttempt] = useState<StudyAttempt | null>(null);
+  const [grading, setGrading] = useState(false);
+  const [gradeError, setGradeError] = useState<string | null>(null);
 
   useEffect(() => {
     setIndex(0);
@@ -29,11 +46,37 @@ export function StudyQuizCard({ artifact }: { artifact: StudyArtifact }) {
     setChecked(false);
     setAnswers({});
     setFinished(false);
+    setAttempt(null);
+    setGrading(false);
+    setGradeError(null);
   }, [artifact.id]);
+
+  useEffect(() => {
+    if (isSample) return;
+    let cancelled = false;
+    getLatestAttempt(artifact.id, "quiz")
+      .then((saved) => {
+        if (cancelled) return;
+        const restored: Record<string, number | string> = {};
+        for (const [key, value] of Object.entries(saved.answers ?? {})) {
+          if (value !== null && value !== undefined) restored[key] = value;
+        }
+        setAnswers(restored);
+        setAttempt(saved);
+        setFinished(true);
+      })
+      .catch((error: unknown) => {
+        // A missing saved attempt must never block taking the quiz.
+        if (error instanceof StudyApiError && error.status === 404) return;
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [artifact.id, isSample]);
 
   if (!questions.length) {
     return (
-      <div className="rounded-2xl border bg-muted/30 p-4 text-sm text-muted-foreground">
+      <div className="rounded-2xl border border-border/70 bg-muted/30 p-4 text-sm text-muted-foreground">
         This quiz artifact does not contain any questions.
       </div>
     );
@@ -56,9 +99,29 @@ export function StudyQuizCard({ artifact }: { artifact: StudyArtifact }) {
     setChecked(true);
   };
 
+  const runBackendGrade = async (finalAnswers: Record<string, number | string>) => {
+    setGrading(true);
+    setGradeError(null);
+    try {
+      const saved = await gradeQuizApi(artifact.id, finalAnswers);
+      setAttempt(saved);
+    } catch (error) {
+      setGradeError(
+        error instanceof Error && error.message
+          ? error.message
+          : "The quiz could not be graded by the Study Assistant backend.",
+      );
+    } finally {
+      setGrading(false);
+    }
+  };
+
   const next = () => {
     if (index + 1 >= total) {
+      const finalAnswers = { ...answers, [current.id]: draft as number | string };
+      setAnswers(finalAnswers);
       setFinished(true);
+      if (!isSample) void runBackendGrade(finalAnswers);
       return;
     }
     setIndex(index + 1);
@@ -72,10 +135,57 @@ export function StudyQuizCard({ artifact }: { artifact: StudyArtifact }) {
     setChecked(false);
     setAnswers({});
     setFinished(false);
+    setAttempt(null);
+    setGrading(false);
+    setGradeError(null);
   };
 
   if (finished) {
-    const result = gradeQuiz(questions, answers);
+    if (!isSample && grading) {
+      return (
+        <div className="flex items-center gap-3 rounded-2xl border border-border/70 bg-background/60 p-4 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin text-primary" />
+          Grading your answers and saving the attempt...
+        </div>
+      );
+    }
+    if (!isSample && !attempt && gradeError) {
+      return (
+        <div className="space-y-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4">
+          <p className="text-sm font-semibold text-destructive">Grading failed</p>
+          <p className="text-xs leading-5 text-muted-foreground">{gradeError}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => void runBackendGrade(answers)}
+              className="gap-2"
+            >
+              <RotateCcw className="h-3.5 w-3.5" /> Try grading again
+            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={restart}>
+              Restart quiz
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
+    const result: DisplayResult = isSample
+      ? gradeQuiz(questions, answers)
+      : (() => {
+          const backend = attempt?.result as StudyQuizResult | undefined;
+          return {
+            results: (backend?.results ?? []).map((item) => ({
+              id: item.id,
+              correct: Boolean(item.correct),
+              topic: item.topic,
+            })),
+            correct: backend?.correct ?? 0,
+            total: backend?.total ?? total,
+            percent: backend?.percent ?? 0,
+          };
+        })();
     const topics = new Map<string, { correct: number; total: number }>();
     for (const item of result.results) {
       const topic = item.topic || "General";
@@ -85,7 +195,7 @@ export function StudyQuizCard({ artifact }: { artifact: StudyArtifact }) {
       topics.set(topic, entry);
     }
     return (
-      <div className="space-y-4 rounded-2xl border bg-card p-4">
+      <div className="space-y-4 rounded-2xl border border-border/70 bg-background/60 p-4">
         <div className="flex items-center gap-4">
           <ProgressRing percent={result.percent} size={78} stroke={8} />
           <div>
@@ -93,11 +203,15 @@ export function StudyQuizCard({ artifact }: { artifact: StudyArtifact }) {
             <p className="text-sm text-muted-foreground">
               You answered {result.correct} of {result.total} correctly.
             </p>
-            {artifact.sample ? (
+            {isSample ? (
               <StudyBadge tone="warning" className="mt-1">
                 Sample preview quiz
               </StudyBadge>
-            ) : null}
+            ) : (
+              <StudyBadge tone="success" className="mt-1">
+                Graded and saved on the backend
+              </StudyBadge>
+            )}
           </div>
         </div>
         <div className="space-y-1.5">
@@ -121,10 +235,10 @@ export function StudyQuizCard({ artifact }: { artifact: StudyArtifact }) {
   }
 
   return (
-    <div className="space-y-3 rounded-2xl border bg-card p-4">
+    <div className="space-y-3 rounded-2xl border border-border/70 bg-background/60 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary/10 text-primary">
+          <span className="grid h-8 w-8 place-items-center rounded-xl bg-accent text-accent-foreground">
             <CircleHelp className="h-4 w-4" />
           </span>
           <div>
@@ -135,14 +249,14 @@ export function StudyQuizCard({ artifact }: { artifact: StudyArtifact }) {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {artifact.sample ? <StudyBadge tone="warning">Sample preview quiz</StudyBadge> : null}
+          {isSample ? <StudyBadge tone="warning">Sample preview quiz</StudyBadge> : null}
           <StudyBadge tone="muted">{current.difficulty || "medium"}</StudyBadge>
         </div>
       </div>
 
       <div className="h-1.5 overflow-hidden rounded-full bg-muted">
         <div
-          className="h-full rounded-full bg-primary transition-all"
+          className="h-full rounded-full bg-brand transition-all"
           style={{ width: `${((index + (checked ? 1 : 0)) / total) * 100}%` }}
         />
       </div>
@@ -203,7 +317,7 @@ export function StudyQuizCard({ artifact }: { artifact: StudyArtifact }) {
           onChange={(event) => setDraft(event.target.value)}
           disabled={checked}
           placeholder={
-            current.type === "fill_blank" ? "Type the missing word or phrase…" : "Type your answer…"
+            current.type === "fill_blank" ? "Type the missing word or phrase." : "Type your answer."
           }
           className="h-11 w-full rounded-xl border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:opacity-70"
         />
@@ -222,7 +336,7 @@ export function StudyQuizCard({ artifact }: { artifact: StudyArtifact }) {
           <p className={cn("font-semibold", isCorrect ? "text-success" : "text-destructive")}>
             {isCorrect ? "Correct!" : "Not quite."}
             {!isCorrect && isObjective && typeof current.answer_index === "number"
-              ? ` The correct answer is ${optionLetter(current.answer_index)} — ${current.options[current.answer_index] ?? ""}.`
+              ? ` The correct answer is ${optionLetter(current.answer_index)} - ${current.options[current.answer_index] ?? ""}.`
               : null}
             {!isCorrect && !isObjective
               ? ` Expected answer: ${String(current.answer_index)}`

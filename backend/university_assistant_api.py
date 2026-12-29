@@ -56,12 +56,14 @@ from backend.security import (
 )
 from backend.study_agent import embeddings as study_embeddings
 from backend.study_agent import store as study_store
+from backend.study_agent import worker as study_worker
 from backend.study_agent.api import router as study_router
 
 
 BACKEND_DIR = Path(__file__).resolve().parent
 DEFAULT_CHAT_DB = BACKEND_DIR / ".data" / "chat_history.sqlite3"
 RUNTIME: RagRuntime | None = None
+RAG_LOAD_ERROR: str | None = None
 AGENT_LOCK = threading.RLock()
 
 load_dotenv(BACKEND_DIR / ".env", override=False)
@@ -315,18 +317,32 @@ def _session_turns(session_id: str, owner_id: str) -> list[dict[str, Any]] | Non
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):
-    global RUNTIME
+    global RUNTIME, RAG_LOAD_ERROR
     _initialize_history()
     study_store.initialize()
+    # Optional legacy RAG runtime: missing assets, missing vendored deps or
+    # unreadable local files must not prevent auth, core APIs or the Study
+    # Assistant from starting. Chat returns a clear 503 until it is ready.
     try:
         RUNTIME = RagRuntime.load()
+        RAG_LOAD_ERROR = None
         application.state.rag_ready = True
+        application.state.rag_error = None
         # RUNTIME.model is the chat model; the loaded BGE-M3 embedding model lives in the notebook namespace.
         namespace = RUNTIME.namespace if isinstance(getattr(RUNTIME, "namespace", None), dict) else {}
         study_embeddings.use_shared_model(namespace.get("model"))
-    except Exception:
+    except Exception as exc:
+        RUNTIME = None
+        RAG_LOAD_ERROR = _safe_error_summary(exc)
         application.state.rag_ready = False
-        raise
+        application.state.rag_error = RAG_LOAD_ERROR
+        print(
+            "SEMSTER AI optional RAG runtime is unavailable; auth, records and the Study Assistant "
+            f"remain available. Reason: {RAG_LOAD_ERROR}"
+        )
+    # Start durable background processing only after the optional embedding
+    # runtime had its chance to load, so recovered files can use BGE-M3.
+    study_worker.start()
     async def sweep_sessions() -> None:
         while True:
             await asyncio.sleep(600)
@@ -343,6 +359,7 @@ async def lifespan(application: FastAPI):
             await sweeper
         except asyncio.CancelledError:
             pass
+        study_worker.stop()
         RUNTIME = None
 
 
@@ -421,12 +438,15 @@ def require_local_or_admin(
 
 @app.get("/api/health")
 async def health() -> dict[str, Any]:
-    return build_system_health(
+    payload = build_system_health(
         runtime=RUNTIME,
         academic_db=academic_database_path(),
         chat_db=_database_path(),
         rag_root=DEFAULT_RAG_ROOT,
     )
+    payload["rag_runtime_ready"] = RUNTIME is not None
+    payload["rag_error"] = RAG_LOAD_ERROR
+    return payload
 
 
 @app.get("/api/admin/request-log/latency")
@@ -576,7 +596,11 @@ async def chat(
     if not session_id:
         raise HTTPException(status_code=422, detail="Please provide a valid session_id.")
     if RUNTIME is None:
-        raise HTTPException(status_code=503, detail="SEMSTER AI is not ready yet.")
+        reason = RAG_LOAD_ERROR or "the optional retrieval runtime is not available"
+        raise HTTPException(
+            status_code=503,
+            detail=f"SEMSTER AI retrieval is not available right now: {reason}. Sign-in and Study Assistant remain available.",
+        )
 
     with _connect() as connection:
         existing = connection.execute("SELECT owner_id FROM sessions WHERE session_id = ?", (session_id,)).fetchone()

@@ -1,5 +1,18 @@
 export type StudyView =
-  "home" | "agent" | "library" | "work" | "collections" | "progress" | "calendar" | "settings";
+  | "home"
+  | "agent"
+  | "library"
+  | "work"
+  | "collections"
+  | "materials"
+  | "summaries"
+  | "quizzes"
+  | "exams"
+  | "generated"
+  | "videos"
+  | "progress"
+  | "calendar"
+  | "settings";
 
 export const STUDY_VIEWS: StudyView[] = [
   "home",
@@ -7,10 +20,18 @@ export const STUDY_VIEWS: StudyView[] = [
   "library",
   "work",
   "collections",
+  "materials",
+  "summaries",
+  "quizzes",
+  "exams",
+  "generated",
+  "videos",
   "progress",
   "calendar",
   "settings",
 ];
+
+export type StudyArtifactFilter = "all" | "generated" | "summaries" | "quizzes" | "exams" | "videos";
 
 export type StudyAgentId = "tutor" | "summarizer" | "quiz" | "exam" | "course_search" | "video";
 export type StudyAgentChoice = StudyAgentId | "auto";
@@ -76,9 +97,9 @@ export type StudyQuizQuestion = {
   prompt: string;
   options: string[];
   answer_index: number | string;
-  explanation: string;
-  topic: string;
-  difficulty: string;
+  explanation?: string;
+  topic?: string;
+  difficulty?: string;
 };
 
 export type StudyExamQuestion = {
@@ -89,7 +110,7 @@ export type StudyExamQuestion = {
   answer_index: number | null;
   answer: string;
   marks: number;
-  rubric: string;
+  rubric?: string;
 };
 
 export type StudyExamSection = {
@@ -118,6 +139,85 @@ export type StudyArtifactMetadata = Record<string, unknown> & {
   file_names?: string[];
   learning_objectives?: string[];
   note?: string;
+  status?: string;
+  render_state?: string;
+  render_progress?: number;
+  render_error?: string | null;
+  render_note?: string;
+  audio_mode?: "narrated" | "partial_narration" | "silent";
+  scenes_rendered?: number;
+  video?: {
+    mime_type?: string;
+    size_bytes?: number;
+    duration_seconds?: number;
+    width?: number;
+    height?: number;
+    fps?: number;
+    codec?: string;
+    audio_mode?: string;
+  };
+  rendered_at?: string;
+};
+
+export type StudyQuizQuestionResult = {
+  id: string;
+  type?: string;
+  correct: boolean;
+  evaluated?: boolean;
+  expected_answer?: string;
+  explanation?: string;
+  topic?: string;
+  student_answer?: unknown;
+};
+
+export type StudyExamQuestionResult = {
+  id: string;
+  type?: string;
+  evaluated: boolean;
+  correct?: boolean | null;
+  awarded: number | null;
+  max_marks?: number;
+  feedback?: string;
+  model_answer?: string;
+  rubric?: string;
+  student_answer?: unknown;
+};
+
+export type StudyQuizResult = {
+  artifact_id?: string;
+  kind: "quiz";
+  results: StudyQuizQuestionResult[];
+  correct: number;
+  total: number;
+  percent: number;
+  status: string;
+  error?: string | null;
+};
+
+export type StudyExamResult = {
+  artifact_id?: string;
+  kind: "exam";
+  results: StudyExamQuestionResult[];
+  awarded_marks: number;
+  total_marks: number;
+  evaluated_marks: number;
+  percent: number;
+  status: "completed" | "partial" | string;
+  error?: string | null;
+  pending_ids?: string[];
+};
+
+export type StudyAttempt = {
+  id: string;
+  artifact_id: string;
+  kind: "quiz" | "exam";
+  answers: Record<string, number | string | null>;
+  result: StudyQuizResult | StudyExamResult;
+  score_percent?: number | null;
+  awarded_marks?: number | null;
+  total_marks?: number | null;
+  status: string;
+  created_at: string;
 };
 
 export type StudyArtifact = {
@@ -181,6 +281,9 @@ export type StudyHealth = {
   llm_available: boolean;
   embeddings_available: boolean;
   web_search_configured: boolean;
+  web_search_provider?: string;
+  video_render_available?: boolean;
+  video_render_error?: string | null;
   supported_extensions: string[];
 };
 
@@ -230,9 +333,9 @@ export const STUDY_AGENTS: StudyAgentDefinition[] = [
   },
   {
     id: "video",
-    label: "Video planner",
-    description: "Plans lesson scripts and scene breakdowns.",
-    placeholder: "Turn this lecture into a 5-minute lesson plan…",
+    label: "Video lessons",
+    description: "Plans a lesson and renders a narrated MP4 from your material.",
+    placeholder: "Turn this lecture into a 5-minute video lesson.",
   },
 ];
 

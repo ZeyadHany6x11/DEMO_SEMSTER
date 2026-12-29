@@ -70,7 +70,7 @@ export function StudyChat({
             return (
               <div
                 key={file.id}
-                className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-border/70 bg-card py-1.5 pe-2 ps-2 shadow-soft"
+                className="inline-flex max-w-full items-center gap-2 rounded-xl border border-border/70 bg-card py-1.5 pe-1.5 ps-1.5 shadow-soft"
               >
                 <FileTypeBadge type={file.type} className="h-8 w-8 rounded-lg text-[9px]" />
                 <span className="truncate text-xs font-semibold sm:text-[13px]">{file.name}</span>
@@ -104,7 +104,7 @@ export function StudyChat({
         <div className="mx-auto w-full max-w-3xl space-y-6">
           {messages.length === 0 ? (
             <div className="flex min-h-[340px] flex-col items-center justify-center py-8 text-center">
-              <span className="grid h-14 w-14 place-items-center rounded-3xl bg-gradient-to-br from-primary to-[#7c5cff] text-white shadow-glow">
+              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand text-navy shadow-glow">
                 <Sparkles className="h-6 w-6" />
               </span>
               <h2 className="mt-4 font-display text-xl font-bold">
@@ -112,7 +112,7 @@ export function StudyChat({
               </h2>
               <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
                 {mode === "preview"
-                  ? "This preview shows the Study Agent layout with fixed sample data. Nothing here is generated from your own files until the live backend is connected."
+                  ? "This preview shows the Study Assistant layout with fixed sample data. Nothing here is generated from your own files until the live backend is connected."
                   : "Pick one or more study files in Study context, then ask for an explanation, a summary, a quiz, an exam, a lesson plan or verified related courses."}
               </p>
               <div className="mt-5 flex max-w-2xl flex-wrap justify-center gap-2">
@@ -121,7 +121,7 @@ export function StudyChat({
                     key={suggestion}
                     type="button"
                     onClick={() => onSuggestion(suggestion)}
-                    className="rounded-xl border bg-card px-3.5 py-2 text-xs font-medium leading-5 text-foreground/80 shadow-soft transition hover:border-primary/40 hover:text-primary"
+                    className="rounded-xl border border-border/70 bg-card px-3.5 py-2 text-xs font-medium leading-5 text-foreground/80 shadow-soft transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
                   >
                     {suggestion}
                   </button>
@@ -143,7 +143,7 @@ export function StudyChat({
 
           {waitingForFirstReply ? (
             <div className="flex items-start gap-2.5 sm:gap-3">
-              <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary to-[#7c5cff] text-white shadow-glow sm:grid">
+              <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand text-navy shadow-soft sm:grid">
                 <Sparkles className="h-4 w-4" />
               </span>
               <div
@@ -162,7 +162,7 @@ export function StudyChat({
                   ))}
                 </span>
                 {mode === "preview"
-                  ? "Showing a sample preview reply…"
+                  ? "Showing a sample preview reply."
                   : pendingToolLabel(activeAgent)}
               </div>
             </div>

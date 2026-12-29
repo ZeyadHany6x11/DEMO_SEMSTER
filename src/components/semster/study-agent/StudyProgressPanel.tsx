@@ -26,7 +26,7 @@ export function ProgressTopicList({
             key={topic.id}
             className={cn(
               "flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] leading-5 transition",
-              current ? "bg-primary/[0.08] font-semibold text-primary" : "text-foreground/75",
+              current ? "bg-accent/60 font-semibold text-accent-foreground" : "text-foreground/75",
               completed && "text-foreground/80",
             )}
           >
@@ -65,8 +65,8 @@ function ProgressBody({ progress }: { progress: StudyProgress }) {
   if (!hasTopics) {
     return (
       <p className="mt-3 rounded-2xl border border-dashed bg-muted/30 px-4 py-5 text-xs leading-5 text-muted-foreground">
-        No progress topics yet. Ask the Study Agent to explain a topic or prepare a summary to start
-        tracking what you have covered.
+        No progress topics yet. Ask the Study Assistant to explain a topic or prepare a summary to
+        start tracking what you have covered.
       </p>
     );
   }
@@ -83,7 +83,7 @@ function ProgressBody({ progress }: { progress: StudyProgress }) {
           </p>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
             <div
-              className="h-full rounded-full bg-primary transition-all duration-500"
+              className="h-full rounded-full bg-brand transition-all duration-500"
               style={{ width: `${percent}%` }}
             />
           </div>
@@ -105,10 +105,10 @@ export function StudyProgressPanel({ className }: { className?: string }) {
   return (
     <section
       aria-label="Learning progress"
-      className={cn("rounded-3xl border border-border/70 bg-card p-4 shadow-soft", className)}
+      className={cn("rounded-2xl border border-border/70 bg-card p-4 shadow-soft", className)}
     >
       <div className="flex items-start gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
           <Target className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -128,7 +128,7 @@ export function StudyProgressPanel({ className }: { className?: string }) {
         <ProgressBody progress={progress} />
       ) : (
         <p className="mt-4 rounded-2xl border border-dashed bg-muted/30 px-4 py-5 text-xs leading-5 text-muted-foreground">
-          Select a ready study file to see topic progress. Progress appears after the Study Agent
+          Select a ready study file to see topic progress. Progress appears after the Study Assistant
           has worked with your materials.
         </p>
       )}

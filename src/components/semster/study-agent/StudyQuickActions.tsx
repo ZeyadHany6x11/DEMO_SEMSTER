@@ -34,7 +34,7 @@ export function StudyQuickActions({
             key={action.id}
             type="button"
             disabled={disabled}
-            title={`Send: “${action.prompt}”`}
+            title={`Send: "${action.prompt}"`}
             onClick={() =>
               onAction({
                 id: action.id,
@@ -43,7 +43,7 @@ export function StudyQuickActions({
                 agent: action.agent,
               })
             }
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-border/70 bg-card px-3.5 text-xs font-semibold text-foreground/80 shadow-soft transition hover:border-primary/40 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-2 rounded-full border border-border/70 bg-card px-3.5 text-xs font-semibold text-foreground/80 shadow-soft transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Icon className="h-3.5 w-3.5 text-primary" />
             {action.label}

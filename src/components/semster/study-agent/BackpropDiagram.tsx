@@ -7,7 +7,7 @@ export function BackpropDiagram({ className }: { className?: string }) {
     <div
       className={
         className ??
-        "rounded-2xl border border-primary/15 bg-gradient-to-b from-primary/[0.04] to-card p-3 shadow-soft"
+        "rounded-2xl border border-border/70 bg-background/60 p-3 shadow-soft"
       }
     >
       <svg
@@ -37,7 +37,7 @@ export function BackpropDiagram({ className }: { className?: string }) {
             markerHeight="6"
             orient="auto-start-reverse"
           >
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626" />
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--destructive)" />
           </marker>
         </defs>
 
@@ -72,7 +72,7 @@ export function BackpropDiagram({ className }: { className?: string }) {
               y1={inputY}
               x2="128"
               y2={hiddenY}
-              stroke="#cbd5e1"
+              stroke="var(--border)"
               strokeWidth="1"
             />
           )),
@@ -84,7 +84,7 @@ export function BackpropDiagram({ className }: { className?: string }) {
             y1={hiddenY}
             x2="228"
             y2={output}
-            stroke="#cbd5e1"
+            stroke="var(--border)"
             strokeWidth="1"
           />
         ))}
@@ -95,8 +95,8 @@ export function BackpropDiagram({ className }: { className?: string }) {
             cx="40"
             cy={inputY}
             r="10"
-            fill="#bfdbfe"
-            stroke="#3b82f6"
+            fill="var(--info-soft)"
+            stroke="var(--info)"
             strokeWidth="1.4"
           />
         ))}
@@ -106,26 +106,26 @@ export function BackpropDiagram({ className }: { className?: string }) {
             cx="140"
             cy={hiddenY}
             r="10"
-            fill="#ddd6fe"
-            stroke="#8b5cf6"
+            fill="var(--accent)"
+            stroke="var(--primary)"
             strokeWidth="1.4"
           />
         ))}
-        <circle cx="240" cy={output} r="10" fill="#fecdd3" stroke="#f43f5e" strokeWidth="1.4" />
+        <circle cx="240" cy={output} r="10" fill="var(--destructive)" fillOpacity="0.15" stroke="var(--destructive)" strokeWidth="1.4" />
 
         <line
           x1="224"
           y1="186"
           x2="58"
           y2="186"
-          stroke="#dc2626"
+          stroke="var(--destructive)"
           strokeWidth="1.8"
           markerEnd="url(#study-arrow-back)"
         />
-        <text x="140" y="207" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#dc2626">
+        <text x="140" y="207" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--destructive)">
           Backward Pass
         </text>
-        <text x="140" y="222" textAnchor="middle" fontSize="10.5" fill="#b91c1c">
+        <text x="140" y="222" textAnchor="middle" fontSize="10.5" fill="var(--muted-foreground)">
           (propagate error &amp; update weights)
         </text>
       </svg>

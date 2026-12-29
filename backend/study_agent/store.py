@@ -143,6 +143,21 @@ CREATE TABLE IF NOT EXISTS study_jobs (
 );
 CREATE INDEX IF NOT EXISTS idx_study_jobs_owner ON study_jobs(owner_id, created_at DESC);
 
+CREATE TABLE IF NOT EXISTS study_attempts (
+    id TEXT PRIMARY KEY,
+    owner_id TEXT NOT NULL,
+    artifact_id TEXT NOT NULL REFERENCES study_artifacts(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('quiz', 'exam')),
+    answers_json TEXT NOT NULL DEFAULT '{}',
+    result_json TEXT NOT NULL DEFAULT '{}',
+    score_percent INTEGER,
+    awarded_marks INTEGER,
+    total_marks INTEGER,
+    status TEXT NOT NULL DEFAULT 'completed',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_study_attempts_artifact ON study_attempts(owner_id, artifact_id, kind, created_at DESC);
+
 CREATE TABLE IF NOT EXISTS study_progress (
     owner_id TEXT NOT NULL,
     file_id TEXT NOT NULL,
@@ -636,13 +651,139 @@ def get_artifact(owner_id: str, artifact_id: str) -> dict[str, Any] | None:
     return _artifact_out(row) if row else None
 
 
+def update_artifact(
+    owner_id: str,
+    artifact_id: str,
+    *,
+    status: str | None = None,
+    metadata: dict[str, Any] | None = None,
+    storage_key: str | None = None,
+) -> dict[str, Any] | None:
+    """Update an owned artifact's status, metadata and/or private storage key."""
+
+    with session() as connection:
+        row = connection.execute(
+            "SELECT * FROM study_artifacts WHERE owner_id = ? AND id = ?", (owner_id, artifact_id)
+        ).fetchone()
+        if row is None:
+            return None
+        next_status = status if status is not None else row["status"]
+        next_metadata = (
+            json.dumps(metadata, ensure_ascii=False)
+            if metadata is not None
+            else row["metadata_json"]
+        )
+        next_storage = storage_key if storage_key is not None else row["storage_key"]
+        connection.execute(
+            """UPDATE study_artifacts
+               SET status = ?, metadata_json = ?, storage_key = ?, updated_at = ?
+               WHERE owner_id = ? AND id = ?""",
+            (next_status, next_metadata, next_storage, now_iso(), owner_id, artifact_id),
+        )
+    return get_artifact(owner_id, artifact_id)
+
+
+def get_artifact_storage_key(owner_id: str, artifact_id: str) -> str | None:
+    with session() as connection:
+        row = connection.execute(
+            "SELECT storage_key FROM study_artifacts WHERE owner_id = ? AND id = ?",
+            (owner_id, artifact_id),
+        ).fetchone()
+    return str(row["storage_key"]) if row and row["storage_key"] else None
+
+
 def delete_artifact(owner_id: str, artifact_id: str) -> bool:
     with session() as connection:
+        connection.execute(
+            "DELETE FROM study_attempts WHERE owner_id = ? AND artifact_id = ?",
+            (owner_id, artifact_id),
+        )
         result = connection.execute(
             "DELETE FROM study_artifacts WHERE owner_id = ? AND id = ?",
             (owner_id, artifact_id),
         )
     return result.rowcount > 0
+
+
+def create_attempt(
+    owner_id: str,
+    artifact_id: str,
+    kind: str,
+    answers: dict[str, Any],
+    result: dict[str, Any],
+    *,
+    score_percent: int | None = None,
+    awarded_marks: int | None = None,
+    total_marks: int | None = None,
+    status: str = "completed",
+) -> dict[str, Any]:
+    """Persist an owner-scoped quiz or exam attempt and its result payload."""
+
+    attempt_id = _id()
+    stamp = now_iso()
+    with session() as connection:
+        owns = connection.execute(
+            "SELECT 1 FROM study_artifacts WHERE owner_id = ? AND id = ?",
+            (owner_id, artifact_id),
+        ).fetchone()
+        if owns is None:
+            raise PermissionError("Artifact not found.")
+        connection.execute(
+            """INSERT INTO study_attempts
+               (id, owner_id, artifact_id, kind, answers_json, result_json, score_percent,
+                awarded_marks, total_marks, status, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                attempt_id,
+                owner_id,
+                artifact_id,
+                kind,
+                json.dumps(answers, ensure_ascii=False),
+                json.dumps(result, ensure_ascii=False),
+                score_percent,
+                awarded_marks,
+                total_marks,
+                status,
+                stamp,
+            ),
+        )
+    return {
+        "id": attempt_id,
+        "artifact_id": artifact_id,
+        "kind": kind,
+        "answers": answers,
+        "result": result,
+        "score_percent": score_percent,
+        "awarded_marks": awarded_marks,
+        "total_marks": total_marks,
+        "status": status,
+        "created_at": stamp,
+    }
+
+
+def get_latest_attempt(owner_id: str, artifact_id: str, kind: str | None = None) -> dict[str, Any] | None:
+    query = "SELECT * FROM study_attempts WHERE owner_id = ? AND artifact_id = ?"
+    params: list[Any] = [owner_id, artifact_id]
+    if kind:
+        query += " AND kind = ?"
+        params.append(kind)
+    query += " ORDER BY created_at DESC, rowid DESC LIMIT 1"
+    with session() as connection:
+        row = connection.execute(query, params).fetchone()
+    if row is None:
+        return None
+    return {
+        "id": row["id"],
+        "artifact_id": row["artifact_id"],
+        "kind": row["kind"],
+        "answers": json.loads(row["answers_json"] or "{}"),
+        "result": json.loads(row["result_json"] or "{}"),
+        "score_percent": row["score_percent"],
+        "awarded_marks": row["awarded_marks"],
+        "total_marks": row["total_marks"],
+        "status": row["status"],
+        "created_at": row["created_at"],
+    }
 
 
 def seed_progress(owner_id: str, file_id: str, topics: list[str]) -> None:
@@ -784,6 +925,47 @@ def get_job(owner_id: str, job_id: str) -> dict[str, Any] | None:
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
     }
+
+
+def list_unfinished_jobs() -> list[dict[str, Any]]:
+    """Every unfinished background job across owners, for startup recovery."""
+
+    with session() as connection:
+        rows = connection.execute(
+            "SELECT * FROM study_jobs WHERE status NOT IN ('COMPLETED', 'FAILED', 'CANCELLED') "
+            "ORDER BY created_at"
+        ).fetchall()
+    return [
+        {
+            "owner_id": row["owner_id"],
+            "id": row["id"],
+            "artifact_id": row["artifact_id"],
+            "job_type": row["job_type"],
+            "status": row["status"],
+            "progress": row["progress"],
+        }
+        for row in rows
+    ]
+
+
+def list_unfinished_files() -> list[dict[str, Any]]:
+    """Every file left queued/processing across owners, for startup recovery."""
+
+    with session() as connection:
+        rows = connection.execute(
+            "SELECT owner_id, id, filename, storage_key, status FROM study_files "
+            "WHERE status IN ('QUEUED', 'PROCESSING') ORDER BY created_at"
+        ).fetchall()
+    return [
+        {
+            "owner_id": row["owner_id"],
+            "id": row["id"],
+            "filename": row["filename"],
+            "storage_key": row["storage_key"],
+            "status": row["status"],
+        }
+        for row in rows
+    ]
 
 
 def update_job(owner_id: str, job_id: str, status: str, progress: int | None = None, error: str | None = None) -> None:

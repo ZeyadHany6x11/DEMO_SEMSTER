@@ -1,27 +1,19 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { StudyAgentWorkspace } from "@/components/semster/study-agent/StudyAgentWorkspace";
-import { pageMeta } from "@/lib/page-meta";
-import { STUDY_VIEWS, type StudyView } from "@/lib/study-agent/types";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { isStudyView } from "@/lib/study-agent/navigation";
+import type { StudyView } from "@/lib/study-agent/types";
 
 type StudyAgentSearch = { view?: StudyView };
 
 export const Route = createFileRoute("/study-agent")({
   validateSearch: (search: Record<string, unknown>): StudyAgentSearch => {
     const raw = search["view"];
-    if (typeof raw === "string" && (STUDY_VIEWS as string[]).includes(raw)) {
-      return { view: raw as StudyView };
-    }
-    return {};
+    return isStudyView(raw) ? { view: raw } : {};
   },
-  head: () =>
-    pageMeta(
-      "Study Agent",
-      "Chat with your study materials and create summaries, quizzes, exams, lesson plans and verified course searches in SEMSTER.",
-    ),
-  component: StudyAgentRoute,
+  beforeLoad: ({ search }) => {
+    throw redirect({
+      to: "/study-assistant",
+      search: search.view ? { view: search.view } : {},
+      replace: true,
+    });
+  },
 });
-
-function StudyAgentRoute() {
-  const search = Route.useSearch();
-  return <StudyAgentWorkspace view={search.view ?? "agent"} />;
-}

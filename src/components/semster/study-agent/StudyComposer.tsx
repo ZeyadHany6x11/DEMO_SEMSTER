@@ -42,7 +42,7 @@ export function StudyComposer({
   return (
     <form
       onSubmit={submit}
-      className="rounded-2xl border border-border/80 bg-card p-1.5 shadow-soft transition focus-within:border-primary/45 focus-within:ring-4 focus-within:ring-primary/10"
+      className="rounded-2xl border border-border/80 bg-card p-1.5 shadow-soft transition focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10"
     >
       <div className="flex items-end gap-1.5">
         <button
@@ -51,7 +51,7 @@ export function StudyComposer({
           disabled={uploading}
           aria-label="Attach study files"
           title={
-            uploading ? "Uploading files…" : "Attach PDF, DOCX, PPTX, XLSX, text or image files"
+            uploading ? "Uploading files." : "Attach PDF, DOCX, PPTX, XLSX, text or image files"
           }
           className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-50"
         >
@@ -77,7 +77,7 @@ export function StudyComposer({
           onKeyDown={onKeyDown}
           rows={1}
           maxLength={4000}
-          aria-label="Message the Study Agent"
+          aria-label="Message the Study Assistant"
           placeholder={placeholder}
           className="max-h-36 min-h-10 min-w-0 flex-1 resize-none self-center bg-transparent px-1 py-2 text-[15px] leading-6 text-foreground outline-none placeholder:text-muted-foreground/80"
         />
@@ -86,7 +86,7 @@ export function StudyComposer({
           type="button"
           disabled
           aria-label="Voice input is not available"
-          title="Voice input is not connected to the Study Agent yet."
+          title="Voice input is not connected to the Study Assistant yet."
           className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-muted-foreground/60"
         >
           <Mic className="h-[18px] w-[18px]" />
@@ -95,7 +95,7 @@ export function StudyComposer({
           type="submit"
           disabled={!canSend}
           aria-label={sending ? "Sending message" : "Send message"}
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-[#6d4df5] text-white shadow-glow transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand text-navy shadow-glow transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
         >
           {sending ? (
             <Loader2 className="h-[18px] w-[18px] animate-spin" />

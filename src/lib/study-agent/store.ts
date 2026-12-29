@@ -153,6 +153,35 @@ function isPendingFile(file: StudyFile): boolean {
   return file.status === "UPLOADING" || file.status === "QUEUED" || file.status === "PROCESSING";
 }
 
+function isPendingArtifact(artifact: StudyArtifact): boolean {
+  if (artifact.sample) return false;
+  if (artifact.type !== "video_plan") return false;
+  const renderState = artifact.metadata.render_state;
+  if (renderState === "queued" || renderState === "rendering") return true;
+  return !renderState && artifact.status !== "FAILED" && artifact.status !== "COMPLETED";
+}
+
+function reconcileMessages(messages: StudyMessage[], artifacts: StudyArtifact[]): StudyMessage[] {
+  if (!messages.length || !artifacts.length) return messages;
+  const latest = new Map(artifacts.map((artifact) => [artifact.id, artifact]));
+  let changed = false;
+  const next = messages.map((message) => {
+    if (!message.artifact) return message;
+    const fresh = latest.get(message.artifact.id);
+    if (!fresh || fresh === message.artifact) return message;
+    if (
+      fresh.status === message.artifact.status &&
+      fresh.updated_at === message.artifact.updated_at &&
+      fresh.metadata === message.artifact.metadata
+    ) {
+      return message;
+    }
+    changed = true;
+    return { ...message, artifact: fresh };
+  });
+  return changed ? next : messages;
+}
+
 function defaultSelection(files: StudyFile[]): string[] {
   const first =
     files.find((file) => file.status === "READY" || file.status === "PARTIALLY_PROCESSED") ??
@@ -446,7 +475,7 @@ async function loadLiveData(token: number, health: StudyHealth, initial: boolean
       selectedFileIds: selected,
       progress,
     });
-    if (files.some(isPendingFile)) schedulePoll(token);
+    if (files.some(isPendingFile) || artifacts.some(isPendingArtifact)) schedulePoll(token);
   } catch (error) {
     if (token !== initToken) return;
     if (error instanceof StudyApiError && error.unreachable) {
@@ -471,19 +500,27 @@ function schedulePoll(token: number) {
     pollTimer = null;
     if (token !== initToken || state.mode !== "live") return;
     try {
-      const files = await api.listFiles();
+      const [files, artifacts] = await Promise.all([
+        api.listFiles(),
+        api.listArtifacts().catch(() => state.artifacts),
+      ]);
       if (token !== initToken) return;
       pollFailures = 0;
       let selected = state.selectedFileIds.filter((id) => files.some((file) => file.id === id));
       if (!selected.length && state.selectedFileIds.length && files.length) {
         selected = defaultSelection(files);
       }
-      setState({ files, selectedFileIds: selected });
+      setState({
+        files,
+        artifacts,
+        messages: reconcileMessages(state.messages, artifacts),
+        selectedFileIds: selected,
+      });
       if (selected.length) {
         const progress = await api.getProgress(selected[0]!).catch(() => null);
         if (token === initToken && progress) setState({ progress });
       }
-      if (files.some(isPendingFile)) schedulePoll(token);
+      if (files.some(isPendingFile) || artifacts.some(isPendingArtifact)) schedulePoll(token);
     } catch {
       pollFailures += 1;
       if (pollFailures < 5) schedulePoll(token);
@@ -671,8 +708,10 @@ async function sendLiveMessage(message: string, agentChoice: StudyAgentChoice): 
     setState({
       artifacts,
       conversations,
+      messages: reconcileMessages(state.messages, artifacts),
       ...(progress ? { progress } : {}),
     });
+    if (artifacts.some(isPendingArtifact)) schedulePoll(initToken);
   } catch (error) {
     if (state.sessionKey !== sessionKey) return;
     const detail = errorMessage(error, "The message could not be sent to the Study Agent.");

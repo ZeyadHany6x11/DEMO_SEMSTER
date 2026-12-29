@@ -76,10 +76,10 @@ export function StudyCollectionsView({ onNavigate }: { onNavigate: (view: StudyV
 
   return (
     <div className="space-y-5">
-      <section className="rounded-3xl border border-border/70 bg-card p-4 shadow-soft sm:p-5">
+      <section className="rounded-2xl border border-border/70 bg-card p-4 shadow-soft sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
               <FolderPlus className="h-5 w-5" />
             </span>
             <div>
@@ -108,7 +108,7 @@ export function StudyCollectionsView({ onNavigate }: { onNavigate: (view: StudyV
           <button
             type="submit"
             disabled={!name.trim() || busy}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-navy shadow-soft transition hover:brightness-110 disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             Create collection
@@ -132,10 +132,10 @@ export function StudyCollectionsView({ onNavigate }: { onNavigate: (view: StudyV
             return (
               <section
                 key={collection.id}
-                className="flex flex-col rounded-3xl border border-border/70 bg-card p-4 shadow-soft"
+                className="flex flex-col rounded-2xl border border-border/70 bg-card p-4 shadow-soft"
               >
                 <div className="flex items-start gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
                     <FolderOpen className="h-5 w-5" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -219,8 +219,10 @@ export function StudyCollectionsView({ onNavigate }: { onNavigate: (view: StudyV
           })}
         </div>
       ) : (
-        <div className="rounded-3xl border border-dashed bg-card/60 px-6 py-14 text-center">
-          <FolderOpen className="mx-auto h-8 w-8 text-muted-foreground" />
+        <div className="rounded-2xl border border-dashed bg-card/60 px-6 py-14 text-center">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-accent text-accent-foreground">
+            <FolderOpen className="h-5 w-5" />
+          </span>
           <h3 className="mt-3 font-display text-lg font-bold">No collections yet</h3>
           <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-muted-foreground">
             Create a collection above, then move files into it from My Library to keep each course

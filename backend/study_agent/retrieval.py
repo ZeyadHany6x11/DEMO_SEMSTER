@@ -141,37 +141,44 @@ def citations(retrieved: list[RetrievedChunk]) -> list[dict[str, Any]]:
     return output
 
 
+def document_chunks(owner_id: str, file_id: str) -> list[RetrievedChunk]:
+    """Every indexed chunk for one owned file, in document order."""
+
+    rows = store.list_chunks(owner_id, [file_id])
+    return [
+        RetrievedChunk(
+            chunk_id=row["id"],
+            file_id=row["file_id"],
+            file_name=row["file_name"],
+            content=row["content"],
+            page=row["page_number"],
+            slide=row["slide_number"],
+            sheet_name=row["sheet_name"],
+            section=(row["metadata"] or {}).get("section"),
+            score=1.0,
+        )
+        for row in rows
+    ]
+
+
 def whole_document_context(owner_id: str, file_id: str, max_chars: int = 12000) -> tuple[str, list[RetrievedChunk]]:
     """Return ordered chunk text for hierarchical whole-document work."""
 
-    rows = store.list_chunks(owner_id, [file_id])
     pieces: list[str] = []
     refs: list[RetrievedChunk] = []
     total = 0
-    for row in rows:
+    for item in document_chunks(owner_id, file_id):
         location = (
-            f"page {row['page_number']}" if row["page_number"] else
-            f"slide {row['slide_number']}" if row["slide_number"] else
-            f"sheet {row['sheet_name']}" if row["sheet_name"] else "document"
+            f"page {item.page}" if item.page else
+            f"slide {item.slide}" if item.slide else
+            f"sheet {item.sheet_name}" if item.sheet_name else "document"
         )
-        chunk = f"### {row['file_name']} — {location}\n{row['content']}"
+        chunk = f"### {item.file_name} - {location}\n{item.content}"
         if total + len(chunk) > max_chars and pieces:
             break
         pieces.append(chunk)
         total += len(chunk)
-        refs.append(
-            RetrievedChunk(
-                chunk_id=row["id"],
-                file_id=row["file_id"],
-                file_name=row["file_name"],
-                content=row["content"],
-                page=row["page_number"],
-                slide=row["slide_number"],
-                sheet_name=row["sheet_name"],
-                section=(row["metadata"] or {}).get("section"),
-                score=1.0,
-            )
-        )
+        refs.append(item)
     return "\n\n".join(pieces), refs
 
 

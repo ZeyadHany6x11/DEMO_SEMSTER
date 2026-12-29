@@ -1,11 +1,24 @@
-# Direct runtime packages used by the existing RAG notebook.
-# Install together with backend/requirements.txt on Python 3.12.
-ipython==9.18.1
-langchain==1.5.0
-langchain-core==1.8.0
-langchain-openai==1.8.0
-numpy==2.5.4
-openai==3.49.0
-scikit-learn==1.9.1
-sentence-transformers==6.3.0
-sqlitesearch==0.3.0
+# RAG dependencies for the Agentic RAG notebook and the Study Assistant embedding
+# loader. Install with:
+#   py -3.12 -m pip install -r backend\requirements.txt -r backend\requirements-rag.txt
+#
+# OR-Tools is not used by this backend; the standalone optimization folder is
+# not part of this share.
+
+torch>=2.2
+transformers>=4.40
+sentence-transformers>=2.7
+tokenizers>=0.20
+sentencepiece>=0.2
+huggingface_hub>=0.24
+safetensors>=0.4
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
+joblib>=1.3
+sqlitesearch>=0.3
+langchain>=0.3
+langchain-core>=0.3
+langchain-openai>=0.3
+langgraph>=0.2
+ipython>=8.0

@@ -25,7 +25,7 @@ BACKEND_DIR = Path(__file__).resolve().parent
 DEFAULT_RAG_ROOT = BACKEND_DIR / "rag_assets"
 DEFAULT_RAG_SITE_PACKAGES = BACKEND_DIR / "rag_vendor"
 NOTEBOOK_NAME = "university_agentic_rag.ipynb"
-EMBEDDING_MODEL = "BAAI/bge-m3"
+EMBEDDING_MODEL = os.getenv("SEMSTER_EMBEDDING_MODEL", "BAAI/bge-m3")
 CHAT_MODEL = "free/muse-spark-1.3"
 SEMANTIC_INTENT_PROFILES = (
     ("identity", (
@@ -250,10 +250,9 @@ class RagRuntime:
         helper_path = root / "university_assistant_instructions.py"
         soul_path = BACKEND_DIR.parent / "SOUL.md"
         model_path = root / "bge-m3"
+        local_model = model_path.is_dir()
         required = (notebook_path, database_path, embeddings_path, helper_path)
         missing = [str(path) for path in required if not path.is_file()]
-        if not model_path.is_dir():
-            missing.append(str(model_path))
         if missing:
             raise RuntimeError(f"The local university assistant files are missing: {', '.join(missing)}")
         try:
@@ -276,10 +275,12 @@ class RagRuntime:
         if not os.environ.get("OPENAI_API_KEY"):
             os.environ["OPENAI_API_KEY"] = api_key
 
-        # Ensure both Transformers and Hugging Face Hub fail locally if the
-        # already-downloaded model is incomplete; startup never fetches weights.
-        os.environ["HF_HUB_OFFLINE"] = "1"
-        os.environ["TRANSFORMERS_OFFLINE"] = "1"
+        if local_model:
+            # Use the project snapshot exactly as shipped and never fetch weights.
+            os.environ["HF_HUB_OFFLINE"] = "1"
+            os.environ["TRANSFORMERS_OFFLINE"] = "1"
+        # Otherwise leave Hugging Face Hub online so the first run can download
+        # SEMSTER_EMBEDDING_MODEL (default BAAI/bge-m3).
 
         try:
             notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
@@ -291,7 +292,7 @@ class RagRuntime:
             0: "SentenceTransformer",
             1: "university_embeddings.npz",
             2: "TextSearchIndex",
-            4: 'SentenceTransformer("BAAI/bge-m3")',
+            4: "SentenceTransformer(",
             6: "search_university",
             7: "ChatOpenAI",
             8: "create_agent",
@@ -332,18 +333,19 @@ class RagRuntime:
                         from sentence_transformers import SentenceTransformer as SentenceTransformerClass
 
                         def load_cached_model(name: str, *args: Any, **kwargs: Any) -> Any:
-                            if name != EMBEDDING_MODEL:
-                                raise RuntimeError(
-                                    f"Only the existing local model {EMBEDDING_MODEL} is configured."
-                                )
-                            kwargs["local_files_only"] = True
-                            return SentenceTransformerClass(str(model_path), *args, **kwargs)
+                            if local_model:
+                                kwargs["local_files_only"] = True
+                                return SentenceTransformerClass(str(model_path), *args, **kwargs)
+                            configured = Path(EMBEDDING_MODEL).expanduser()
+                            model_id = str(configured) if configured.is_dir() else EMBEDDING_MODEL
+                            kwargs.pop("local_files_only", None)
+                            return SentenceTransformerClass(model_id, *args, **kwargs)
 
                         namespace["SentenceTransformer"] = load_cached_model
                     except Exception as exc:
                         raise RuntimeError(
-                            "Could not prepare local-only BGE-M3 loading. Confirm that "
-                            "sentence-transformers is installed in the RAG environment."
+                            "Could not prepare BGE-M3 loading. Confirm that sentence-transformers "
+                            "is installed in the RAG environment."
                         ) from exc
 
                 if index == 8:
@@ -360,11 +362,14 @@ class RagRuntime:
                     exec(compile(source, f"{notebook_path}#cell-{index}", "exec"), namespace)
                 except Exception as exc:
                     if index == 4:
-                        raise RuntimeError(
-                            "Could not load the project-local BGE-M3 model. "
-                            "No model download was attempted. Restore the files in "
-                            f"{model_path} and restart the backend."
-                        ) from exc
+                        if local_model:
+                            detail = f"Restore the files in {model_path} and restart the backend."
+                        else:
+                            detail = (
+                                f"Could not load '{EMBEDDING_MODEL}'. Check network/Hugging Face "
+                                "access or set SEMSTER_EMBEDDING_MODEL to a local model directory."
+                            )
+                        raise RuntimeError(f"Could not load the BGE-M3 embedding model. {detail}") from exc
                     if index == 2:
                         raise RuntimeError(
                             "Could not open the local university search index for read-only searches. "

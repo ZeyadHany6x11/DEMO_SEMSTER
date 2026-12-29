@@ -13,15 +13,16 @@ import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from starlette.concurrency import run_in_threadpool
 
 from ..security import RateLimiter, chat_limiter, read_session_token
 from ..student_auth import get_student_session
-from . import embeddings, ingestion, store
+from . import embeddings, grading, ingestion, store, video_render
 from .config import (
     MAX_UPLOAD_BYTES,
+    STUDY_ARTIFACTS_DIR,
     STUDY_FILES_DIR,
     SUPPORTED_EXTENSIONS,
     redact,
@@ -30,11 +31,13 @@ from .llm import model_status
 from .orchestrator import run_study_agent
 from .schemas import (
     StudyArtifactOut,
+    StudyAttemptOut,
     StudyChatResponse,
     StudyCollectionIn,
     StudyCollectionOut,
     StudyConversationIn,
     StudyConversationOut,
+    StudyExamEvaluateIn,
     StudyFileOut,
     StudyFilePatch,
     StudyHealthOut,
@@ -42,6 +45,7 @@ from .schemas import (
     StudyMessageIn,
     StudyMessageOut,
     StudyProgressOut,
+    StudyQuizGradeIn,
 )
 from .agents import web_search
 
@@ -108,6 +112,7 @@ async def study_health() -> StudyHealthOut:
     status = model_status()
     embedding_ready = embeddings.embeddings_available()
     search_ready = web_search.is_configured()
+    video_ready, video_error = video_render.render_available()
     return StudyHealthOut(
         status="ok" if status["available"] else "degraded",
         model=str(status["model"]),
@@ -116,6 +121,9 @@ async def study_health() -> StudyHealthOut:
         llm_available=bool(status["available"]),
         embeddings_available=embedding_ready,
         web_search_configured=search_ready,
+        web_search_provider=web_search.configured_provider(),
+        video_render_available=video_ready,
+        video_render_error=video_error,
         supported_extensions=sorted(SUPPORTED_EXTENSIONS),
     )
 
@@ -146,7 +154,6 @@ async def file_status(file_id: str, principal: StudyPrincipal = Depends(require_
 @router.post("/files", response_model=StudyFileOut, status_code=202)
 async def upload_file(
     request: Request,
-    background_tasks: BackgroundTasks,
     filename: str = Query(min_length=1, max_length=255),
     principal: StudyPrincipal = Depends(require_study_principal),
 ) -> dict:
@@ -187,7 +194,9 @@ async def upload_file(
     except Exception:
         path.unlink(missing_ok=True)
         raise
-    background_tasks.add_task(ingestion.ingest_file_safely, principal.owner_id, file_id, path, safe_name)
+    from . import worker as study_worker
+
+    study_worker.worker.submit_ingestion(principal.owner_id, file_id, path, safe_name)
     return file
 
 
@@ -195,7 +204,6 @@ async def upload_file(
 @router.post("/files/{file_id}/retry-processing", response_model=StudyFileOut, status_code=202)
 async def retry_file(
     file_id: str,
-    background_tasks: BackgroundTasks,
     principal: StudyPrincipal = Depends(require_study_principal),
 ) -> dict:
     _require_student(principal)
@@ -206,7 +214,9 @@ async def retry_file(
     if not path.is_file():
         raise HTTPException(status_code=410, detail="The original file is no longer stored, upload it again.")
     await run_in_threadpool(store.update_file_status, principal.owner_id, file_id, "QUEUED")
-    background_tasks.add_task(ingestion.ingest_file_safely, principal.owner_id, file_id, path, file["name"])
+    from . import worker as study_worker
+
+    study_worker.worker.submit_ingestion(principal.owner_id, file_id, path, file["name"])
     return await get_file(file_id, principal)
 
 
@@ -369,9 +379,12 @@ async def send_message(
         )
         artifact_id = str(artifact["id"])
         if output.artifact_type == "video_plan":
-            await run_in_threadpool(
+            job = await run_in_threadpool(
                 store.create_job, principal.owner_id, "video_render", artifact_id, "SCRIPTED", 25
             )
+            from . import worker as study_worker
+
+            study_worker.worker.submit_video_job(principal.owner_id, str(job["id"]), artifact_id)
         if output.artifact_type in {"quiz", "exam", "summary"}:
             for file_id in output.artifact_metadata.get("file_ids", []):
                 await run_in_threadpool(store.mark_topic_completed, principal.owner_id, str(file_id), 1)
@@ -433,11 +446,120 @@ async def get_artifact(artifact_id: str, principal: StudyPrincipal = Depends(req
     return artifact
 
 
+@router.post("/artifacts/{artifact_id}/quiz/grade", response_model=StudyAttemptOut)
+async def grade_quiz_artifact(
+    artifact_id: str,
+    body: StudyQuizGradeIn,
+    principal: StudyPrincipal = Depends(require_study_principal),
+) -> dict:
+    artifact = await run_in_threadpool(store.get_artifact, principal.owner_id, artifact_id)
+    if artifact is None:
+        raise HTTPException(status_code=404, detail="Artifact not found.")
+    if artifact.get("type") != "quiz":
+        raise HTTPException(status_code=400, detail="Only quiz artifacts can be graded here.")
+    if not isinstance((artifact.get("metadata") or {}).get("questions"), list) or not (artifact.get("metadata") or {}).get("questions"):
+        raise HTTPException(status_code=400, detail="This quiz has no questions to grade.")
+    result = await run_in_threadpool(grading.grade_quiz, artifact, body.answers)
+    attempt = await run_in_threadpool(
+        store.create_attempt,
+        principal.owner_id,
+        artifact_id,
+        "quiz",
+        body.answers,
+        result,
+        score_percent=int(result["percent"]),
+    )
+    return attempt
+
+
+@router.post("/artifacts/{artifact_id}/exam/evaluate", response_model=StudyAttemptOut)
+async def evaluate_exam_artifact(
+    artifact_id: str,
+    body: StudyExamEvaluateIn,
+    principal: StudyPrincipal = Depends(require_study_principal),
+) -> dict:
+    artifact = await run_in_threadpool(store.get_artifact, principal.owner_id, artifact_id)
+    if artifact is None:
+        raise HTTPException(status_code=404, detail="Artifact not found.")
+    if artifact.get("type") != "exam":
+        raise HTTPException(status_code=400, detail="Only exam artifacts can be evaluated here.")
+    sections = (artifact.get("metadata") or {}).get("sections")
+    if not isinstance(sections, list) or not sections:
+        raise HTTPException(status_code=400, detail="This exam has no sections to evaluate.")
+    result = await run_in_threadpool(grading.evaluate_exam, artifact, body.answers)
+    attempt = await run_in_threadpool(
+        store.create_attempt,
+        principal.owner_id,
+        artifact_id,
+        "exam",
+        body.answers,
+        result,
+        score_percent=int(result.get("percent") or 0) if result.get("status") == "completed" else None,
+        awarded_marks=result.get("awarded_marks"),
+        total_marks=result.get("total_marks"),
+        status=str(result.get("status") or "completed"),
+    )
+    return attempt
+
+
+@router.get("/artifacts/{artifact_id}/attempts/latest", response_model=StudyAttemptOut)
+async def latest_attempt(
+    artifact_id: str,
+    kind: str | None = Query(default=None, pattern="^(quiz|exam)$"),
+    principal: StudyPrincipal = Depends(require_study_principal),
+) -> dict:
+    artifact = await run_in_threadpool(store.get_artifact, principal.owner_id, artifact_id)
+    if artifact is None:
+        raise HTTPException(status_code=404, detail="Artifact not found.")
+    attempt = await run_in_threadpool(store.get_latest_attempt, principal.owner_id, artifact_id, kind)
+    if attempt is None:
+        raise HTTPException(status_code=404, detail="No saved attempt for this artifact yet.")
+    return attempt
+
+
+@router.get("/artifacts/{artifact_id}/media")
+async def artifact_media(
+    artifact_id: str,
+    principal: StudyPrincipal = Depends(require_study_principal),
+) -> FileResponse:
+    artifact = await run_in_threadpool(store.get_artifact, principal.owner_id, artifact_id)
+    if artifact is None:
+        raise HTTPException(status_code=404, detail="Artifact not found.")
+    metadata = artifact.get("metadata") or {}
+    render_state = str(metadata.get("render_state") or "")
+    if render_state != "completed":
+        raise HTTPException(status_code=409, detail="This artifact has no completed media file yet.")
+    storage_key = await run_in_threadpool(store.get_artifact_storage_key, principal.owner_id, artifact_id)
+    if not storage_key:
+        raise HTTPException(status_code=404, detail="No media file is stored for this artifact.")
+    root = STUDY_ARTIFACTS_DIR.resolve()
+    path = (STUDY_ARTIFACTS_DIR / storage_key).resolve()
+    try:
+        path.relative_to(root)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="No media file is stored for this artifact.")
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="The rendered media file is no longer stored.")
+    video_meta = metadata.get("video") if isinstance(metadata.get("video"), dict) else {}
+    media_type = str(video_meta.get("mime_type") or "video/mp4")
+    filename_slug = re.sub(r"[^A-Za-z0-9-_]+", "-", str(artifact.get("title") or "lesson")).strip("-")[:60] or "lesson"
+    return FileResponse(path, media_type=media_type, filename=f"{filename_slug}.mp4")
+
+
 @router.delete("/artifacts/{artifact_id}")
 async def delete_artifact(artifact_id: str, principal: StudyPrincipal = Depends(require_study_principal)) -> dict:
+    storage_key = await run_in_threadpool(store.get_artifact_storage_key, principal.owner_id, artifact_id)
     deleted = await run_in_threadpool(store.delete_artifact, principal.owner_id, artifact_id)
     if not deleted:
         raise HTTPException(status_code=404, detail="Artifact not found.")
+    if storage_key:
+        root = STUDY_ARTIFACTS_DIR.resolve()
+        path = (STUDY_ARTIFACTS_DIR / storage_key).resolve()
+        try:
+            path.relative_to(root)
+            path.unlink(missing_ok=True)
+        except (ValueError, OSError):
+            pass
     return {"deleted": True}
 
 

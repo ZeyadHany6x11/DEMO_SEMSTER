@@ -392,7 +392,7 @@ A neural network learns by adjusting its weights so its predictions get closer t
           status: "SCRIPTED",
           render_state: "not_rendered",
           scope: "sample-preview",
-          note: "Sample script and scene plan only. Audio narration and video rendering are not connected.",
+          note: "Sample script and scene plan only. In the live workspace a background job renders narration and an MP4; this preview never creates a video file.",
         },
       };
       const outline = scenes
@@ -402,7 +402,7 @@ A neural network learns by adjusting its weights so its predictions get closer t
         )
         .join("\n");
       return sampleReply(
-        `I prepared a sample **7-minute lesson plan** for Neural Networks.pdf: **${artifact.title}**.\n\n${outline}\n\n> **Render status:** This is a sample script and scene plan. Audio narration and video rendering are not connected, so no video file has been produced.`,
+        `I prepared a sample **7-minute lesson plan** for Neural Networks.pdf: **${artifact.title}**.\n\n${outline}\n\n> **Render status:** This is a sample script and scene plan. In the live workspace, a background job renders narration and a real MP4; this preview does not create a video file.`,
         {
           id: "video",
           toolLabel: "Sample preview — prepared a sample lesson plan",
@@ -414,7 +414,7 @@ A neural network learns by adjusting its weights so its predictions get closer t
 
     case "course_search": {
       return sampleReply(
-        `**Web search is not configured**, and this sample preview cannot verify external courses or links.\n\n- No course links have been invented.\n- To enable real course recommendations, configure \`TAVILY_API_KEY\` or \`EXA_API_KEY\` for the Python Study Agent backend.\n- Once connected, ask again and I will list verified results with their exact URLs.`,
+        `**This is a sample preview**, so it cannot search the web or verify external courses and links.\n\n- No course links have been invented.\n- In the live workspace, the Study Assistant searches real sources: Tavily/Exa when a backend key is configured, or keyless DuckDuckGo, Wikipedia and OpenAlex.\n- Sign in with your Student ID and ask again to see verified results with their exact URLs.`,
         {
           id: "course_search",
           toolLabel: "Sample preview — web search not configured",

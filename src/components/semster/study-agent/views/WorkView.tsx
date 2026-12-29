@@ -20,7 +20,7 @@ import {
   useStudyWorkspace,
 } from "@/lib/study-agent/store";
 import { formatDate } from "@/lib/study-agent/sample";
-import type { StudyArtifact, StudyView } from "@/lib/study-agent/types";
+import type { StudyArtifact, StudyArtifactFilter, StudyView } from "@/lib/study-agent/types";
 import { StudyArtifactCard } from "../StudyArtifactCard";
 import { StudyBadge } from "../shared";
 
@@ -33,8 +33,84 @@ const ARTIFACT_META: Record<string, { label: string; icon: LucideIcon }> = {
   course_search: { label: "Course recommendations", icon: Globe },
 };
 
-export function StudyWorkView({ onNavigate }: { onNavigate: (view: StudyView) => void }) {
+const FILTER_COPY: Record<
+  StudyArtifactFilter,
+  { heading: string; subtitle: string; empty: string; emptyHint: string }
+> = {
+  all: {
+    heading: "Generated Content",
+    subtitle:
+      "Summaries, quizzes, exam papers, video lessons and verified course searches created in this workspace.",
+    empty: "No generated content yet",
+    emptyHint:
+      "Use a quick action in Study Chat - summarize, quiz, exam, video lesson or find similar courses.",
+  },
+  generated: {
+    heading: "Generated Content",
+    subtitle:
+      "Every summary, quiz, exam paper, video lesson and verified course search created in this workspace.",
+    empty: "No generated content yet",
+    emptyHint:
+      "Use a quick action in Study Chat - summarize, quiz, exam, video lesson or find similar courses.",
+  },
+  summaries: {
+    heading: "Summaries",
+    subtitle: "Document summaries generated from your selected study materials.",
+    empty: "No summaries yet",
+    emptyHint: "Open Study Chat, select a file, and ask for a summary or revision notes.",
+  },
+  quizzes: {
+    heading: "Quizzes",
+    subtitle: "Practice quizzes generated from your study materials.",
+    empty: "No quizzes yet",
+    emptyHint: "Open Study Chat, select a file, and ask the Quiz agent to test you.",
+  },
+  exams: {
+    heading: "Exams",
+    subtitle: "Mock exam papers with mark schemes generated from your materials.",
+    empty: "No exams yet",
+    emptyHint: "Open Study Chat, select your files, and ask for a mock exam.",
+  },
+  videos: {
+    heading: "Video Lessons",
+    subtitle: "Narrated video lessons rendered from your study materials.",
+    empty: "No video lessons yet",
+    emptyHint:
+      "Open Study Chat, select a file, and ask the Video Lesson agent to turn it into a lesson.",
+  },
+};
+
+function filterArtifacts(
+  artifacts: StudyArtifact[],
+  filter: StudyArtifactFilter,
+): StudyArtifact[] {
+  switch (filter) {
+    case "summaries":
+      return artifacts.filter((artifact) => artifact.type === "summary");
+    case "quizzes":
+      return artifacts.filter((artifact) => artifact.type === "quiz");
+    case "exams":
+      return artifacts.filter((artifact) => artifact.type === "exam");
+    case "videos":
+      return artifacts.filter(
+        (artifact) => artifact.type === "video_plan" || artifact.type === "video",
+      );
+    default:
+      return artifacts;
+  }
+}
+
+export function StudyWorkView({
+  onNavigate,
+  filter = "all",
+}: {
+  onNavigate: (view: StudyView) => void;
+  filter?: StudyArtifactFilter;
+}) {
   const { conversations, artifacts, files, mode, activeConversationId } = useStudyWorkspace();
+  const copy = FILTER_COPY[filter];
+  const visibleArtifacts = filterArtifacts(artifacts, filter);
+  const showConversations = filter === "all";
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [confirmConversation, setConfirmConversation] = useState<string | null>(null);
   const [confirmArtifact, setConfirmArtifact] = useState<string | null>(null);
@@ -110,6 +186,7 @@ export function StudyWorkView({ onNavigate }: { onNavigate: (view: StudyView) =>
 
   return (
     <div className="space-y-6">
+      {showConversations ? (
       <section className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
@@ -176,29 +253,29 @@ export function StudyWorkView({ onNavigate }: { onNavigate: (view: StudyView) =>
           </ul>
         ) : (
           <div className="rounded-2xl border border-dashed bg-card/60 px-5 py-9 text-center">
-            <MessageSquare className="mx-auto h-6 w-6 text-muted-foreground" />
+            <span className="mx-auto grid h-10 w-10 place-items-center rounded-xl bg-accent text-accent-foreground">
+              <MessageSquare className="h-4 w-4" />
+            </span>
             <p className="mt-2 font-semibold">No conversations yet</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Ask the Study Agent a question and your chat will appear here.
+              Ask the Study Assistant a question and your chat will appear here.
             </p>
           </div>
         )}
       </section>
+      ) : null}
 
       <section className="space-y-3">
         <div>
           <h2 className="flex items-center gap-2 font-display text-lg font-bold">
-            <ListChecks className="h-5 w-5 text-primary" /> Artifacts
+            <ListChecks className="h-5 w-5 text-primary" /> {copy.heading}
           </h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Summaries, quizzes, exam papers, lesson plans and verified course searches created in
-            this workspace.
-          </p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{copy.subtitle}</p>
         </div>
 
-        {artifacts.length ? (
+        {visibleArtifacts.length ? (
           <ul className="space-y-2.5">
-            {artifacts.map((artifact) => {
+            {visibleArtifacts.map((artifact) => {
               const meta = ARTIFACT_META[artifact.type] ?? { label: artifact.type, icon: FileText };
               const Icon = meta.icon;
               const open = expanded.has(artifact.id);
@@ -210,7 +287,7 @@ export function StudyWorkView({ onNavigate }: { onNavigate: (view: StudyView) =>
                   className="rounded-2xl border border-border/70 bg-card p-3.5 shadow-soft sm:p-4"
                 >
                   <div className="flex flex-wrap items-start gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
                       <Icon className="h-4 w-4" />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -221,7 +298,17 @@ export function StudyWorkView({ onNavigate }: { onNavigate: (view: StudyView) =>
                           <StudyBadge tone="warning">Sample preview</StudyBadge>
                         ) : null}
                         {artifact.type === "video_plan" ? (
-                          <StudyBadge tone="muted">Script only · not rendered</StudyBadge>
+                          artifact.metadata.render_state === "completed" ? (
+                            <StudyBadge tone="success">Video rendered</StudyBadge>
+                          ) : artifact.metadata.render_state === "failed" ||
+                            artifact.status === "FAILED" ? (
+                            <StudyBadge tone="danger">Rendering failed</StudyBadge>
+                          ) : artifact.metadata.render_state === "rendering" ||
+                            artifact.metadata.render_state === "queued" ? (
+                            <StudyBadge tone="warning">Rendering video...</StudyBadge>
+                          ) : (
+                            <StudyBadge tone="muted">Script only · not rendered</StudyBadge>
+                          )
                         ) : null}
                       </div>
                       <p className="mt-0.5 text-xs text-muted-foreground">
@@ -264,12 +351,11 @@ export function StudyWorkView({ onNavigate }: { onNavigate: (view: StudyView) =>
           </ul>
         ) : (
           <div className="rounded-2xl border border-dashed bg-card/60 px-5 py-9 text-center">
-            <ListChecks className="mx-auto h-6 w-6 text-muted-foreground" />
-            <p className="mt-2 font-semibold">No artifacts yet</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Use a quick action in the Study Agent — summarize, quiz, exam, video lesson or find
-              similar courses.
-            </p>
+            <span className="mx-auto grid h-10 w-10 place-items-center rounded-xl bg-accent text-accent-foreground">
+              <ListChecks className="h-4 w-4" />
+            </span>
+            <p className="mt-2 font-semibold">{copy.empty}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{copy.emptyHint}</p>
           </div>
         )}
       </section>

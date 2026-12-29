@@ -20,6 +20,12 @@ import {
   makeId,
 } from "@/lib/study-agent/sample";
 import { STUDY_AGENTS, STUDY_VIEWS, type StudyQuizQuestion } from "@/lib/study-agent/types";
+import {
+  STUDY_NAV_ITEMS,
+  activeStudyNavView,
+  normalizeStudyView,
+  studyViewSearch,
+} from "@/lib/study-agent/navigation";
 
 describe("Study Agent sample data", () => {
   it("marks every sample file, message and artifact as preview data", () => {
@@ -154,11 +160,11 @@ describe("Study Agent sample preview replies", () => {
       selectedFileIds: ["neural-networks"],
       agent: "course_search",
     });
-    // Sample preview never invents external course links; it explains the missing search key.
+    // Sample preview never invents external course links; it explains where live search runs.
     expect(courses.artifact).toBeNull();
     expect(courses.message.tool?.status).toBe("error");
-    expect(courses.message.content).toMatch(/not configured/i);
-    expect(courses.message.content).toMatch(/TAVILY_API_KEY/);
+    expect(courses.message.content).toMatch(/sample preview/i);
+    expect(courses.message.content).toMatch(/keyless DuckDuckGo, Wikipedia and OpenAlex/i);
   });
 });
 
@@ -199,13 +205,13 @@ describe("Study Agent grading helpers", () => {
   });
 
   it("grades multiple choice, true/false and short answers", () => {
-    expect(gradeQuizAnswer(questions[0], 1)).toBe(true);
-    expect(gradeQuizAnswer(questions[0], 0)).toBe(false);
-    expect(gradeQuizAnswer(questions[0], undefined)).toBe(false);
-    expect(gradeQuizAnswer(questions[1], 0)).toBe(true);
-    expect(gradeQuizAnswer(questions[2], "Eta")).toBe(true);
-    expect(gradeQuizAnswer(questions[2], "η")).toBe(true);
-    expect(gradeQuizAnswer(questions[2], "alpha")).toBe(false);
+    expect(gradeQuizAnswer(questions[0]!, 1)).toBe(true);
+    expect(gradeQuizAnswer(questions[0]!, 0)).toBe(false);
+    expect(gradeQuizAnswer(questions[0]!, undefined)).toBe(false);
+    expect(gradeQuizAnswer(questions[1]!, 0)).toBe(true);
+    expect(gradeQuizAnswer(questions[2]!, "Eta")).toBe(true);
+    expect(gradeQuizAnswer(questions[2]!, "η")).toBe(true);
+    expect(gradeQuizAnswer(questions[2]!, "alpha")).toBe(false);
   });
 
   it("summarizes a quiz attempt", () => {
@@ -246,12 +252,54 @@ describe("Study Agent grading helpers", () => {
   });
 });
 
-describe("Study Agent route", () => {
-  it("matches /study-agent with an optional validated view instead of not found", () => {
+describe("Study Assistant native navigation", () => {
+  it("exposes the required nested submenu entries and maps them to study views", () => {
+    expect(STUDY_NAV_ITEMS.map((item) => item.label[0])).toEqual([
+      "Study Chat",
+      "My Library",
+      "Summaries",
+      "Quizzes",
+      "Exams",
+      "Study Materials",
+      "Generated Content",
+      "Video Lessons",
+    ]);
+    expect(STUDY_NAV_ITEMS.map((item) => item.view)).toEqual([
+      "agent",
+      "library",
+      "summaries",
+      "quizzes",
+      "exams",
+      "materials",
+      "generated",
+      "videos",
+    ]);
+    for (const item of STUDY_NAV_ITEMS) {
+      expect(STUDY_VIEWS).toContain(item.view);
+      expect(studyViewSearch(item.view)).toEqual(
+        item.view === "agent" ? {} : { view: item.view },
+      );
+    }
+    expect(normalizeStudyView(undefined)).toBe("agent");
+    expect(normalizeStudyView("collections")).toBe("collections");
+    expect(normalizeStudyView("not-a-view")).toBe("agent");
+    expect(activeStudyNavView("collections")).toBe("materials");
+    expect(activeStudyNavView("work")).toBe("generated");
+  });
+
+  it("matches /study-assistant with an optional validated view inside the main shell", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
-    const matches = router.matchRoutes("/study-agent", { view: "library" });
+    const matches = router.matchRoutes("/study-assistant", { view: "library" });
+    expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+    expect(matches.at(-1)?.routeId).toBe("/study-assistant");
+    expect(matches.at(-1)?.search).toEqual({ view: "library" });
+  });
+
+  it("keeps /study-agent as a compatibility alias with validated view search", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes("/study-agent", { view: "summaries" });
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
     expect(matches.at(-1)?.routeId).toBe("/study-agent");
-    expect(matches.at(-1)?.search).toEqual({ view: "library" });
+    expect(matches.at(-1)?.search).toEqual({ view: "summaries" });
   });
 });

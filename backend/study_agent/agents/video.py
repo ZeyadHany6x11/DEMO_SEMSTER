@@ -111,6 +111,16 @@ def _normalize_scenes(raw_scenes: Any) -> list[dict[str, Any]]:
             continue
         on_screen = _text_list(raw.get("on_screen_text") or raw.get("bullets"), 8)
         visual_data = _normalize_visual(raw)
+        # Richer slide content: subtitle line, keyword chips, example callout.
+        subtitle = str(raw.get("subtitle") or visual_data.get("subtitle") or "").strip()[:140]
+        keywords = _text_list(raw.get("keywords") or visual_data.get("keywords"), 4)
+        example = str(raw.get("example") or visual_data.get("example") or "").strip()[:220]
+        if subtitle:
+            visual_data["subtitle"] = subtitle
+        if keywords:
+            visual_data["keywords"] = keywords
+        if example:
+            visual_data["example"] = example
         if checkpoint:
             visual_data["type"] = "checkpoint"
         if not on_screen and visual_data.get("items"):
@@ -128,6 +138,9 @@ def _normalize_scenes(raw_scenes: Any) -> list[dict[str, Any]]:
                 # structured data the renderer needs lives in `visual_data`.
                 "visual": _visual_label(raw, visual_data),
                 "visual_data": visual_data,
+                "subtitle": subtitle,
+                "keywords": keywords,
+                "example": example,
                 "checkpoint": checkpoint,
             }
         )
@@ -175,7 +188,7 @@ def run(ctx: AgentContext) -> AgentOutput:
         )
 
     file_names = ", ".join(str(file.get("name")) for file in ready_files)
-    scene_budget = max(4, min(16, round(duration * 1.6)))
+    scene_budget = max(5, min(18, round(duration * 1.9)))
     word_budget = duration * 120
     prompt = render_prompt(
         "video",

@@ -96,7 +96,8 @@ function filterArtifacts(
         (artifact) => artifact.type === "video_plan" || artifact.type === "video",
       );
     default:
-      return artifacts;
+      // Choice prompts are transient questions, not generated content.
+      return artifacts.filter((artifact) => artifact.type !== "choice_prompt");
   }
 }
 

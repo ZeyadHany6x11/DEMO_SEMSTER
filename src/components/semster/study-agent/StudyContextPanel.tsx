@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Check,
+  FolderOpen,
   Layers,
   Loader2,
   MoreVertical,
@@ -63,6 +64,124 @@ export function StudyContextPanel({ onOpenLibrary }: { onOpenLibrary: () => void
     }
   };
 
+  const ready = (file: StudyFile) =>
+    file.status === "READY" || file.status === "PARTIALLY_PROCESSED";
+  const groups = collections
+    .map((collection) => ({
+      collection,
+      members: files.filter((file) => file.collection_id === collection.id),
+    }))
+    .filter((group) => group.members.length);
+  const ungrouped = files.filter(
+    (file) => !file.collection_id || !collections.some((c) => c.id === file.collection_id),
+  );
+
+  const toggleGroup = (members: StudyFile[]) => {
+    const usable = members.filter(ready);
+    const allSelected = usable.length > 0 && usable.every((f) => selectedFileIds.includes(f.id));
+    for (const file of usable) {
+      if (selectedFileIds.includes(file.id) === allSelected) toggleFileSelection(file.id);
+    }
+    toast.success(
+      allSelected
+        ? "Group removed from Study context."
+        : `${usable.length} lecture${usable.length === 1 ? "" : "s"} added to Study context.`,
+    );
+  };
+
+  const renderFile = (file: StudyFile) => {
+    const selected = selectedFileIds.includes(file.id);
+    const pending =
+      file.status === "UPLOADING" || file.status === "QUEUED" || file.status === "PROCESSING";
+    return (
+      <div
+        key={file.id}
+        className={cn(
+          "flex items-center gap-2 rounded-2xl border p-2 transition",
+          selected ? "border-primary/25 bg-accent/50" : "border-transparent hover:bg-muted/50",
+        )}
+      >
+        <button
+          type="button"
+          aria-pressed={selected}
+          onClick={() => toggleFileSelection(file.id)}
+          title={selected ? "Remove from Study context" : "Use this file in Study context"}
+          className="flex min-w-0 flex-1 items-center gap-2.5 text-start"
+        >
+          <FileTypeBadge type={file.type} className="h-9 w-9 rounded-xl text-[9px]" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13px] font-semibold leading-5">{file.name}</span>
+            <span
+              className={cn(
+                "mt-0.5 flex items-center gap-1 truncate text-[11px] leading-4",
+                statusTone(file.status),
+              )}
+            >
+              {pending ? <Loader2 className="h-3 w-3 shrink-0 animate-spin" /> : null}
+              {file.status === "FAILED" ? (
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-destructive" />
+              ) : null}
+              {fileMetaLine(file)}
+            </span>
+          </span>
+        </button>
+        {selected ? (
+          <span
+            className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-primary"
+            title="Included in your Study context"
+          >
+            <Check className="h-4 w-4" />
+          </span>
+        ) : (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label={`Actions for ${file.name}`}
+                className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
+              >
+                <MoreVertical className="h-4 w-4" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuLabel className="truncate text-xs">{file.name}</DropdownMenuLabel>
+              <DropdownMenuItem onSelect={() => setEditing(file)}>
+                <Pencil className="h-4 w-4" /> Rename or move to group
+              </DropdownMenuItem>
+              {file.status === "FAILED" && mode === "live" ? (
+                <DropdownMenuItem onSelect={() => void retry(file)}>
+                  <RefreshCw className="h-4 w-4" /> Retry processing
+                </DropdownMenuItem>
+              ) : null}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onSelect={() => setEditing(file)}
+                className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+              >
+                <Trash2 className="h-4 w-4" /> Delete file
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        {selected && file.status === "FAILED" && mode === "live" ? (
+          <button
+            type="button"
+            onClick={() => void retry(file)}
+            disabled={retryingId === file.id}
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-destructive/30 px-2 text-[11px] font-semibold text-destructive transition hover:bg-destructive/5 disabled:opacity-60"
+          >
+            {retryingId === file.id ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <RefreshCw className="h-3.5 w-3.5" />
+            )}
+            Retry
+          </button>
+        ) : null}
+      </div>
+    );
+  };
+
   return (
     <>
       <section
@@ -92,111 +211,48 @@ export function StudyContextPanel({ onOpenLibrary }: { onOpenLibrary: () => void
 
         <div className="mt-2.5 space-y-1.5">
           {files.length ? (
-            <div className="max-h-[290px] space-y-1.5 overflow-y-auto pe-0.5">
-              {files.map((file) => {
-                const selected = selectedFileIds.includes(file.id);
-                const pending =
-                  file.status === "UPLOADING" ||
-                  file.status === "QUEUED" ||
-                  file.status === "PROCESSING";
+            <div className="max-h-[340px] space-y-3 overflow-y-auto pe-0.5">
+              {groups.map(({ collection, members }) => {
+                const usable = members.filter(ready);
+                const selectedCount = usable.filter((f) =>
+                  selectedFileIds.includes(f.id),
+                ).length;
+                const allSelected = usable.length > 0 && selectedCount === usable.length;
                 return (
-                  <div
-                    key={file.id}
-                    className={cn(
-                      "flex items-center gap-2 rounded-2xl border p-2 transition",
-                      selected
-                        ? "border-primary/25 bg-accent/50"
-                        : "border-transparent hover:bg-muted/50",
-                    )}
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => toggleFileSelection(file.id)}
-                      title={
-                        selected ? "Remove from Study context" : "Use this file in Study context"
-                      }
-                      className="flex min-w-0 flex-1 items-center gap-2.5 text-start"
-                    >
-                      <FileTypeBadge type={file.type} className="h-9 w-9 rounded-xl text-[9px]" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[13px] font-semibold leading-5">
-                          {file.name}
-                        </span>
-                        <span
-                          className={cn(
-                            "mt-0.5 flex items-center gap-1 truncate text-[11px] leading-4",
-                            statusTone(file.status),
-                          )}
-                        >
-                          {pending ? <Loader2 className="h-3 w-3 shrink-0 animate-spin" /> : null}
-                          {file.status === "FAILED" ? (
-                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-destructive" />
-                          ) : null}
-                          {fileMetaLine(file)}
-                        </span>
+                  <div key={collection.id}>
+                    <div className="flex items-center gap-2 px-1 pb-1">
+                      <FolderOpen className="h-3.5 w-3.5 shrink-0 text-primary" />
+                      <span className="min-w-0 flex-1 truncate text-xs font-bold">
+                        {collection.name}
                       </span>
-                    </button>
-
-                    {selected ? (
-                      <span
-                        className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-primary"
-                        title="Included in your Study context"
-                      >
-                        <Check className="h-4 w-4" />
+                      <span className="shrink-0 text-[10px] text-muted-foreground">
+                        {selectedCount}/{members.length} in context
                       </span>
-                    ) : (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            type="button"
-                            aria-label={`Actions for ${file.name}`}
-                            className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
-                          >
-                            <MoreVertical className="h-4 w-4" />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-52">
-                          <DropdownMenuLabel className="truncate text-xs">
-                            {file.name}
-                          </DropdownMenuLabel>
-                          <DropdownMenuItem onSelect={() => setEditing(file)}>
-                            <Pencil className="h-4 w-4" /> Rename or move
-                          </DropdownMenuItem>
-                          {file.status === "FAILED" && mode === "live" ? (
-                            <DropdownMenuItem onSelect={() => void retry(file)}>
-                              <RefreshCw className="h-4 w-4" /> Retry processing
-                            </DropdownMenuItem>
-                          ) : null}
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            onSelect={() => setEditing(file)}
-                            className="text-destructive focus:bg-destructive/10 focus:text-destructive"
-                          >
-                            <Trash2 className="h-4 w-4" /> Delete file
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
-
-                    {selected && file.status === "FAILED" && mode === "live" ? (
                       <button
                         type="button"
-                        onClick={() => void retry(file)}
-                        disabled={retryingId === file.id}
-                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-destructive/30 px-2 text-[11px] font-semibold text-destructive transition hover:bg-destructive/5 disabled:opacity-60"
+                        disabled={!usable.length}
+                        onClick={() => toggleGroup(members)}
+                        className="shrink-0 rounded-full border border-primary/30 px-2 py-0.5 text-[10px] font-semibold text-primary transition hover:bg-primary/5 disabled:opacity-45"
                       >
-                        {retryingId === file.id ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <RefreshCw className="h-3.5 w-3.5" />
-                        )}
-                        Retry
+                        {allSelected ? "Remove group" : "Select group"}
                       </button>
-                    ) : null}
+                    </div>
+                    <div className="space-y-1.5 border-s-2 border-primary/15 ps-2">
+                      {members.map(renderFile)}
+                    </div>
                   </div>
                 );
               })}
+              {ungrouped.length ? (
+                <div>
+                  {groups.length ? (
+                    <p className="px-1 pb-1 text-xs font-bold text-muted-foreground">
+                      Not in a group
+                    </p>
+                  ) : null}
+                  <div className="space-y-1.5">{ungrouped.map(renderFile)}</div>
+                </div>
+              ) : null}
             </div>
           ) : (
             <div className="rounded-2xl border border-dashed bg-muted/30 px-4 py-6 text-center">

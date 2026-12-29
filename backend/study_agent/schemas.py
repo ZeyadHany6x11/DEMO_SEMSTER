@@ -74,6 +74,7 @@ class StudyCollectionOut(BaseModel):
     id: str
     name: str
     file_count: int = 0
+    file_ids: list[str] = Field(default_factory=list)
     created_at: str
 
 
@@ -81,6 +82,16 @@ class StudyCollectionIn(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str = Field(min_length=1, max_length=120)
+
+
+class StudyCollectionPatch(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=120)
+
+
+class StudyCollectionFilesIn(BaseModel):
+    file_ids: list[str] = Field(default_factory=list, max_length=100)
 
 
 class StudyArtifactOut(BaseModel):
@@ -130,6 +141,13 @@ class StudyConversationIn(BaseModel):
 
     title: str | None = Field(default=None, max_length=200)
     file_ids: list[str] = Field(default_factory=list, max_length=20)
+
+
+class StudyConversationPatch(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    file_ids: list[str] | None = Field(default=None, max_length=100)
 
 
 class StudyProgressTopic(BaseModel):

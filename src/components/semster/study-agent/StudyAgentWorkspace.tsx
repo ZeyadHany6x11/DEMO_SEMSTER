@@ -23,6 +23,7 @@ import { StudyChat } from "./StudyChat";
 import { StudyComposer } from "./StudyComposer";
 import { StudyContextPanel } from "./StudyContextPanel";
 import { StudyProgressPanel } from "./StudyProgressPanel";
+import { StudyAgentSidebar, StudyChatList } from "./StudySidebar";
 import { StudyQuickActions, type StudyQuickAction } from "./StudyQuickActions";
 import { StudyCalendarView } from "./views/CalendarView";
 import { StudyCollectionsView } from "./views/CollectionsView";
@@ -215,7 +216,25 @@ export function StudyAgentWorkspace({ view }: { view: StudyView }) {
 
       {view === "agent" ? (
         <div className="flex min-h-0 flex-1 flex-col xl:flex-row">
+          <aside className="hidden shrink-0 xl:block" aria-label="Chats and course groups">
+            <StudyAgentSidebar
+              view={view}
+              collections={state.collections}
+              mode={mode}
+              previewReason={previewReason}
+              llmConfigured={Boolean(health?.llm_configured)}
+              onNavigate={go}
+              onReconnect={handleReconnect}
+            />
+          </aside>
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <details className="group mx-4 mt-3 shrink-0 rounded-2xl border border-border/70 bg-card/80 px-3.5 py-2.5 xl:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold">
+                <span>Your chats ({state.conversations.length})</span>
+                <ChevronDown className="h-4 w-4 text-muted-foreground transition group-open:rotate-180" />
+              </summary>
+              <StudyChatList onOpenChat={() => go("agent")} />
+            </details>
             <details className="group mx-4 mt-3 shrink-0 rounded-2xl border border-border/70 bg-card/80 px-3.5 py-2.5 xl:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold">
                 <span>

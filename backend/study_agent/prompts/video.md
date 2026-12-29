@@ -29,6 +29,9 @@ Return ONE JSON object and nothing else. Do not wrap it in a Markdown code fence
     {
       "index": 1,
       "title": "Short scene title",
+      "subtitle": "One-line hook that frames the scene",
+      "keywords": ["keyword", "keyword", "keyword"],
+      "example": "One concrete worked example from the material, or null",
       "kind": "bullets",
       "spoken_text": "Natural spoken narration for this scene, written to be heard.",
       "on_screen_text": ["Short phrase", "Short phrase"],
@@ -58,7 +61,7 @@ Return ONE JSON object and nothing else. Do not wrap it in a Markdown code fence
 Use exactly one kind per scene and give the renderer data it can draw:
 
 - "title": opening scene; visual {"type": "title", "items": [lesson subtitle or objectives]}.
-- "bullets": visual {"type": "bullets", "items": [3-5 short phrases]}.
+- "bullets": visual {"type": "bullets", "items": [4-6 short phrases]}.
 - "steps": an ordered process; visual {"type": "steps", "items": [each step as a short phrase]}.
 - "flow": cause/effect or pipeline; visual {"type": "flow", "items": [node, node, node]} in order.
 - "equation": visual {"type": "equation", "equation": "y = m x + b"} — one equation only.
@@ -69,14 +72,23 @@ Use exactly one kind per scene and give the renderer data it can draw:
 
 Items reveal on screen one by one in step with the narration, so order items
 to match the order you mention them in spoken_text. Keep every item under
-about 8 words; never put full sentences on screen.
+about 10 words; never put full sentences on screen. Slides must feel rich,
+never sparse: every content scene carries a subtitle hook, 3-4 keyword
+chips, and 4-6 on-screen items. Vary the visual kind across scenes — never
+three "bullets" scenes in a row when the material supports a flow, steps,
+table, equation, or code scene. Prefer "flow" for pipelines/causal chains
+(3-4 nodes), "steps" for procedures, "table" for comparisons, "equation"
+for formulas, "code" for algorithms. Include a concrete "example" callout
+on scenes where the material gives one (worked numbers, a tiny scenario);
+set it to null only when no grounded example exists.
 
 ## Rules
 
 - Follow the scene and word budget in the request. One idea per scene.
 - Include 1-2 checkpoint scenes spread through the lesson (never first or
-  last), each answerable from material already covered. The renderer speaks
-  the question and options, pauses with a countdown, then reveals the answer.
+  last), each answerable from material already covered, with 3-4 plausible
+  options (not obviously silly distractors). The renderer speaks the
+  question and options, pauses with a countdown, then reveals the answer.
 - End with a "summary" scene. Start with a "title" scene.
 - spoken_text is heard, not read: conversational sentences, no Markdown, no
   URLs, no citations, no bullet symbols, no "as shown in the diagram above".

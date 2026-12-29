@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import {
   BarChart3,
   CalendarDays,
+  Check,
   ChevronDown,
   Folder,
   FolderOpen,
@@ -10,14 +11,27 @@ import {
   Home,
   LibraryBig,
   ListChecks,
+  MessageSquare,
+  MessageSquarePlus,
+  Pencil,
   Settings,
   Sparkles,
+  Trash2,
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { StudyCollection, StudyView } from "@/lib/study-agent/types";
-import type { StudyPreviewReason, StudyWorkspaceMode } from "@/lib/study-agent/store";
+import {
+  deleteConversationById,
+  newChat,
+  selectConversation,
+  useStudyWorkspace,
+  type StudyPreviewReason,
+  type StudyWorkspaceMode,
+} from "@/lib/study-agent/store";
+import { patchConversation } from "@/lib/study-agent/api";
+import { toast } from "sonner";
 
 type SidebarProps = {
   view: StudyView;
@@ -61,6 +75,167 @@ function NavButton({
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {trailing}
     </button>
+  );
+}
+
+/** ChatGPT-style chat list: new chat, switch, rename, delete. */
+export function StudyChatList({ onOpenChat }: { onOpenChat: () => void }) {
+  const { conversations, activeConversationId, files, mode } = useStudyWorkspace();
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const [titleOverrides, setTitleOverrides] = useState<Record<string, string>>({});
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  const titleOf = (id: string, title: string) => titleOverrides[id] ?? title;
+
+  const saveRename = async (id: string, current: string) => {
+    const clean = draft.trim();
+    setRenamingId(null);
+    if (!clean || clean === current) return;
+    setTitleOverrides((prev) => ({ ...prev, [id]: clean }));
+    if (mode === "live") {
+      try {
+        await patchConversation(id, { title: clean });
+      } catch (error) {
+        setTitleOverrides((prev) => ({ ...prev, [id]: current }));
+        toast.error(error instanceof Error ? error.message : "Rename failed.");
+      }
+    }
+  };
+
+  return (
+    <div className="pt-4">
+      <button
+        type="button"
+        onClick={() => {
+          newChat();
+          onOpenChat();
+        }}
+        className="flex w-full items-center gap-2.5 rounded-xl bg-gradient-to-r from-primary to-[#7c5cff] px-3.5 py-2.5 text-sm font-semibold text-white shadow-glow transition hover:brightness-110"
+      >
+        <MessageSquarePlus className="h-[18px] w-[18px]" />
+        New chat
+      </button>
+      <p className="px-3.5 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+        Your chats
+      </p>
+      <div className="space-y-0.5">
+        {conversations.length ? (
+          conversations.map((conversation) => {
+            const active = conversation.id === activeConversationId;
+            const contextCount = conversation.file_ids.filter((id) =>
+              files.some((file) => file.id === id),
+            ).length;
+            if (renamingId === conversation.id) {
+              return (
+                <div key={conversation.id} className="flex items-center gap-1 px-1.5 py-1">
+                  <input
+                    autoFocus
+                    value={draft}
+                    maxLength={200}
+                    onChange={(event) => setDraft(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter")
+                        void saveRename(conversation.id, titleOf(conversation.id, conversation.title));
+                      if (event.key === "Escape") setRenamingId(null);
+                    }}
+                    className="h-8 min-w-0 flex-1 rounded-lg border bg-background px-2 text-[13px] outline-none focus:border-primary"
+                    aria-label="Chat title"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Save chat title"
+                    onClick={() =>
+                      void saveRename(conversation.id, titleOf(conversation.id, conversation.title))
+                    }
+                    className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground"
+                  >
+                    <Check className="h-4 w-4" />
+                  </button>
+                </div>
+              );
+            }
+            return (
+              <div
+                key={conversation.id}
+                className={cn(
+                  "group flex items-center gap-1 rounded-xl pe-1 transition",
+                  active
+                    ? "bg-gradient-to-r from-primary/[0.14] to-primary/[0.06] text-primary"
+                    : "text-foreground/75 hover:bg-muted hover:text-foreground",
+                )}
+              >
+                <button
+                  type="button"
+                  aria-current={active ? "true" : undefined}
+                  onClick={() => {
+                    void selectConversation(conversation.id);
+                    onOpenChat();
+                  }}
+                  className="flex min-w-0 flex-1 items-center gap-2.5 rounded-s-xl px-3 py-2 text-start"
+                >
+                  <MessageSquare className="h-4 w-4 shrink-0 opacity-60" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13px] font-medium">
+                      {titleOf(conversation.id, conversation.title) || "New chat"}
+                    </span>
+                    {contextCount ? (
+                      <span className="block text-[10px] text-muted-foreground">
+                        {contextCount} file{contextCount === 1 ? "" : "s"} in context
+                      </span>
+                    ) : null}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Rename chat ${titleOf(conversation.id, conversation.title)}`}
+                  onClick={() => {
+                    setRenamingId(conversation.id);
+                    setDraft(titleOf(conversation.id, conversation.title));
+                  }}
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-muted-foreground opacity-0 transition hover:bg-background hover:text-foreground focus:opacity-100 group-hover:opacity-100"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={
+                    confirmDeleteId === conversation.id
+                      ? "Confirm delete chat"
+                      : `Delete chat ${titleOf(conversation.id, conversation.title)}`
+                  }
+                  title={confirmDeleteId === conversation.id ? "Click again to delete" : "Delete chat"}
+                  onClick={() => {
+                    if (confirmDeleteId !== conversation.id) {
+                      setConfirmDeleteId(conversation.id);
+                      return;
+                    }
+                    setConfirmDeleteId(null);
+                    void deleteConversationById(conversation.id)
+                      .then(() => toast.success("Chat deleted."))
+                      .catch((error: unknown) =>
+                        toast.error(error instanceof Error ? error.message : "Delete failed."),
+                      );
+                  }}
+                  className={cn(
+                    "grid h-7 w-7 shrink-0 place-items-center rounded-lg transition focus:opacity-100 group-hover:opacity-100",
+                    confirmDeleteId === conversation.id
+                      ? "bg-destructive text-white opacity-100"
+                      : "text-muted-foreground opacity-0 hover:bg-destructive/10 hover:text-destructive",
+                  )}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            );
+          })
+        ) : (
+          <p className="px-3.5 py-1.5 text-[12px] leading-5 text-muted-foreground">
+            No chats yet. Start one for each topic or course.
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -110,6 +285,7 @@ export function StudyAgentSidebar({
           label="Study Agent"
           onClick={() => go("agent")}
         />
+        <StudyChatList onOpenChat={() => go("agent")} />
         <NavButton
           active={view === "library"}
           icon={LibraryBig}
@@ -153,12 +329,12 @@ export function StudyAgentSidebar({
                   )}
                 />
               )}
-              <span className="min-w-0 flex-1 truncate">Collections</span>
+              <span className="min-w-0 flex-1 truncate">Course groups</span>
             </button>
             <button
               type="button"
               aria-expanded={collectionsOpen}
-              aria-label={collectionsOpen ? "Collapse collections" : "Expand collections"}
+              aria-label={collectionsOpen ? "Collapse course groups" : "Expand course groups"}
               onClick={() => setCollectionsOpen((open) => !open)}
               className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
             >
@@ -189,7 +365,7 @@ export function StudyAgentSidebar({
                 ))
               ) : (
                 <p className="px-2.5 py-2 text-[12px] text-muted-foreground">
-                  {mode === "live" ? "No collections yet." : "No collections."}
+                  {mode === "live" ? "No course groups yet." : "No course groups."}
                 </p>
               )}
             </div>

@@ -2,9 +2,22 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 from ..grading import normalize_answer_text, resolve_answer_index
+from .routing import (
+    DIFFICULTY_PROFILES,
+    EXAM_SHAPES,
+    difficulty_choice,
+    distribute_marks,
+    exam_kind_choice,
+    is_arabic,
+    parse_difficulty,
+    parse_exam_kind,
+    pending_request_from_history,
+    type_mix,
+)
 from ..prompts import render_prompt
 from .base import (
     AgentContext,
@@ -140,10 +153,36 @@ def _normalize_sections(raw_sections: Any) -> list[dict[str, Any]]:
     return sections
 
 
+
+_BATCH_SIZE = 10
+_SECTION_TITLES = {
+    "multiple_choice": ("Section A — Multiple Choice", "القسم أ — اختيار من متعدد"),
+    "true_false": ("Section B — True / False", "القسم ب — صح / غلط"),
+    "article": ("Section C — Article Questions", "القسم ج — أسئلة مقالية"),
+}
+_TYPE_LABELS = {"multiple_choice": "multiple_choice (MCQ, 4 options)",
+                "true_false": "true_false",
+                "article": "article (short_answer/essay/problem with model answer + rubric)"}
+
+
+def _mix_key(question_type: str) -> str:
+    return question_type if question_type in {"multiple_choice", "true_false"} else "article"
+
+
+def _choice_output(pending: str, metadata: dict, arabic_text: str, english_text: str,
+                   title_en: str, title_ar: str) -> AgentOutput:
+    arabic = is_arabic(pending)
+    return AgentOutput(
+        agent=AGENT_ID,
+        content=arabic_text if arabic else english_text,
+        tool_label="Waiting for exam setup choice",
+        artifact_type="choice_prompt",
+        artifact_title=title_ar if arabic else title_en,
+        artifact_metadata=metadata,
+    )
+
+
 def run(ctx: AgentContext) -> AgentOutput:
-    refusal = ensure_grounded_or_refuse(ctx, AGENT_ID, "Searched your files for exam topics")
-    if refusal is not None:
-        return refusal
     if not ctx.files:
         return AgentOutput(
             agent=AGENT_ID,
@@ -154,64 +193,181 @@ def run(ctx: AgentContext) -> AgentOutput:
             tool_label="Waiting for a file",
             tool_status="error",
         )
+    kind = parse_exam_kind(ctx.message)
+    difficulty = parse_difficulty(ctx.message)
+    if kind is None:
+        return _choice_output(
+            ctx.message.strip(), exam_kind_choice(ctx.message.strip()),
+            "قبل ما أعمل الامتحان: ده **ميدتيرم** ولا **فاينل**؟ 👇",
+            "Before I build the exam: is it a **midterm** or a **final**? 👇",
+            "Midterm or final?", "ميدتيرم ولا فاينل؟")
+    if difficulty is None:
+        return _choice_output(
+            ctx.message.strip(), difficulty_choice(AGENT_ID, ctx.message.strip()),
+            "تمام، واختار **مستوى صعوبة الامتحان** 👇",
+            "Got it — now choose the **exam difficulty** 👇",
+            "Exam difficulty", "مستوى صعوبة الامتحان")
+    refusal = ensure_grounded_or_refuse(ctx, AGENT_ID, "Searched your files for exam topics")
+    if refusal is not None:
+        return refusal
 
-    file_names = ", ".join(str(file.get("name")) for file in ctx.files)
-    prompt = render_prompt(
-        "exam",
-        message=ctx.message,
-        file_names=file_names,
-        context=excerpt_context(ctx, max_chars=10000),
-    )
-    try:
-        raw_text = call_model(ctx, prompt)
-    except AgentUnavailable as exc:
-        return unavailable_output(AGENT_ID, str(exc), "Exam generation failed")
+    request = ctx.message
+    if len(request.strip()) <= 30:
+        request = pending_request_from_history(ctx.history, AGENT_ID) or request
+    shape = EXAM_SHAPES[kind]
+    total = int(shape["questions"])
+    cap = float(shape["marks_cap"])
+    quota = type_mix(total, difficulty)
+    accepted: list[dict[str, Any]] = []
+    seen_prompts: set[str] = set()
+    title = ""
+    instructions = ""
+    planned_rounds = max(1, -(-total // _BATCH_SIZE))
+    max_rounds = planned_rounds + 3
+    empty_rounds = 0
+    arabic = is_arabic(request)
 
-    data = parse_json_object(raw_text)
-    if not data:
-        return AgentOutput(
-            agent=AGENT_ID,
-            content="I could not build a structured exam from the selected material. Try naming a chapter or a question mix.",
-            tool_label="Exam generation failed",
-            tool_status="error",
-            error="The model response was not valid JSON.",
+    for round_index in range(max_rounds):
+        have = {k: sum(1 for q in accepted if _mix_key(q["type"]) == k) for k in quota}
+        needed = {k: quota[k] - have[k] for k in quota if quota[k] > have[k]}
+        if not needed:
+            break
+        batch_total = min(_BATCH_SIZE, sum(needed.values()))
+        if sum(needed.values()) > batch_total:
+            scaled = type_mix(batch_total, difficulty)
+            needed = {k: min(needed.get(k, 0), scaled.get(k, 0)) for k in needed}
+            while sum(needed.values()) < batch_total:
+                key = max(needed, key=lambda k: quota[k] - have[k] - needed[k])
+                if quota[key] - have[key] - needed[key] <= 0:
+                    break
+                needed[key] += 1
+            needed = {k: v for k, v in needed.items() if v}
+        batch_spec = "\n".join(
+            [f"Generate exactly {sum(needed.values())} NEW questions "
+             f"({kind} paper total: {total} questions, {int(cap)} marks, "
+             f"difficulty: {difficulty}):"]
+            + [f"- {count} x {_TYPE_LABELS[k]}" for k, count in needed.items() if count])
+        chunks = ctx.retrieved[round_index % planned_rounds::planned_rounds] or ctx.retrieved
+        prompt = render_prompt(
+            "exam",
+            message=request,
+            exam_setup=(f"{shape['label_en']} exam: {total} questions, {int(cap)} marks total, "
+                        f"{shape['duration_minutes']} minutes. "
+                        + ("Cover the whole course material with varied topics."
+                           if kind == "final" else
+                           "Focus on the core topics covered so far.")),
+            difficulty_guidance=DIFFICULTY_PROFILES[difficulty]["guidance"],
+            batch_spec=batch_spec,
+            file_names=", ".join(str(f.get("name")) for f in ctx.files),
+            context=excerpt_context(replace(ctx, retrieved=chunks), max_chars=10000),
+            avoid_list="\n".join(f"- {q['prompt'][:120]}" for q in accepted[-30:])
+                       or "(none yet)",
         )
+        try:
+            raw_text = call_model(ctx, prompt)
+        except AgentUnavailable as exc:
+            if not accepted:
+                return unavailable_output(AGENT_ID, str(exc), "Exam generation failed")
+            break
+        data = parse_json_object(raw_text) or {}
+        title = title or str(data.get("title") or "").strip()
+        instructions = instructions or str(data.get("instructions") or "").strip()
+        raw_questions = data.get("questions")
+        if not isinstance(raw_questions, list):  # tolerate sectioned replies
+            raw_questions = [q for section in data.get("sections") or []
+                             if isinstance(section, dict)
+                             for q in section.get("questions") or []]
+        added = 0
+        for raw in raw_questions:
+            question = _normalize_question(raw, 1, len(accepted) + 1)
+            if question is None:
+                continue
+            key_kind = _mix_key(question["type"])
+            have_now = sum(1 for q in accepted if _mix_key(q["type"]) == key_kind)
+            key = normalize_answer_text(question["prompt"])
+            if have_now >= quota[key_kind] or key in seen_prompts:
+                continue
+            seen_prompts.add(key)
+            question["topic"] = str(raw.get("topic") or "").strip() if isinstance(raw, dict) else ""
+            question["difficulty"] = difficulty
+            accepted.append(question)
+            added += 1
+            if len(accepted) >= total:
+                break
+        empty_rounds = empty_rounds + 1 if added == 0 else 0
+        if empty_rounds >= 2:
+            break
 
-    sections = _normalize_sections(data.get("sections"))
-    if not sections:
+    if not accepted:
         return AgentOutput(
             agent=AGENT_ID,
             content="The exam response did not contain usable questions. Please retry.",
             tool_label="Exam generation failed",
             tool_status="error",
-            error="No valid exam sections were produced.",
+            error="No valid exam questions were produced.",
         )
 
-    total_marks = sum(section["marks"] for section in sections)
-    try:
-        duration = int(data.get("duration_minutes") or 0)
-    except (TypeError, ValueError):
-        duration = 0
-    if duration <= 0:
-        duration = max(20, int(total_marks))
-    title = str(data.get("title") or f"Exam — {ctx.files[0].get('name')}").strip()
-    question_count = sum(len(section["questions"]) for section in sections)
+    order = {"multiple_choice": 0, "true_false": 1, "article": 2}
+    accepted.sort(key=lambda q: order[_mix_key(q["type"])])
+    marks = distribute_marks([_mix_key(q["type"]) for q in accepted], difficulty, cap, total)
+    for question, mark in zip(accepted, marks):
+        question["marks"] = int(mark) if float(mark).is_integer() else mark
+    sections: list[dict[str, Any]] = []
+    for kind_key in ("multiple_choice", "true_false", "article"):
+        questions = [q for q in accepted if _mix_key(q["type"]) == kind_key]
+        if not questions:
+            continue
+        section_marks = round(sum(float(q["marks"]) for q in questions), 2)
+        sections.append({
+            "title": _SECTION_TITLES[kind_key][1 if arabic else 0],
+            "marks": int(section_marks) if float(section_marks).is_integer() else section_marks,
+            "questions": questions,
+        })
+    for index, question in enumerate(accepted, start=1):
+        question["id"] = f"q{index}"
+    total_marks = round(sum(marks), 2)
+    if float(total_marks).is_integer():
+        total_marks = int(total_marks)
+    duration = int(shape["duration_minutes"])
+    file_names = ", ".join(str(file.get("name")) for file in ctx.files)
+    title = title or f"{shape['label_en']} Exam — {ctx.files[0].get('name')}"
+    counts = {k: sum(1 for q in accepted if _mix_key(q["type"]) == k) for k in quota}
+    profile = DIFFICULTY_PROFILES[difficulty]
+    note = "" if len(accepted) >= total else (
+        f" (المادة مكفتش {total} سؤال كاملين)" if arabic
+        else f" (the material supported {len(accepted)} of {total} questions)")
+    content = (
+        f"امتحان **{shape['label_ar']}** بمستوى **{profile['label_ar']}** جاهز من **{file_names}**: "
+        f"{len(accepted)} سؤال ({counts['multiple_choice']} اختيار من متعدد، "
+        f"{counts['true_false']} صح/غلط، {counts['article']} مقالي) من **{total_marks} درجة**، "
+        f"الوقت المقترح {duration} دقيقة{note}."
+        if arabic else
+        f"Your **{profile['label_en'].lower()} {shape['label_en'].lower()} exam** on "
+        f"**{file_names}** is ready: {len(accepted)} questions "
+        f"({counts['multiple_choice']} MCQ, {counts['true_false']} true/false, "
+        f"{counts['article']} article) out of **{total_marks} marks**, "
+        f"suggested time {duration} minutes{note}."
+    )
     metadata = {
         "title": title,
+        "exam_kind": kind,
+        "difficulty": difficulty,
         "duration_minutes": duration,
         "total_marks": total_marks,
-        "instructions": str(data.get("instructions") or "Answer all questions. Show your work where needed.").strip(),
+        "marks_cap": int(cap),
+        "question_count": len(accepted),
+        "target_questions": total,
+        "type_counts": counts,
+        "instructions": instructions or (
+            "جاوب على كل الأسئلة. وضّح خطوات الحل عند الحاجة." if arabic
+            else "Answer all questions. Show your work where needed."),
         "sections": sections,
         "file_ids": [str(file["id"]) for file in ctx.files],
         "file_names": [str(file.get("name")) for file in ctx.files],
     }
     return AgentOutput(
         agent=AGENT_ID,
-        content=(
-            f"I created **{title}** from {file_names}: {question_count} questions across "
-            f"{len(sections)} section{'s' if len(sections) != 1 else ''}, "
-            f"{total_marks} marks, suggested time {duration} minutes."
-        ),
+        content=content,
         citations=citations_for(ctx.retrieved),
         tool_label="Prepared an exam paper",
         artifact_type="exam",

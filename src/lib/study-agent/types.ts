@@ -59,6 +59,8 @@ export type StudyCollection = {
   id: string;
   name: string;
   file_count: number;
+  /** Member file ids, in upload order (course-group lectures). */
+  file_ids?: string[];
   created_at?: string;
   sample?: boolean;
 };

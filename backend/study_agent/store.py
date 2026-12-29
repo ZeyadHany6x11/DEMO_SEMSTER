@@ -285,14 +285,20 @@ def rename_file(owner_id: str, file_id: str, name: str) -> None:
 
 
 def assign_collection(owner_id: str, file_id: str, collection_id: str | None) -> None:
+    """Move one owned file into a collection (or out of all, with None).
+
+    A file belongs to at most one course group, so any previous membership
+    is replaced. Files/collections the student does not own are ignored.
+    """
+
     with session() as connection:
         owned = connection.execute(
-            "SELECT 1 FROM study_collection_files cf JOIN study_files f ON f.id = cf.file_id "
-            "WHERE f.owner_id = ? AND cf.file_id = ?",
+            "SELECT 1 FROM study_files WHERE owner_id = ? AND id = ?",
             (owner_id, file_id),
         ).fetchone()
-        if owned:
-            connection.execute("DELETE FROM study_collection_files WHERE file_id = ?", (file_id,))
+        if owned is None:
+            return
+        connection.execute("DELETE FROM study_collection_files WHERE file_id = ?", (file_id,))
         if collection_id:
             collection = connection.execute(
                 "SELECT 1 FROM study_collections WHERE owner_id = ? AND id = ?",
@@ -333,23 +339,83 @@ def create_collection(owner_id: str, name: str) -> dict[str, Any]:
             "INSERT INTO study_collections (id, owner_id, name, created_at) VALUES (?, ?, ?, ?)",
             (collection_id, owner_id, name, stamp),
         )
-    return {"id": collection_id, "name": name, "file_count": 0, "created_at": stamp}
+    return {"id": collection_id, "name": name, "file_count": 0, "file_ids": [], "created_at": stamp}
+
+
+def _collection_out(connection: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any]:
+    file_ids = [
+        item["file_id"]
+        for item in connection.execute(
+            "SELECT cf.file_id FROM study_collection_files cf "
+            "JOIN study_files f ON f.id = cf.file_id "
+            "WHERE cf.collection_id = ? ORDER BY f.created_at ASC",
+            (row["id"],),
+        ).fetchall()
+    ]
+    return {
+        "id": row["id"],
+        "name": row["name"],
+        "file_count": len(file_ids),
+        "file_ids": file_ids,
+        "created_at": row["created_at"],
+    }
 
 
 def list_collections(owner_id: str) -> list[dict[str, Any]]:
     with session() as connection:
         rows = connection.execute(
-            """SELECT c.id, c.name, c.created_at,
-                      (SELECT COUNT(*) FROM study_collection_files cf WHERE cf.collection_id = c.id) AS file_count
-               FROM study_collections c
-               WHERE c.owner_id = ?
-               ORDER BY c.created_at ASC""",
+            "SELECT id, name, created_at FROM study_collections "
+            "WHERE owner_id = ? ORDER BY created_at ASC",
             (owner_id,),
         ).fetchall()
-    return [
-        {"id": row["id"], "name": row["name"], "file_count": row["file_count"], "created_at": row["created_at"]}
-        for row in rows
-    ]
+        return [_collection_out(connection, row) for row in rows]
+
+
+def get_collection(owner_id: str, collection_id: str) -> dict[str, Any] | None:
+    with session() as connection:
+        row = connection.execute(
+            "SELECT id, name, created_at FROM study_collections WHERE owner_id = ? AND id = ?",
+            (owner_id, collection_id),
+        ).fetchone()
+        return _collection_out(connection, row) if row else None
+
+
+def rename_collection(owner_id: str, collection_id: str, name: str) -> dict[str, Any] | None:
+    clean = " ".join(name.split())[:120]
+    if not clean:
+        return get_collection(owner_id, collection_id)
+    with session() as connection:
+        result = connection.execute(
+            "UPDATE study_collections SET name = ? WHERE owner_id = ? AND id = ?",
+            (clean, owner_id, collection_id),
+        )
+    return get_collection(owner_id, collection_id) if result.rowcount else None
+
+
+def add_files_to_collection(
+    owner_id: str, collection_id: str, file_ids: list[str]
+) -> dict[str, Any] | None:
+    """Add owned files to a course group, moving them out of any other group."""
+
+    if get_collection(owner_id, collection_id) is None:
+        return None
+    for file_id in dict.fromkeys(file_ids):
+        assign_collection(owner_id, file_id, collection_id)
+    return get_collection(owner_id, collection_id)
+
+
+def remove_file_from_collection(
+    owner_id: str, collection_id: str, file_id: str
+) -> dict[str, Any] | None:
+    if get_collection(owner_id, collection_id) is None:
+        return None
+    with session() as connection:
+        connection.execute(
+            "DELETE FROM study_collection_files WHERE collection_id = ? AND file_id = ? "
+            "AND file_id IN (SELECT id FROM study_files WHERE owner_id = ?)",
+            (collection_id, file_id, owner_id),
+        )
+    return get_collection(owner_id, collection_id)
 
 
 def delete_collection(owner_id: str, collection_id: str) -> bool:
@@ -504,6 +570,46 @@ def get_conversation(owner_id: str, conversation_id: str) -> dict[str, Any] | No
         }
 
 
+def rename_conversation(
+    owner_id: str, conversation_id: str, title: str
+) -> dict[str, Any] | None:
+    clean = " ".join(title.split())[:200]
+    if not clean:
+        return get_conversation(owner_id, conversation_id)
+    with session() as connection:
+        result = connection.execute(
+            "UPDATE study_conversations SET title = ?, updated_at = ? "
+            "WHERE owner_id = ? AND id = ?",
+            (clean, now_iso(), owner_id, conversation_id),
+        )
+    return get_conversation(owner_id, conversation_id) if result.rowcount else None
+
+
+def set_conversation_files(
+    owner_id: str, conversation_id: str, file_ids: list[str]
+) -> dict[str, Any] | None:
+    """Persist one chat's own study-context scope (owned files only)."""
+
+    if get_conversation(owner_id, conversation_id) is None:
+        return None
+    with session() as connection:
+        connection.execute(
+            "DELETE FROM study_conversation_files WHERE conversation_id = ?",
+            (conversation_id,),
+        )
+        for file_id in dict.fromkeys(file_ids):
+            connection.execute(
+                "INSERT OR IGNORE INTO study_conversation_files (conversation_id, file_id) "
+                "SELECT ?, id FROM study_files WHERE owner_id = ? AND id = ?",
+                (conversation_id, owner_id, file_id),
+            )
+        connection.execute(
+            "UPDATE study_conversations SET updated_at = ? WHERE owner_id = ? AND id = ?",
+            (now_iso(), owner_id, conversation_id),
+        )
+    return get_conversation(owner_id, conversation_id)
+
+
 def delete_conversation(owner_id: str, conversation_id: str) -> bool:
     with session() as connection:
         result = connection.execute(
@@ -575,6 +681,21 @@ def append_message(
             "UPDATE study_conversations SET updated_at = ? WHERE owner_id = ? AND id = ?",
             (stamp, owner_id, conversation_id),
         )
+        if role == "user":
+            # Give an untitled chat a real title from its first message,
+            # ChatGPT-style, so the chat list stays readable.
+            row = connection.execute(
+                "SELECT title FROM study_conversations WHERE owner_id = ? AND id = ?",
+                (owner_id, conversation_id),
+            ).fetchone()
+            if row and row["title"].strip().lower() in {"", "new chat"}:
+                title = " ".join(content.split())[:80].strip()
+                if title:
+                    connection.execute(
+                        "UPDATE study_conversations SET title = ? "
+                        "WHERE owner_id = ? AND id = ?",
+                        (title, owner_id, conversation_id),
+                    )
         artifact = _artifact_by_id(connection, owner_id, artifact_id)
     return {
         "id": message_id,

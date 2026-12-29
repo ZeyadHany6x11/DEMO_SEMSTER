@@ -141,6 +141,14 @@ export function StudyExamCard({ artifact }: { artifact: StudyArtifact }) {
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {isSample ? <StudyBadge tone="warning">Sample preview exam</StudyBadge> : null}
+          {typeof artifact.metadata.exam_kind === "string" ? (
+            <StudyBadge tone="muted">
+              {artifact.metadata.exam_kind === "final" ? "Final" : "Midterm"}
+            </StudyBadge>
+          ) : null}
+          {typeof artifact.metadata.difficulty === "string" ? (
+            <StudyBadge tone="muted">{artifact.metadata.difficulty}</StudyBadge>
+          ) : null}
           <StudyBadge tone="muted">{totalMarks ?? "-"} marks</StudyBadge>
           <StudyBadge tone="muted">{duration ?? "-"} min</StudyBadge>
         </div>

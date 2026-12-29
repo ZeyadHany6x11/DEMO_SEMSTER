@@ -190,6 +190,36 @@ export function createCollection(name: string): Promise<StudyCollection> {
   });
 }
 
+export function renameCollection(
+  collectionId: string,
+  name: string,
+): Promise<StudyCollection> {
+  return request<StudyCollection>(`/collections/${encodeURIComponent(collectionId)}`, {
+    method: "PATCH",
+    body: jsonBody({ name }),
+  });
+}
+
+export function addFilesToCollection(
+  collectionId: string,
+  fileIds: string[],
+): Promise<StudyCollection> {
+  return request<StudyCollection>(
+    `/collections/${encodeURIComponent(collectionId)}/files`,
+    { method: "POST", body: jsonBody({ file_ids: fileIds }) },
+  );
+}
+
+export function removeFileFromCollection(
+  collectionId: string,
+  fileId: string,
+): Promise<StudyCollection> {
+  return request<StudyCollection>(
+    `/collections/${encodeURIComponent(collectionId)}/files/${encodeURIComponent(fileId)}`,
+    { method: "DELETE" },
+  );
+}
+
 export function deleteCollection(collectionId: string): Promise<{ deleted: boolean }> {
   return request<{ deleted: boolean }>(`/collections/${encodeURIComponent(collectionId)}`, {
     method: "DELETE",
@@ -216,6 +246,16 @@ export function createConversation(input: {
 
 export function getConversation(conversationId: string): Promise<StudyConversation> {
   return request<StudyConversation>(`/conversations/${encodeURIComponent(conversationId)}`);
+}
+
+export function patchConversation(
+  conversationId: string,
+  patch: { title?: string; file_ids?: string[] },
+): Promise<StudyConversation> {
+  return request<StudyConversation>(
+    `/conversations/${encodeURIComponent(conversationId)}`,
+    { method: "PATCH", body: jsonBody(patch) },
+  );
 }
 
 export function deleteConversation(conversationId: string): Promise<{ deleted: boolean }> {
@@ -309,7 +349,7 @@ export async function fetchArtifactMedia(artifactId: string): Promise<Blob> {
 /** Download any generated artifact (summary/quiz/exam/courses/video plan). */
 export async function downloadArtifact(
   artifactId: string,
-  format: "pdf" | "md",
+  format: "pdf" | "md" | "docx" | "pptx",
   title: string,
 ): Promise<void> {
   let response: Response;
@@ -332,6 +372,38 @@ export async function downloadArtifact(
   const link = document.createElement("a");
   link.href = url;
   link.download = `${slug}.${format}`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+/** Download a video lesson's slides (PPTX / PDF / PNG zip). */
+export async function downloadSlides(
+  artifactId: string,
+  format: "pptx" | "pdf" | "png",
+  title: string,
+): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(
+      `${base()}/artifacts/${encodeURIComponent(artifactId)}/slides?format=${format}`,
+      { credentials: "include", headers: authHeaders({ Accept: "*/*" }) },
+    );
+  } catch {
+    throw new StudyApiError("The Study Assistant backend could not be reached.", {
+      unreachable: true,
+    });
+  }
+  if (!response.ok) throw await parseError(response);
+  const blob = await response.blob();
+  const slug =
+    title.replace(/[^\w\u0600-\u06FF-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70) ||
+    "lesson";
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${slug}-slides.${format === "png" ? "zip" : format}`;
   document.body.appendChild(link);
   link.click();
   link.remove();

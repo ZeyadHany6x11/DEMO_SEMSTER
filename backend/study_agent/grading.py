@@ -195,12 +195,15 @@ def grade_quiz(artifact: dict[str, Any], answers: dict[str, Any]) -> dict[str, A
             correct = _grade_objective(raw, answer)
         else:
             correct = _grade_text(raw, answer)
+        marks = _marks_value(raw.get("marks"), 0.0)
         results.append(
             {
                 "id": question_id,
                 "type": qtype,
                 "correct": bool(correct),
                 "evaluated": True,
+                "marks": _num(marks),
+                "awarded": _num(marks if correct else 0),
                 "expected_answer": _expected_answer(raw),
                 "explanation": str(raw.get("explanation") or ""),
                 "topic": str(raw.get("topic") or ""),
@@ -209,13 +212,20 @@ def grade_quiz(artifact: dict[str, Any], answers: dict[str, Any]) -> dict[str, A
         )
     total = len(results)
     correct_count = sum(1 for item in results if item["correct"])
+    total_marks = sum(float(item["marks"]) for item in results)
+    awarded_marks = sum(float(item["awarded"]) for item in results)
+    # Weighted by marks when the quiz carries them (cap 10), else by count.
+    percent = (round((awarded_marks / total_marks) * 100) if total_marks
+               else round((correct_count / total) * 100) if total else 0)
     return {
         "artifact_id": artifact.get("id"),
         "kind": "quiz",
         "results": results,
         "correct": correct_count,
         "total": total,
-        "percent": round((correct_count / total) * 100) if total else 0,
+        "total_marks": _num(total_marks),
+        "awarded_marks": _num(awarded_marks),
+        "percent": percent,
         "status": "completed",
         "error": None,
     }

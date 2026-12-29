@@ -939,7 +939,53 @@ def build_scene_states(scene: dict[str, Any], prepared: dict[str, Any]) -> list[
     # The final state always shows everything (summary/checkpoint answer).
     states[-1]["revealed"] = len(items)
     states[-1]["active"] = len(items) - 1 if items else -1
-    return states
+    return _animate_states(states)
+
+
+def _animate_states(states: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Split states into animation micro-states (slide-in + bg drift).
+
+    When a new item reveals (or the scene opens), the first ~0.6s becomes
+    four short states with anim_progress 0.25..1.0 so the item visibly
+    slides/fades in synced to the narration sentence. Long states split
+    every ~2.5s so decorative background shapes keep drifting. Total is
+    capped so encoding stays fast.
+    """
+
+    animated: list[dict[str, Any]] = []
+    previous_revealed = 0
+    for state in states:
+        duration = float(state["duration"])
+        revealed = int(state.get("revealed") or 0)
+        is_reveal = revealed > previous_revealed or not animated
+        previous_revealed = max(previous_revealed, revealed)
+        pieces: list[tuple[float, float | None]] = []  # (seconds, anim_progress)
+        if is_reveal and duration >= 0.8 and state.get("phase") != "countdown":
+            intro = min(0.6, duration * 0.5)
+            pieces = [(intro / 4, step / 4) for step in (1, 2, 3, 4)]
+            rest = duration - intro
+        else:
+            rest = duration
+        while rest > 2.5:
+            pieces.append((2.5, None))
+            rest -= 2.5
+        if rest > 0.01:
+            pieces.append((rest, None))
+        cursor = float(state["start"])
+        for seconds, anim in pieces:
+            piece = dict(state)
+            piece["start"] = round(cursor, 3)
+            piece["end"] = round(cursor + seconds, 3)
+            piece["duration"] = round(seconds, 3)
+            piece["bg_phase"] = round(cursor, 3)
+            if anim is not None:
+                piece["anim_progress"] = anim
+                piece["anim_item"] = revealed - 1 if revealed else 0
+            animated.append(piece)
+            cursor += seconds
+        if len(animated) > 90:  # safety cap per scene
+            break
+    return animated or states
 
 
 # ---------------------------------------------------------------------------
@@ -1080,6 +1126,181 @@ def _item_state(index: int, state: dict[str, Any]) -> str:
     return "future"
 
 
+# --- Dynamic themes ---------------------------------------------------------
+# One palette family per lesson (hash of the lesson title), with the accent
+# rotating per scene, so no two lessons — and no two scenes — look identical.
+# Each theme: gradient stops, primary, rotating accents, card, ink, muted.
+
+THEMES: tuple[dict[str, Any], ...] = (
+    {"name": "midnight", "bg": ((13, 20, 48), (35, 48, 110)), "primary": (56, 120, 246),
+     "accents": ((56, 189, 248), (167, 139, 250), (52, 211, 153), (251, 191, 36)),
+     "card": (255, 255, 255), "ink": (22, 30, 58), "muted": (105, 118, 148)},
+    {"name": "sunset", "bg": ((46, 16, 64), (124, 45, 90)), "primary": (244, 114, 182),
+     "accents": ((251, 146, 60), (244, 114, 182), (250, 204, 21), (45, 212, 191)),
+     "card": (255, 251, 245), "ink": (58, 26, 48), "muted": (140, 105, 128)},
+    {"name": "forest", "bg": ((6, 42, 38), (16, 92, 74)), "primary": (16, 185, 129),
+     "accents": ((163, 230, 53), (45, 212, 191), (250, 204, 21), (56, 189, 248)),
+     "card": (248, 255, 250), "ink": (16, 48, 40), "muted": (100, 130, 118)},
+    {"name": "royal", "bg": ((30, 16, 72), (88, 44, 160)), "primary": (147, 92, 246),
+     "accents": ((192, 132, 252), (96, 165, 250), (244, 114, 182), (52, 211, 153)),
+     "card": (252, 250, 255), "ink": (38, 26, 72), "muted": (122, 110, 152)},
+    {"name": "ocean", "bg": ((4, 47, 76), (8, 105, 140)), "primary": (14, 165, 233),
+     "accents": ((45, 212, 191), (125, 211, 252), (250, 204, 21), (251, 146, 60)),
+     "card": (247, 253, 255), "ink": (12, 44, 66), "muted": (96, 126, 146)},
+    {"name": "ember", "bg": ((52, 20, 14), (128, 52, 22)), "primary": (249, 115, 22),
+     "accents": ((251, 191, 36), (248, 113, 113), (52, 211, 153), (96, 165, 250)),
+     "card": (255, 250, 243), "ink": (62, 32, 18), "muted": (148, 112, 92)},
+)
+
+_THEME: contextvars.ContextVar[dict[str, Any]] = contextvars.ContextVar(
+    "study_video_theme", default=THEMES[0])
+
+
+def theme_for_lesson(lesson_title: str, scene_index: int = 1, kind: str = "") -> dict[str, Any]:
+    """Deterministic per-lesson theme; accent + pattern rotate per scene."""
+
+    digest = hashlib.sha256((lesson_title or "lesson").encode("utf-8")).digest()
+    base = THEMES[digest[0] % len(THEMES)]
+    accent = base["accents"][(scene_index - 1 + digest[1]) % len(base["accents"])]
+    theme = dict(base)
+    theme["accent"] = accent
+    theme["pattern"] = (scene_index + digest[2]) % 3  # dots / rings / diagonal
+    theme["kind"] = kind
+    return theme
+
+
+def _theme() -> dict[str, Any]:
+    return _THEME.get()
+
+
+def _mix(a: tuple[int, int, int], b: tuple[int, int, int], t: float) -> tuple[int, int, int]:
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))  # type: ignore[return-value]
+
+
+def _gradient_image(theme: dict[str, Any], phase: float):
+    """Vertical gradient + slowly drifting decorative shapes (bg motion)."""
+
+    from PIL import Image, ImageDraw
+
+    top, bottom = theme["bg"]
+    strip = Image.new("RGB", (1, HEIGHT))
+    for y in range(HEIGHT):
+        strip.putpixel((0, y), _mix(top, bottom, y / max(1, HEIGHT - 1)))
+    image = strip.resize((WIDTH, HEIGHT))
+    overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    accent = theme["accent"]
+    drift = (phase * 14) % 90
+    # Large soft blobs drifting diagonally with time.
+    for cx, cy, radius, alpha in (
+        (WIDTH - 140 + drift, 90 - drift * 0.4, 230, 46),
+        (70 - drift * 0.6, HEIGHT - 80 + drift * 0.3, 200, 38),
+        (WIDTH // 2 + drift, HEIGHT + 60, 260, 26),
+    ):
+        draw.ellipse([cx - radius, cy - radius, cx + radius, cy + radius],
+                     fill=(*accent, alpha))
+    pattern = theme.get("pattern", 0)
+    if pattern == 0:  # dot grid, top corner
+        for row in range(5):
+            for col in range(9):
+                x, y = WIDTH - 300 + col * 30, 190 + row * 30
+                draw.ellipse([x, y, x + 6, y + 6], fill=(255, 255, 255, 52))
+    elif pattern == 1:  # concentric rings, bottom corner
+        for radius in (46, 86, 126, 166):
+            cx, cy = WIDTH - 90, HEIGHT - 60
+            draw.ellipse([cx - radius, cy - radius, cx + radius, cy + radius],
+                         outline=(255, 255, 255, 44), width=3)
+    else:  # diagonal stripes
+        for offset in range(-2, 7):
+            x = WIDTH - 340 + offset * 56 + drift * 0.5
+            draw.line([x, 170, x + 130, 330], fill=(255, 255, 255, 30), width=10)
+    return Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
+
+
+def _card(draw, box, *, fill, radius=18, shadow=True, outline=None, width=1) -> None:
+    if shadow:
+        draw.rounded_rectangle([box[0] + 4, box[1] + 7, box[2] + 4, box[3] + 7],
+                               radius=radius, fill=(0, 0, 0))
+    draw.rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=width)
+
+
+def _shadowed_card(image, box, *, fill, radius=18, outline=None, width=1) -> None:
+    """Card with a soft drop shadow composited under it."""
+
+    from PIL import Image, ImageDraw, ImageFilter
+
+    # Blur only the card's neighbourhood, not the whole frame (speed).
+    pad = 22
+    region = [max(0, box[0] - pad), max(0, box[1] - pad),
+              min(WIDTH, box[2] + pad), min(HEIGHT, box[3] + pad)]
+    shadow = Image.new("RGBA", (region[2] - region[0], region[3] - region[1]),
+                       (0, 0, 0, 0))
+    sdraw = ImageDraw.Draw(shadow)
+    sdraw.rounded_rectangle(
+        [box[0] - region[0] + 3, box[1] - region[1] + 8,
+         box[2] - region[0] + 3, box[3] - region[1] + 8],
+        radius=radius, fill=(0, 0, 0, 110))
+    base = image.crop(region).convert("RGBA")
+    image.paste(Image.alpha_composite(
+        base, shadow.filter(ImageFilter.GaussianBlur(7))).convert("RGB"),
+        (region[0], region[1]))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=width)
+
+
+def _anim_offset(state: dict[str, Any], index: int, rtl: bool) -> tuple[int, float]:
+    """Slide-in offset + alpha for the item currently animating in."""
+
+    progress = state.get("anim_progress")
+    if progress is None or int(state.get("anim_item", -1)) != index:
+        return 0, 1.0
+    eased = 1 - (1 - float(progress)) ** 3
+    direction = 1 if rtl else -1
+    return int(direction * (1 - eased) * 70), 0.25 + 0.75 * eased
+
+
+_KEYWORD_STOP = {
+    "the", "and", "for", "with", "from", "that", "this", "into", "are", "was",
+    "used", "using", "uses", "ordering", "order", "first", "each", "when",
+    "في", "من", "إلى", "على", "أن", "ما", "هو", "هي", "مع", "عن",
+}
+
+
+def scene_keywords(scene: dict[str, Any], items: list[str], limit: int = 4) -> list[str]:
+    """Keyword chips: planner-supplied first, else derived from the items."""
+
+    data = _visual_data(scene)
+    supplied = _as_text_list(scene.get("keywords") or data.get("keywords"), limit)
+    if supplied:
+        return supplied
+    seen: list[str] = []
+    for item in items:
+        for word in re.findall(r"[\w\u0600-\u06ff]{4,}", item):
+            if len(word) < 5 and not word.isupper():
+                continue
+            if word.lower() not in _KEYWORD_STOP and word not in seen:
+                seen.append(word)
+            if len(seen) >= limit:
+                return seen
+    return seen
+
+
+def _draw_chips(draw, chips: list[str], rtl: bool, y: int) -> None:
+    theme = _theme()
+    font = _font(19, bold=True)
+    if rtl:
+        chips = chips[::-1]
+    widths = [int(_text_width(draw, chip, font)) + 34 for chip in chips]
+    total = sum(widths) + 12 * max(0, len(chips) - 1)
+    x = WIDTH - 64 - total if rtl else 64
+    for chip, width in zip(chips, widths):
+        draw.rounded_rectangle([x, y, x + width, y + 38], radius=19,
+                               fill=theme["accent"])
+        _draw_line(draw, x + 17, y + 7, chip, font, (16, 20, 36), rtl=rtl,
+                   right_edge=x + width - 17)
+        x += width + 12
+
+
 def render_state_image(
     scene: dict[str, Any],
     state: dict[str, Any],
@@ -1089,81 +1310,123 @@ def render_state_image(
     out_path: Path,
     *,
     global_progress: float = 0.0,
+    theme: dict[str, Any] | None = None,
 ) -> None:
-    from PIL import Image, ImageDraw
+    from PIL import ImageDraw
 
     kind = str(state.get("kind") or scene_kind(scene))
     items = scene_items(scene)
     language = detect_language([scene.get("title"), scene.get("narration"), *items])
     rtl = language == "ar"
     _RENDER_ARABIC.set(rtl)
-    image = Image.new("RGB", (WIDTH, HEIGHT), (247, 249, 253))
+    theme = theme or theme_for_lesson(lesson_title, index, kind)
+    _THEME.set(theme)
+    phase = float(state.get("bg_phase") or state.get("start") or 0)
+    image = _gradient_image(theme, phase)
     draw = ImageDraw.Draw(image)
 
-    # Header
-    draw.rectangle([0, 0, WIDTH, 150], fill=NAVY)
-    draw.rectangle([0, 150, WIDTH, 158], fill=PRIMARY)
+    # Header: eyebrow, big title, subtitle, scene counter, kind badge.
     eyebrow = "SEMSTER · VIDEO LESSON" if not rtl else "درس فيديو تفاعلي"
-    _draw_line(draw, 64, 24, eyebrow, _font(19, bold=True), (170, 188, 235), rtl=rtl)
+    _draw_line(draw, 64, 30, eyebrow, _font(19, bold=True), theme["accent"], rtl=rtl)
     title = str(scene.get("title") or f"Scene {index}").strip()
-    _draw_wrapped(draw, title, _font(38, bold=True), WHITE, x=64, y=56, max_width=WIDTH - 320,
-                  line_height=46, max_lines=2, rtl=rtl)
+    title_font = _font(46 if kind == "title" else 40, bold=True)
+    _draw_wrapped(draw, title, title_font, WHITE, x=64, y=62,
+                  max_width=WIDTH - 340, line_height=50, max_lines=2, rtl=rtl)
+    subtitle = str(scene.get("subtitle") or _visual_data(scene).get("subtitle") or "").strip()
+    if subtitle and kind != "title":
+        _draw_wrapped(draw, subtitle, _font(23), (214, 224, 248), x=64, y=150,
+                      max_width=WIDTH - 340, line_height=30, max_lines=1, rtl=rtl)
     counter = f"{index} / {total}"
-    counter_font = _font(20, bold=True)
+    counter_font = _font(20, bold=True, arabic=False)
     counter_width = int(_text_width(draw, counter, counter_font))
-    pill_x = 64 if rtl else WIDTH - 64 - counter_width - 36
-    draw.rounded_rectangle([pill_x, 24, pill_x + counter_width + 36, 62], radius=19, fill=(44, 60, 116))
-    draw.text((pill_x + 18, 31), counter, font=counter_font, fill=WHITE)
+    pill_x = 64 if rtl else WIDTH - 64 - counter_width - 38
+    draw.rounded_rectangle([pill_x, 28, pill_x + counter_width + 38, 68],
+                           radius=20, fill=(255, 255, 255))
+    draw.text((pill_x + 19, 37), counter, font=counter_font, fill=theme["ink"])
+    kind_label = kind.replace("_", " ").upper()
+    kind_font = _font(17, bold=True, arabic=False)
+    kind_width = int(_text_width(draw, kind_label, kind_font)) + 30
+    kind_x = 64 if rtl else WIDTH - 64 - kind_width
+    draw.rounded_rectangle([kind_x, 80, kind_x + kind_width, 114], radius=17,
+                           outline=theme["accent"], width=2)
+    draw.text((kind_x + 15, 87), kind_label, font=kind_font, fill=theme["accent"])
     # Scene dots
-    dot_y = 126
+    dot_y = 172
     for dot in range(total):
         cx = WIDTH // 2 + (dot - (total - 1) / 2) * 22
-        fill = WHITE if dot == index - 1 else (90, 110, 170)
-        radius = 6 if dot == index - 1 else 4
+        fill = theme["accent"] if dot == index - 1 else (255, 255, 255)
+        radius = 6 if dot == index - 1 else 3
         draw.ellipse([cx - radius, dot_y - radius, cx + radius, dot_y + radius], fill=fill)
+    draw.rectangle([64, 190, 64 + 84, 196], fill=theme["accent"])
 
-    body_top, body_bottom = 196, 560
-    phase = str(state.get("phase") or "content")
+    body_top, body_bottom = 222, 566
     checkpoint = scene.get("checkpoint") if isinstance(scene.get("checkpoint"), dict) else {}
+    chips = scene_keywords(scene, items) if kind in {"bullets", "summary", "title", "steps"} else []
+    if chips:
+        _draw_chips(draw, chips, rtl, 206)
+        body_top = 262
 
     if kind == "checkpoint" and checkpoint:
-        _render_checkpoint(draw, checkpoint, items, state, rtl, body_top, body_bottom)
+        _render_checkpoint(image, draw, checkpoint, items, state, rtl, body_top, body_bottom)
     elif kind == "equation" and items:
-        _render_equation(draw, items[0], state, body_top, body_bottom)
+        _render_equation(image, draw, items[0], state, body_top, body_bottom)
     elif kind == "code" and items:
-        _render_code(draw, items, state, body_top, body_bottom)
+        _render_code(image, draw, items, state, body_top, body_bottom)
     elif kind == "table" and items:
-        _render_table(draw, items, state, rtl, body_top, body_bottom)
+        _render_table(image, draw, items, state, rtl, body_top, body_bottom)
+    elif kind == "flow" and items and len(items) <= 4:
+        _render_flow(image, draw, items, state, rtl, body_top, body_bottom)
     elif kind in {"flow", "steps"} and items:
-        _render_steps(draw, items, state, rtl, body_top, body_bottom, flow=kind == "flow")
+        _render_steps(image, draw, items, state, rtl, body_top, body_bottom, flow=kind == "flow")
+    elif kind == "title":
+        _render_title(image, draw, scene, items, state, rtl, body_top, body_bottom)
     else:
-        _render_bullets(draw, scene, items, state, rtl, body_top, body_bottom, summary=kind == "summary")
+        _render_bullets(image, draw, scene, items, state, rtl, body_top, body_bottom,
+                        summary=kind == "summary")
+
+    example = str(scene.get("example") or _visual_data(scene).get("example") or "").strip()
+    caption = str(state.get("caption") or "").strip()
+    if example and kind in {"bullets", "steps", "equation"} and not caption:
+        box = [64, HEIGHT - 132, WIDTH - 64, HEIGHT - 52]
+        _shadowed_card(image, box, fill=(255, 255, 255), radius=16)
+        draw = ImageDraw.Draw(image)
+        draw.rectangle([box[0], box[1], box[0] + 10, box[3]], fill=theme["accent"])
+        label = "مثال" if rtl else "EXAMPLE"
+        _draw_line(draw, 96, box[1] + 12, label, _font(18, bold=True),
+                   theme["primary"], rtl=rtl)
+        _draw_wrapped(draw, example, _font(24), theme["ink"], x=96, y=box[1] + 38,
+                      max_width=WIDTH - 220, line_height=32, max_lines=1, rtl=rtl)
 
     # Caption bar (burned-in, synced to narration sentence)
-    caption = str(state.get("caption") or "").strip()
     if caption:
         caption_font = _font(26, bold=True, arabic=detect_language(caption) == "ar")
-        lines, _ = _trim_to_lines(draw, caption, caption_font, WIDTH - 260, 2)
-        bar_height = 34 + len(lines) * 34
-        draw.rounded_rectangle([90, HEIGHT - 44 - bar_height, WIDTH - 90, HEIGHT - 44], radius=16, fill=(10, 14, 30))
-        y = HEIGHT - 44 - bar_height + 14
+        lines, _ = _trim_to_lines(draw, caption, caption_font, WIDTH - 280, 2)
+        bar_height = 36 + len(lines) * 34
+        draw.rounded_rectangle([90, HEIGHT - 46 - bar_height, WIDTH - 90, HEIGHT - 46],
+                               radius=18, fill=(8, 10, 24))
+        draw.rectangle([90, HEIGHT - 46 - bar_height, WIDTH - 90,
+                        HEIGHT - 42 - bar_height], fill=theme["accent"])
+        y = HEIGHT - 46 - bar_height + 16
         for line in lines:
             width = _text_width(draw, line, caption_font)
             if rtl:
-                _draw_line(draw, 0, y, line, caption_font, WHITE, rtl=True, right_edge=(WIDTH + int(width)) // 2)
+                _draw_line(draw, 0, y, line, caption_font, WHITE, rtl=True,
+                           right_edge=(WIDTH + int(width)) // 2)
             else:
                 draw.text(((WIDTH - width) / 2, y), line, font=caption_font, fill=WHITE)
             y += 34
-    else:
-        footer_font = _font(18)
+    elif not example:
+        footer_font = _font(18, arabic=detect_language(lesson_title) == "ar")
         label, _ = _trim_to_lines(draw, lesson_title, footer_font, 900, 1)
         if label:
-            _draw_line(draw, 64, HEIGHT - 58, label[0], footer_font, MUTED, rtl=rtl)
+            _draw_line(draw, 64, HEIGHT - 58, label[0], footer_font,
+                       (190, 202, 232), rtl=rtl)
 
     # Static progress base; ffmpeg drawbox animates the fill every frame.
-    draw.rectangle([0, HEIGHT - 8, WIDTH, HEIGHT], fill=(214, 221, 236))
+    draw.rectangle([0, HEIGHT - 8, WIDTH, HEIGHT], fill=(255, 255, 255))
     if global_progress > 0:
-        draw.rectangle([0, HEIGHT - 8, int(WIDTH * min(1.0, global_progress)), HEIGHT], fill=PRIMARY)
+        draw.rectangle([0, HEIGHT - 8, int(WIDTH * min(1.0, global_progress)), HEIGHT],
+                       fill=theme["accent"])
     image.save(out_path, format="PNG")
 
 
@@ -1175,184 +1438,322 @@ def _page_items(items: list[str], state: dict[str, Any], kind: str) -> tuple[lis
     return list(enumerate(items[start:start + page_size], start=start)), page
 
 
-def _render_bullets(draw, scene, items, state, rtl, top, bottom, *, summary=False) -> None:
+def _number_badge(draw, x: int, y: int, number: int, *, active: bool, done: bool) -> None:
+    theme = _theme()
+    fill = theme["accent"] if active else (theme["primary"] if done else (203, 213, 232))
+    draw.ellipse([x, y, x + 40, y + 40], fill=fill)
+    font = _font(20, bold=True)
+    text = str(number)
+    width = _text_width(draw, text, font)
+    draw.text((x + (40 - width) / 2, y + 8), text, font=font,
+              fill=(16, 20, 36) if active else WHITE)
+
+
+def _render_bullets(image, draw, scene, items, state, rtl, top, bottom, *, summary=False) -> None:
+    theme = _theme()
     if not items:
         visual = str(scene.get("visual") or "").strip()
         if visual and not isinstance(scene.get("visual"), dict):
-            _draw_wrapped(draw, visual, _font(30), BODY, x=64, y=top + 30, max_width=WIDTH - 160,
-                          line_height=44, max_lines=5, rtl=rtl)
+            _shadowed_card(image, [64, top, WIDTH - 64, bottom], fill=theme["card"], radius=20)
+            draw = _redraw(image)
+            _draw_wrapped(draw, visual, _font(30), theme["ink"], x=100, y=top + 36,
+                          max_width=WIDTH - 220, line_height=44, max_lines=5, rtl=rtl)
         return
     page_items, page = _page_items(items, state, "summary" if summary else "bullets")
-    y = top + 8
+    row_h = min(84, max(58, (bottom - top) // max(1, len(page_items))))
+    y = top
     for index, item in page_items:
         status = _item_state(index, state)
+        offset, _alpha = _anim_offset(state, index, rtl)
+        box = [64 + offset, y, WIDTH - 64 + offset, y + row_h - 14]
         if status == "future":
-            # Ghost placeholder: shape only, text reveals with narration.
-            draw.rounded_rectangle([64, y + 6, WIDTH - 64, y + 54], radius=14, outline=FAINT, width=2)
-            y += 72
+            draw.rounded_rectangle(box, radius=16, outline=(255, 255, 255), width=2)
+            y += row_h
             continue
+        fill = theme["card"] if status == "active" else _mix(theme["card"], theme["bg"][1], 0.07)
+        _shadowed_card(image, box, fill=fill, radius=16,
+                       outline=theme["accent"] if status == "active" else None,
+                       width=3 if status == "active" else 1)
+        draw = _redraw(image)
         if status == "active":
-            draw.rounded_rectangle([52, y - 6, WIDTH - 52, y + 66], radius=16, fill=ACCENT)
-        marker_x = WIDTH - 96 if rtl else 64
+            bar_x = box[2] - 12 if rtl else box[0]
+            draw.rectangle([bar_x, box[1] + 10, bar_x + 12, box[3] - 10],
+                           fill=theme["accent"])
+        badge_x = box[2] - 64 if rtl else box[0] + 24
         if summary:
-            draw.ellipse([marker_x, y + 6, marker_x + 30, y + 36], fill=GREEN)
-            draw.line([marker_x + 7, y + 21, marker_x + 13, y + 28], fill=WHITE, width=4)
-            draw.line([marker_x + 13, y + 28, marker_x + 24, y + 12], fill=WHITE, width=4)
+            draw.ellipse([badge_x, y + 12, badge_x + 40, y + 52], fill=GREEN)
+            draw.line([badge_x + 10, y + 32, badge_x + 17, y + 40], fill=WHITE, width=5)
+            draw.line([badge_x + 17, y + 40, badge_x + 31, y + 22], fill=WHITE, width=5)
         else:
-            draw.rounded_rectangle([marker_x + 6, y + 14, marker_x + 20, y + 28], radius=7,
-                                   fill=PRIMARY if status == "active" else FAINT)
-        fill = BODY if status == "active" else MUTED
-        font = _font(30, bold=status == "active")
-        _draw_wrapped(draw, item, font, fill, x=112, y=y, max_width=WIDTH - 240,
-                      line_height=40, max_lines=2, rtl=rtl, right_edge=WIDTH - 112)
-        y += 80
-        if y > bottom - 40:
+            _number_badge(draw, badge_x, y + 12, index + 1,
+                          active=status == "active", done=status == "done")
+        font = _font(27, bold=status == "active")
+        _draw_wrapped(draw, item, font, theme["ink"] if status == "active" else _mix(theme["ink"], theme["muted"], 0.45),
+                      x=box[0] + 88, y=y + 9, max_width=WIDTH - 300,
+                      line_height=34, max_lines=2, rtl=rtl, right_edge=box[2] - 88)
+        y += row_h
+        if y > bottom - 30:
             break
     if len(items) > _PAGE_SIZES["bullets"]:
-        _draw_line(draw, 64, bottom + 6, f"• {page + 1}", _font(18, bold=True), MUTED)
+        _draw_line(draw, 64, bottom + 8, f"• {page + 1}", _font(18, bold=True), WHITE)
 
 
-def _render_steps(draw, items, state, rtl, top, bottom, *, flow=False) -> None:
+def _redraw(image):
+    from PIL import ImageDraw
+
+    return ImageDraw.Draw(image)
+
+
+def _render_title(image, draw, scene, items, state, rtl, top, bottom) -> None:
+    theme = _theme()
+    subtitle = str(scene.get("subtitle") or _visual_data(scene).get("subtitle") or "").strip()
+    y = top + 6
+    if subtitle:
+        _draw_wrapped(draw, subtitle, _font(30), (224, 232, 252), x=64, y=y,
+                      max_width=WIDTH - 200, line_height=42, max_lines=2, rtl=rtl)
+        y += 96
+    for index, item in enumerate(items[:4]):
+        status = _item_state(index, state)
+        offset, _alpha = _anim_offset(state, index, rtl)
+        box = [64 + offset, y, WIDTH - 64 + offset, y + 62]
+        if status == "future":
+            draw.rounded_rectangle(box, radius=16, outline=(255, 255, 255), width=2)
+        else:
+            _shadowed_card(image, box, fill=theme["card"], radius=16)
+            draw = _redraw(image)
+            badge_x = box[2] - 64 if rtl else box[0] + 24
+            _number_badge(draw, badge_x, y + 11, index + 1,
+                          active=status == "active", done=status == "done")
+            _draw_wrapped(draw, item, _font(27, bold=status == "active"), theme["ink"],
+                          x=box[0] + 88, y=y + 15, max_width=WIDTH - 300,
+                          line_height=36, max_lines=1, rtl=rtl, right_edge=box[2] - 88)
+        y += 78
+        if y > bottom - 40:
+            break
+
+
+def _render_steps(image, draw, items, state, rtl, top, bottom, *, flow=False) -> None:
+    theme = _theme()
     page_items, _page = _page_items(items, state, "flow" if flow else "steps")
-    y = top + 4
+    row_h = min(92, max(66, (bottom - top) // max(1, len(page_items))))
+    y = top
     for position, (index, item) in enumerate(page_items):
         status = _item_state(index, state)
-        box_fill = PRIMARY if status == "active" else (ACCENT if status == "done" else (247, 249, 253))
-        outline = PRIMARY if status != "future" else FAINT
-        draw.rounded_rectangle([120, y, WIDTH - 120, y + 62], radius=16, fill=box_fill, outline=outline, width=2)
-        number = str(index + 1)
-        circle_x = WIDTH - 190 if rtl else 140
-        draw.ellipse([circle_x, y + 13, circle_x + 36, y + 49],
-                     fill=WHITE if status == "active" else (PRIMARY if status == "done" else FAINT))
-        num_font = _font(20, bold=True)
-        num_width = _text_width(draw, number, num_font)
-        draw.text((circle_x + (36 - num_width) / 2, y + 19), number, font=num_font,
-                  fill=PRIMARY if status == "active" else WHITE)
+        offset, _alpha = _anim_offset(state, index, rtl)
+        box = [120 + offset, y, WIDTH - 120 + offset, y + row_h - 26]
+        fill = (theme["primary"] if status == "active"
+                else theme["card"] if status == "done" else theme["bg"][1])
+        _shadowed_card(image, box, fill=fill, radius=18,
+                       outline=theme["accent"] if status == "active" else None,
+                       width=3 if status == "active" else 1)
+        draw = _redraw(image)
+        badge_x = box[2] - 66 if rtl else box[0] + 26
+        _number_badge(draw, badge_x, y + 12, index + 1,
+                      active=status == "active", done=status == "done")
         if status != "future":
-            fill = WHITE if status == "active" else BODY
-            _draw_wrapped(draw, item, _font(27, bold=status == "active"), fill, x=196, y=y + 14,
-                          max_width=WIDTH - 420, line_height=34, max_lines=1, rtl=rtl, right_edge=WIDTH - 196)
-        y += 62
+            _draw_wrapped(draw, item, _font(28, bold=status == "active"),
+                          WHITE if status == "active" else theme["ink"],
+                          x=box[0] + 92, y=y + 16, max_width=WIDTH - 460,
+                          line_height=36, max_lines=2, rtl=rtl, right_edge=box[2] - 92)
+        y += row_h - 26
         if position < len(page_items) - 1:
-            arrow_color = PRIMARY if status == "done" else FAINT
+            arrow = theme["accent"] if status in {"done", "active"} else (255, 255, 255)
             cx = WIDTH // 2
-            draw.line([cx, y + 2, cx, y + 18], fill=arrow_color, width=4)
-            draw.polygon([(cx - 8, y + 16), (cx + 8, y + 16), (cx, y + 28)], fill=arrow_color)
-            y += 30
+            draw.line([cx, y + 3, cx, y + 17], fill=arrow, width=5)
+            draw.polygon([(cx - 9, y + 15), (cx + 9, y + 15), (cx, y + 27)], fill=arrow)
+            y += 26
         if y > bottom - 30:
             break
 
 
-def _render_equation(draw, equation: str, state, top, bottom) -> None:
+def _render_flow(image, draw, items, state, rtl, top, bottom) -> None:
+    """Horizontal pipeline diagram: nodes joined by animated arrows."""
+
+    theme = _theme()
+    count = len(items)
+    margin, gap = 56, 54
+    node_w = (WIDTH - 2 * margin - gap * (count - 1)) // count
+    node_h = 190
+    y = top + max(0, (bottom - top - node_h) // 2 - 20)
+    ordered = list(enumerate(items))
+    if rtl:
+        ordered = ordered[::-1]
+    for position, (index, item) in enumerate(ordered):
+        status = _item_state(index, state)
+        offset, _alpha = _anim_offset(state, index, rtl)
+        x = margin + position * (node_w + gap) + offset
+        fill = (theme["primary"] if status == "active"
+                else theme["card"] if status == "done" else theme["bg"][1])
+        _shadowed_card(image, [x, y, x + node_w, y + node_h], fill=fill, radius=22,
+                       outline=theme["accent"] if status == "active" else None,
+                       width=4 if status == "active" else 1)
+        draw = _redraw(image)
+        _number_badge(draw, x + node_w // 2 - 20, y + 22, index + 1,
+                      active=status == "active", done=status == "done")
+        if status != "future":
+            font = _font(26, bold=status == "active")
+            lines, _ = _trim_to_lines(draw, item, font, node_w - 36, 3)
+            ly = y + 84
+            for line in lines:
+                width = _text_width(draw, line, font)
+                _draw_line(draw, int(x + (node_w - width) / 2), ly, line, font,
+                           WHITE if status == "active" else theme["ink"], rtl=rtl,
+                           right_edge=int(x + (node_w + width) / 2))
+                ly += 34
+        if position < count - 1:
+            ax = x + node_w + 8
+            ay = y + node_h // 2
+            color = theme["accent"] if status in {"done", "active"} else (255, 255, 255)
+            draw.line([ax, ay, ax + gap - 22, ay], fill=color, width=6)
+            draw.polygon([(ax + gap - 24, ay - 11), (ax + gap - 24, ay + 11),
+                          (ax + gap - 6, ay)], fill=color)
+
+
+def _render_equation(image, draw, equation: str, state, top, bottom) -> None:
+    theme = _theme()
     tokens = [token for token in re.split(r"(\s*(?:=|\+|-|×|÷|/)\s*)", equation) if token.strip()]
     if not tokens:
         tokens = [equation]
-    font = _font(54, bold=True)
-    while len(tokens) > 1 and sum(_text_width(draw, token, font) for token in tokens) > WIDTH - 200 and font.size > 30:
+    font = _font(58, bold=True)
+    while len(tokens) > 1 and sum(_text_width(draw, token, font) for token in tokens) > WIDTH - 260 and font.size > 30:
         font = _font(font.size - 6, bold=True)
     total_width = sum(_text_width(draw, token, font) for token in tokens)
+    card_y = (top + bottom) // 2 - 96
+    _shadowed_card(image, [90, card_y, WIDTH - 90, card_y + 192], fill=theme["card"], radius=26)
+    draw = _redraw(image)
+    draw.rectangle([90, card_y, WIDTH - 90, card_y + 12], fill=theme["accent"])
     x = (WIDTH - total_width) / 2
-    y = (top + bottom) // 2 - 40
-    draw.rounded_rectangle([70, y - 46, WIDTH - 70, y + 110], radius=22, fill=ACCENT)
+    y = card_y + 62
     progress = float(state.get("progress") if state.get("progress") is not None else 1.0)
     active_token = min(len(tokens) - 1, int(progress * len(tokens)))
     for token_index, token in enumerate(tokens):
-        fill = PRIMARY if token_index == active_token else BODY
+        width = _text_width(draw, token, font)
         if token_index == active_token:
-            width = _text_width(draw, token, font)
-            draw.rounded_rectangle([x - 8, y - 4, x + width + 8, y + 68], radius=12, fill=WHITE)
-        draw.text((x, y), token, font=font, fill=fill)
-        x += _text_width(draw, token, font)
+            draw.rounded_rectangle([x - 10, y - 8, x + width + 10, y + 76], radius=14,
+                                   fill=theme["accent"])
+        draw.text((x, y), token, font=font,
+                  fill=(16, 20, 36) if token_index == active_token else theme["ink"])
+        x += width
 
 
-def _render_code(draw, items, state, top, bottom) -> None:
+def _render_code(image, draw, items, state, top, bottom) -> None:
+    theme = _theme()
     page_items, _page = _page_items(items, state, "code")
-    draw.rounded_rectangle([64, top, WIDTH - 64, bottom], radius=18, fill=(16, 22, 40))
+    _shadowed_card(image, [64, top, WIDTH - 64, bottom], fill=(13, 18, 36), radius=20)
+    draw = _redraw(image)
+    for dot, color in enumerate(((248, 113, 113), (251, 191, 36), (52, 211, 153))):
+        cx = 96 + dot * 34
+        draw.ellipse([cx, top + 18, cx + 18, top + 36], fill=color)
+    draw.rectangle([64, top + 52, WIDTH - 64, top + 54], fill=(44, 56, 92))
     font = _font(24, mono=True)
-    y = top + 22
+    y = top + 70
     for index, line in page_items:
         status = _item_state(index, state)
         if status == "active":
-            draw.rounded_rectangle([82, y - 4, WIDTH - 82, y + 34], radius=8, fill=(37, 52, 96))
-        number = str(index + 1).rjust(2)
-        draw.text((92, y), number, font=font, fill=(110, 128, 170))
+            draw.rounded_rectangle([82, y - 4, WIDTH - 82, y + 34], radius=8,
+                                   fill=_mix((13, 18, 36), theme["primary"], 0.45))
+            draw.rectangle([82, y - 4, 90, y + 34], fill=theme["accent"])
+        draw.text((100, y), str(index + 1).rjust(2), font=font, fill=(110, 128, 170))
         fill = WHITE if status == "active" else ((170, 190, 230) if status == "done" else (90, 104, 140))
-        text = line[:86]
-        draw.text((150, y), text, font=font, fill=fill)
+        draw.text((158, y), line[:84], font=font, fill=fill)
         y += 38
-        if y > bottom - 30:
+        if y > bottom - 34:
             break
 
 
-def _render_table(draw, items, state, rtl, top, bottom) -> None:
+def _render_table(image, draw, items, state, rtl, top, bottom) -> None:
+    theme = _theme()
     page_items, _page = _page_items(items, state, "table")
     rows = [[cell.strip() for cell in item.split("|")] for _index, item in page_items]
     columns = max((len(row) for row in rows), default=1)
-    table_x, table_width = 80, WIDTH - 160
+    table_x, table_width = 72, WIDTH - 144
     col_width = table_width / columns
-    y = top + 6
-    for position, ((index, _item), row) in enumerate(zip(page_items, rows)):
+    row_h = min(64, max(48, (bottom - top) // max(1, len(rows))))
+    y = top
+    for (index, _item), row in zip(page_items, rows):
         status = _item_state(index, state)
         is_header = index == 0
-        fill = NAVY if is_header else (ACCENT if status == "active" else WHITE)
-        draw.rounded_rectangle([table_x, y, table_x + table_width, y + 56], radius=10,
-                               fill=fill, outline=FAINT, width=1)
+        offset, _alpha = _anim_offset(state, index, rtl)
+        fill = (theme["primary"] if is_header
+                else theme["accent"] if status == "active"
+                else theme["card"] if status == "done"
+                else _mix(theme["card"], theme["bg"][1], 0.25))
+        _shadowed_card(image, [table_x + offset, y, table_x + table_width + offset, y + row_h - 8],
+                       fill=fill, radius=12)
+        draw = _redraw(image)
         if status != "future" or is_header:
             for col, cell in enumerate(row):
-                cell_x = int(table_x + col * col_width) + 16
-                text_fill = WHITE if is_header else BODY
-                _draw_wrapped(draw, cell, _font(24, bold=is_header or status == "active"), text_fill,
-                              x=cell_x, y=y + 13, max_width=int(col_width) - 28, line_height=30,
-                              max_lines=1, rtl=rtl, right_edge=int(table_x + (col + 1) * col_width) - 16)
-        y += 64
+                cell_x = int(table_x + offset + col * col_width) + 18
+                text_fill = WHITE if is_header else (
+                    (16, 20, 36) if status == "active" else theme["ink"])
+                _draw_wrapped(draw, cell, _font(24, bold=is_header or status == "active"),
+                              text_fill, x=cell_x, y=y + 12,
+                              max_width=int(col_width) - 32, line_height=30, max_lines=1,
+                              rtl=rtl,
+                              right_edge=int(table_x + offset + (col + 1) * col_width) - 18)
+        y += row_h
         if y > bottom - 30:
             break
 
 
-def _render_checkpoint(draw, checkpoint, options, state, rtl, top, bottom) -> None:
+def _render_checkpoint(image, draw, checkpoint, options, state, rtl, top, bottom) -> None:
+    theme = _theme()
     phase = str(state.get("phase") or "question")
     question = str(checkpoint.get("question") or "").strip()
-    label = {"question": "CHECKPOINT — THINK", "countdown": "PAUSE AND THINK", "answer": "ANSWER"}.get(phase, "CHECKPOINT")
+    label = {"question": "CHECKPOINT — THINK", "countdown": "PAUSE AND THINK",
+             "answer": "ANSWER"}.get(phase, "CHECKPOINT")
     if rtl:
-        label = {"question": "نقطة تحقق — فكّر", "countdown": "توقف وفكّر", "answer": "الإجابة"}.get(phase, label)
-    draw.rounded_rectangle([64, top, 64 + 360, top + 42], radius=21, fill=AMBER if phase != "answer" else GREEN)
-    _draw_line(draw, 88, top + 8, label, _font(20, bold=True), WHITE, rtl=False)
-    y = _draw_wrapped(draw, question, _font(34, bold=True), BODY, x=64, y=top + 60,
-                      max_width=WIDTH - 160, line_height=44, max_lines=3, rtl=rtl)
-    y += 16
+        label = {"question": "نقطة تحقق — فكّر", "countdown": "توقف وفكّر",
+                 "answer": "الإجابة"}.get(phase, label)
+    draw.rounded_rectangle([64, top, 64 + 380, top + 44], radius=22,
+                           fill=AMBER if phase != "answer" else GREEN)
+    _draw_line(draw, 90, top + 9, label, _font(20, bold=True), WHITE, rtl=False)
+    y = _draw_wrapped(draw, question, _font(36, bold=True), WHITE, x=64, y=top + 62,
+                      max_width=WIDTH - 300, line_height=46, max_lines=3, rtl=rtl)
+    y += 18
     answer = str(checkpoint.get("answer") or "").strip().lower()
     labels = "ABCD"
+    badge_colors = theme["accents"]
     for index, option in enumerate(options[:6]):
         is_correct = phase == "answer" and (
-            option.strip().lower() == answer or labels[index].lower() == answer
-        )
-        fill = (220, 252, 231) if is_correct else WHITE
-        outline = GREEN if is_correct else FAINT
-        draw.rounded_rectangle([90, y, WIDTH - 90, y + 54], radius=14, fill=fill, outline=outline, width=3 if is_correct else 2)
-        badge_x = WIDTH - 160 if rtl else 112
-        draw.ellipse([badge_x, y + 10, badge_x + 34, y + 44], fill=GREEN if is_correct else PRIMARY)
-        draw.text((badge_x + 11, y + 15), labels[index], font=_font(19, bold=True), fill=WHITE)
-        _draw_wrapped(draw, option, _font(26, bold=is_correct), BODY, x=168, y=y + 12,
-                      max_width=WIDTH - 360, line_height=32, max_lines=1, rtl=rtl, right_edge=WIDTH - 168)
+            option.strip().lower() == answer or labels[index].lower() == answer)
+        offset, _alpha = _anim_offset(state, index, rtl)
+        box = [90 + offset, y, WIDTH - 90 + offset, y + 56]
+        fill = (220, 252, 231) if is_correct else theme["card"]
+        _shadowed_card(image, box, fill=fill, radius=16,
+                       outline=GREEN if is_correct else None, width=3 if is_correct else 1)
+        draw = _redraw(image)
+        badge_x = box[2] - 62 if rtl else box[0] + 22
+        draw.ellipse([badge_x, y + 10, badge_x + 38, y + 48],
+                     fill=GREEN if is_correct else badge_colors[index % len(badge_colors)])
+        draw.text((badge_x + 12, y + 16), labels[index], font=_font(19, bold=True),
+                  fill=(16, 20, 36))
+        _draw_wrapped(draw, option, _font(27, bold=is_correct), theme["ink"],
+                      x=box[0] + 84, y=y + 13, max_width=WIDTH - 380,
+                      line_height=34, max_lines=1, rtl=rtl, right_edge=box[2] - 84)
         if is_correct:
-            check_x = WIDTH - 150 if not rtl else 112
-            draw.line([check_x, y + 28, check_x + 10, y + 38], fill=GREEN, width=5)
-            draw.line([check_x + 10, y + 38, check_x + 28, y + 14], fill=GREEN, width=5)
-        y += 66
+            check_x = box[2] - 58 if not rtl else box[0] + 24
+            draw.line([check_x, y + 30, check_x + 10, y + 40], fill=GREEN, width=5)
+            draw.line([check_x + 10, y + 40, check_x + 28, y + 16], fill=GREEN, width=5)
+        y += 68
         if y > bottom - 70:
             break
     if phase == "countdown" and state.get("countdown"):
         countdown = str(state["countdown"])
-        cx, cy, radius = WIDTH - 150, top + 90, 52
-        draw.ellipse([cx - radius, cy - radius, cx + radius, cy + radius], fill=NAVY)
+        cx, cy, radius = WIDTH - 140, top + 96, 56
+        draw.ellipse([cx - radius, cy - radius, cx + radius, cy + radius], fill=(8, 10, 24))
+        total_pause = max(1.0, float(checkpoint.get("pause_seconds") or DEFAULT_CHECKPOINT_PAUSE_SECONDS))
+        sweep = 360 * min(1.0, float(countdown) / total_pause)
+        draw.arc([cx - radius + 6, cy - radius + 6, cx + radius - 6, cy + radius - 6],
+                 start=-90, end=-90 + sweep, fill=theme["accent"], width=8)
         font = _font(52, bold=True)
         width = _text_width(draw, countdown, font)
         draw.text((cx - width / 2, cy - 34), countdown, font=font, fill=WHITE)
     if phase == "answer":
         explanation = str(checkpoint.get("explanation") or "").strip()
         if explanation and y < bottom - 20:
-            _draw_wrapped(draw, explanation, _font(24), MUTED, x=90, y=y + 4,
-                          max_width=WIDTH - 200, line_height=32, max_lines=2, rtl=rtl)
+            _draw_wrapped(draw, explanation, _font(24), (224, 232, 252), x=90, y=y + 4,
+                          max_width=WIDTH - 220, line_height=32, max_lines=2, rtl=rtl)
 
 
 def render_slide(scene: dict[str, Any], index: int, total: int, lesson_title: str, out_path: Path) -> None:

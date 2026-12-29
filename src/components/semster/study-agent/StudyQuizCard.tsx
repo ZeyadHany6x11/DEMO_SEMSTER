@@ -202,6 +202,9 @@ export function StudyQuizCard({ artifact }: { artifact: StudyArtifact }) {
             <p className="font-display text-base font-bold">Quiz complete</p>
             <p className="text-sm text-muted-foreground">
               You answered {result.correct} of {result.total} correctly.
+              {typeof artifact.metadata.total_marks === "number"
+                ? ` Score: ${result.percent}% of ${artifact.metadata.total_marks} marks.`
+                : ""}
             </p>
             {isSample ? (
               <StudyBadge tone="warning" className="mt-1">
@@ -250,7 +253,18 @@ export function StudyQuizCard({ artifact }: { artifact: StudyArtifact }) {
         </div>
         <div className="flex items-center gap-2">
           {isSample ? <StudyBadge tone="warning">Sample preview quiz</StudyBadge> : null}
-          <StudyBadge tone="muted">{current.difficulty || "medium"}</StudyBadge>
+          <StudyBadge tone="muted">
+            {String(artifact.metadata.difficulty ?? current.difficulty ?? "medium")}
+          </StudyBadge>
+          {typeof artifact.metadata.total_marks === "number" ? (
+            <StudyBadge tone="muted">{artifact.metadata.total_marks} marks</StudyBadge>
+          ) : null}
+          {typeof (current as { marks?: number }).marks === "number" ? (
+            <StudyBadge tone="muted">
+              {(current as { marks?: number }).marks}{" "}
+              {(current as { marks?: number }).marks === 1 ? "mark" : "marks"}
+            </StudyBadge>
+          ) : null}
         </div>
       </div>
 

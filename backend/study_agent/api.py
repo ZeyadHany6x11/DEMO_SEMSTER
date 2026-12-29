@@ -19,7 +19,7 @@ from starlette.concurrency import run_in_threadpool
 
 from ..security import RateLimiter, chat_limiter, read_session_token
 from ..student_auth import get_student_session
-from . import embeddings, export, grading, ingestion, store, video_render
+from . import embeddings, export, grading, ingestion, slides_export, store, video_render
 from .config import (
     MAX_UPLOAD_BYTES,
     STUDY_ARTIFACTS_DIR,
@@ -34,8 +34,11 @@ from .schemas import (
     StudyAttemptOut,
     StudyChatResponse,
     StudyCollectionIn,
+    StudyCollectionPatch,
+    StudyCollectionFilesIn,
     StudyCollectionOut,
     StudyConversationIn,
+    StudyConversationPatch,
     StudyConversationOut,
     StudyExamEvaluateIn,
     StudyFileOut,
@@ -280,6 +283,48 @@ async def create_collection(
     return await run_in_threadpool(store.create_collection, principal.owner_id, name)
 
 
+@router.patch("/collections/{collection_id}", response_model=StudyCollectionOut)
+async def rename_collection(
+    collection_id: str,
+    body: StudyCollectionPatch,
+    principal: StudyPrincipal = Depends(require_study_principal),
+) -> dict:
+    _require_student(principal)
+    collection = await run_in_threadpool(
+        store.rename_collection, principal.owner_id, collection_id, body.name)
+    if collection is None:
+        raise HTTPException(status_code=404, detail="Collection not found.")
+    return collection
+
+
+@router.post("/collections/{collection_id}/files", response_model=StudyCollectionOut)
+async def add_files_to_collection(
+    collection_id: str,
+    body: StudyCollectionFilesIn,
+    principal: StudyPrincipal = Depends(require_study_principal),
+) -> dict:
+    _require_student(principal)
+    collection = await run_in_threadpool(
+        store.add_files_to_collection, principal.owner_id, collection_id, body.file_ids)
+    if collection is None:
+        raise HTTPException(status_code=404, detail="Collection not found.")
+    return collection
+
+
+@router.delete("/collections/{collection_id}/files/{file_id}", response_model=StudyCollectionOut)
+async def remove_file_from_collection(
+    collection_id: str,
+    file_id: str,
+    principal: StudyPrincipal = Depends(require_study_principal),
+) -> dict:
+    _require_student(principal)
+    collection = await run_in_threadpool(
+        store.remove_file_from_collection, principal.owner_id, collection_id, file_id)
+    if collection is None:
+        raise HTTPException(status_code=404, detail="Collection not found.")
+    return collection
+
+
 @router.delete("/collections/{collection_id}")
 async def delete_collection(collection_id: str, principal: StudyPrincipal = Depends(require_study_principal)) -> dict:
     _require_student(principal)
@@ -311,6 +356,29 @@ async def list_conversations(principal: StudyPrincipal = Depends(require_study_p
 @router.get("/conversations/{conversation_id}", response_model=StudyConversationOut)
 async def get_conversation(conversation_id: str, principal: StudyPrincipal = Depends(require_study_principal)) -> dict:
     conversation = await run_in_threadpool(store.get_conversation, principal.owner_id, conversation_id)
+    if conversation is None:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+    return conversation
+
+
+@router.patch("/conversations/{conversation_id}", response_model=StudyConversationOut)
+async def patch_conversation(
+    conversation_id: str,
+    body: StudyConversationPatch,
+    principal: StudyPrincipal = Depends(require_study_principal),
+) -> dict:
+    """Rename a chat and/or persist its own study-context file scope."""
+
+    conversation = None
+    if body.title is not None:
+        conversation = await run_in_threadpool(
+            store.rename_conversation, principal.owner_id, conversation_id, body.title)
+    if body.file_ids is not None:
+        conversation = await run_in_threadpool(
+            store.set_conversation_files, principal.owner_id, conversation_id, body.file_ids)
+    if conversation is None:
+        conversation = await run_in_threadpool(
+            store.get_conversation, principal.owner_id, conversation_id)
     if conversation is None:
         raise HTTPException(status_code=404, detail="Conversation not found.")
     return conversation
@@ -550,7 +618,7 @@ async def artifact_media(
 @router.get("/artifacts/{artifact_id}/download")
 async def download_artifact(
     artifact_id: str,
-    format: str = Query(default="pdf", pattern="^(pdf|md|markdown)$"),
+    format: str = Query(default="pdf", pattern="^(pdf|md|markdown|docx|pptx)$"),
     principal: StudyPrincipal = Depends(require_study_principal),
 ) -> Response:
     """Download any generated artifact (summary/quiz/exam/courses/video plan)."""
@@ -573,18 +641,61 @@ async def download_artifact(
             headers={"Content-Disposition":
                      f'attachment; filename="{export.export_filename(artifact, "md")}"'},
         )
+    builders = {
+        "pdf": (export.markdown_to_pdf, "application/pdf"),
+        "docx": (export.markdown_to_docx,
+                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+        "pptx": (export.markdown_to_pptx,
+                 "application/vnd.openxmlformats-officedocument.presentationml.presentation"),
+    }
+    builder, media_type = builders[format]
     try:
-        pdf = await run_in_threadpool(export.markdown_to_pdf, markdown)
+        payload = await run_in_threadpool(builder, markdown)
     except Exception as exc:
         raise HTTPException(
             status_code=500,
-            detail=f"PDF export failed: {redact(str(exc))}. Try format=md instead.",
+            detail=f"{format.upper()} export failed: {redact(str(exc))}. Try format=md instead.",
         ) from exc
     return Response(
-        content=pdf,
-        media_type="application/pdf",
+        content=payload,
+        media_type=media_type,
         headers={"Content-Disposition":
-                 f'attachment; filename="{export.export_filename(artifact, "pdf")}"'},
+                 f'attachment; filename="{export.export_filename(artifact, format)}"'},
+    )
+
+
+
+@router.get("/artifacts/{artifact_id}/slides")
+async def download_slides(
+    artifact_id: str,
+    format: str = Query(default="pptx", pattern="^(pptx|pdf|png)$"),
+    principal: StudyPrincipal = Depends(require_study_principal),
+) -> Response:
+    """Download a video lesson's slides as PPTX, PDF, or a PNG zip."""
+
+    artifact = await run_in_threadpool(store.get_artifact, principal.owner_id, artifact_id)
+    if artifact is None:
+        raise HTTPException(status_code=404, detail="Artifact not found.")
+    if artifact.get("type") != "video_plan":
+        raise HTTPException(status_code=400, detail="Only video lessons have slides.")
+    metadata = artifact.get("metadata") or {}
+    builder, media_type = slides_export.BUILDERS[format]
+    try:
+        payload = await run_in_threadpool(builder, metadata)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Slide export failed: {redact(str(exc))}",
+        ) from exc
+    extension = "zip" if format == "png" else format
+    filename = slides_export.slides_filename(
+        str(metadata.get("title") or artifact.get("title") or "lesson"), extension)
+    return Response(
+        content=payload,
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
 
 

@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from "react";
 import {
   AlertTriangle,
+  BookOpen,
   CheckCheck,
+  ChevronDown,
   Copy,
   Ellipsis,
   FileText,
@@ -91,23 +93,63 @@ function citationLabel(citation: StudyCitation): string {
   return parts.join(" · ");
 }
 
-function StudyCitations({ citations }: { citations: StudyCitation[] }) {
+/**
+ * Sources are compressed behind one "Resources" button so they never eat
+ * the reply; expanding reveals the full source list with snippets.
+ */
+function StudyCitations({
+  citations,
+  arabic,
+}: {
+  citations: StudyCitation[];
+  arabic: boolean;
+}) {
+  const [open, setOpen] = useState(false);
   if (!citations.length) return null;
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-      {citations.map((citation, index) => (
-        <span
-          key={`${citation.file_id ?? citation.file_name}-${citation.page ?? citation.slide ?? index}`}
-          title={citation.snippet ?? undefined}
-          className="inline-flex max-w-full items-center gap-1.5 text-xs font-semibold text-primary"
-        >
-          <FileText className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">
-            {index === 0 ? "Source: " : ""}
-            {citationLabel(citation)}
-          </span>
+    <div className="min-w-0">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className={cn(
+          "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition",
+          open
+            ? "border-primary/30 bg-primary/10 text-primary"
+            : "border-border/70 bg-background/70 text-foreground/85 hover:bg-accent hover:text-accent-foreground",
+        )}
+      >
+        <BookOpen className="h-3.5 w-3.5" />
+        {arabic ? "المصادر" : "Resources"}
+        <span className="grid min-w-5 place-items-center rounded-full bg-primary/15 px-1 text-[11px] font-bold text-primary">
+          {citations.length}
         </span>
-      ))}
+        <ChevronDown
+          className={cn("h-3.5 w-3.5 transition-transform duration-200", open && "rotate-180")}
+        />
+      </button>
+      {open ? (
+        <ul className="mt-2.5 space-y-1.5" dir={arabic ? "rtl" : undefined}>
+          {citations.map((citation, index) => (
+            <li
+              key={`${citation.file_id ?? citation.file_name}-${citation.page ?? citation.slide ?? index}`}
+              className="flex items-start gap-2 rounded-xl border border-border/60 bg-background/60 px-3 py-2"
+            >
+              <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+              <span className="min-w-0">
+                <span className="block truncate text-xs font-semibold text-foreground/90">
+                  {citationLabel(citation)}
+                </span>
+                {citation.snippet ? (
+                  <span className="mt-0.5 line-clamp-2 block text-xs leading-5 text-muted-foreground">
+                    {citation.snippet}
+                  </span>
+                ) : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }
@@ -352,15 +394,20 @@ export function StudyMessageItem({
         )}
 
         {hasFooter ? (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-            {message.citations?.length ? (
-              <StudyCitations citations={message.citations} />
-            ) : (
-              <span />
-            )}
-            {!isStreamingPlaceholder ? (
-              <MessageActions message={message} onOpenView={onOpenView} />
-            ) : null}
+          <div className="mt-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              {message.citations?.length ? (
+                <StudyCitations
+                  citations={message.citations}
+                  arabic={/[\u0600-\u06FF]/.test(message.content)}
+                />
+              ) : (
+                <span />
+              )}
+              {!isStreamingPlaceholder ? (
+                <MessageActions message={message} onOpenView={onOpenView} />
+              ) : null}
+            </div>
           </div>
         ) : null}
       </div>

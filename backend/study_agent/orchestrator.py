@@ -13,7 +13,7 @@ from typing import Any
 from . import retrieval
 from .agents import course_search, exam, quiz, summarizer, tutor, video
 from .agents.base import AgentContext, AgentOutput
-from .agents.routing import classify_intent, needs_file
+from .agents.routing import bare_choice_agent, classify_intent, needs_file
 from .llm import try_get_study_llm
 from . import store
 
@@ -34,9 +34,15 @@ _FILE_REQUIRED_MESSAGES = {
 }
 
 
-def resolve_intent(message: str, *, has_files: bool, agent_hint: str | None = None) -> str:
+def resolve_intent(message: str, *, has_files: bool, agent_hint: str | None = None,
+                   history: list[dict[str, str]] | None = None) -> str:
     if agent_hint in AGENT_RUNNERS:
         return str(agent_hint)
+    # A bare typed reply to a difficulty/midterm-final choice prompt
+    # ("hard", "صعب", "final") goes back to the agent that asked.
+    pending = bare_choice_agent(message, history or [])
+    if pending:
+        return pending
     return classify_intent(message, has_files=has_files)
 
 
@@ -68,7 +74,7 @@ def run_study_agent(
             resolved_files.append(file)
     resolved_ids = [str(file["id"]) for file in resolved_files]
 
-    intent = resolve_intent(message, has_files=bool(resolved_files), agent_hint=agent_hint)
+    intent = resolve_intent(message, has_files=bool(resolved_files), agent_hint=agent_hint, history=history)
     if needs_file(intent) and not resolved_files:
         return AgentOutput(
             agent=intent,
@@ -81,7 +87,9 @@ def run_study_agent(
         retrieved = []
     elif intent in {"quiz", "exam"}:
         # Whole-document coverage, not just the top-ranked topic cluster.
-        retrieved = retrieval.coverage_search(owner_id, message, resolved_ids, top_k=8)
+        # 24 chunks: batched quiz/exam generation slices these per round
+        # so 20-50 questions cover the whole document, not one topic.
+        retrieved = retrieval.coverage_search(owner_id, message, resolved_ids, top_k=24)
     else:
         retrieved = retrieval.search(owner_id, message, resolved_ids, top_k=8)
     ctx = AgentContext(

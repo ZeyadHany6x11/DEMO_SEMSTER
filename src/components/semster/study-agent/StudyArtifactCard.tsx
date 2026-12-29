@@ -2,19 +2,20 @@ import { useState } from "react";
 import { Download, FileText, Loader2 } from "lucide-react";
 import { downloadArtifact } from "@/lib/study-agent/api";
 import type { StudyArtifact, StudyView } from "@/lib/study-agent/types";
+import { StudyChoicePrompt } from "./StudyChoicePrompt";
 import { StudyCourseResultsCard } from "./StudyCourseResultsCard";
 import { StudyExamCard } from "./StudyExamCard";
 import { StudyQuizCard } from "./StudyQuizCard";
 import { StudySummaryCard } from "./StudySummaryCard";
 import { StudyVideoPlanCard } from "./StudyVideoPlanCard";
 
-/** Download bar shown under every generated artifact (PDF or Markdown). */
+/** Download bar shown under every generated artifact (PDF/Word/PPTX/Markdown). */
 function ArtifactDownloadBar({ artifact }: { artifact: StudyArtifact }) {
-  const [busy, setBusy] = useState<"pdf" | "md" | null>(null);
+  const [busy, setBusy] = useState<"pdf" | "docx" | "pptx" | "md" | null>(null);
   const [error, setError] = useState<string | null>(null);
   if (artifact.sample) return null;
 
-  async function download(format: "pdf" | "md") {
+  async function download(format: "pdf" | "docx" | "pptx" | "md") {
     setBusy(format);
     setError(null);
     try {
@@ -28,7 +29,14 @@ function ArtifactDownloadBar({ artifact }: { artifact: StudyArtifact }) {
 
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2">
-      {(["pdf", "md"] as const).map((format) => (
+      {(
+        [
+          ["pdf", "PDF"],
+          ["docx", "Word"],
+          ["pptx", "PPTX"],
+          ["md", "MD"],
+        ] as const
+      ).map(([format, label]) => (
         <button
           key={format}
           type="button"
@@ -41,7 +49,7 @@ function ArtifactDownloadBar({ artifact }: { artifact: StudyArtifact }) {
           ) : (
             <Download className="h-3.5 w-3.5" />
           )}
-          Download {format.toUpperCase()}
+          Download {label}
         </button>
       ))}
       {error ? <span className="text-xs text-destructive">{error}</span> : null}
@@ -52,7 +60,7 @@ function ArtifactDownloadBar({ artifact }: { artifact: StudyArtifact }) {
 /**
  * Single dispatcher for every artifact type returned by the Study Agent.
  * Each capability keeps its own card component, and every generated file
- * can be downloaded as PDF or Markdown.
+ * can be downloaded as PDF, Word, PPTX or Markdown.
  */
 export function StudyArtifactCard({
   artifact,
@@ -63,6 +71,9 @@ export function StudyArtifactCard({
 }) {
   let card: React.ReactNode;
   switch (artifact.type) {
+    case "choice_prompt":
+      card = <StudyChoicePrompt artifact={artifact} />;
+      break;
     case "quiz":
       card = <StudyQuizCard artifact={artifact} />;
       break;
@@ -97,7 +108,7 @@ export function StudyArtifactCard({
   return (
     <div>
       {card}
-      <ArtifactDownloadBar artifact={artifact} />
+      {artifact.type === "choice_prompt" ? null : <ArtifactDownloadBar artifact={artifact} />}
     </div>
   );
 }

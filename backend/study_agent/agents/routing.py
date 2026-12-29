@@ -156,7 +156,7 @@ EXAM_SHAPES: dict[str, dict] = {
     "final": {"questions": 50, "marks_cap": 50, "duration_minutes": 120,
               "label_en": "Final", "label_ar": "فاينل"},
 }
-QUIZ_QUESTIONS = 20
+QUIZ_QUESTIONS = 10  # default quiz size, every difficulty
 QUIZ_MARKS_CAP = 10
 
 _DIFFICULTY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [

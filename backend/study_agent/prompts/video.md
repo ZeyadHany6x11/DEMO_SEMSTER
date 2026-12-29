@@ -70,8 +70,14 @@ Use exactly one kind per scene and give the renderer data it can draw:
 - "summary": closing recap; visual {"type": "summary", "items": [key takeaways]}.
 - "checkpoint": interactive pause-and-think question (see format above).
 
-Items reveal on screen one by one in step with the narration, so order items
-to match the order you mention them in spoken_text. Keep every item under
+Items reveal on screen one by one at the exact moment the narration
+mentions them (the renderer syncs each item to its spoken word), so order
+items to match the order you mention them in spoken_text, and mention every
+on-screen item by name in the narration. CRITICAL: if narration enumerates
+things ("combines linguistics, computer science, mathematics, and
+statistics"), the items list MUST contain every enumerated thing — never
+drop one. Prefer narration that introduces items one at a time ("First,
+... Next, ... Finally, ...") so reveals land perfectly. Keep every item under
 about 10 words; never put full sentences on screen. Slides must feel rich,
 never sparse: every content scene carries a subtitle hook, 3-4 keyword
 chips, and 4-6 on-screen items. Vary the visual kind across scenes — never
@@ -90,7 +96,10 @@ set it to null only when no grounded example exists.
   options (not obviously silly distractors). The renderer speaks the
   question and options, pauses with a countdown, then reveals the answer.
 - End with a "summary" scene. Start with a "title" scene.
-- spoken_text is heard, not read: conversational sentences, no Markdown, no
+- spoken_text is heard, not read: conversational sentences with natural
+  pauses (commas for breath, full stops between ideas), contractions where
+  natural ("it's", "let's"), and a warm teacher tone. Short sentences beat
+  long ones. no Markdown, no
   URLs, no citations, no bullet symbols, no "as shown in the diagram above".
   Spell out symbols and abbreviations the way a teacher would say them
   (say "x squared", "for example", "percent"). Add a pronunciation hint in

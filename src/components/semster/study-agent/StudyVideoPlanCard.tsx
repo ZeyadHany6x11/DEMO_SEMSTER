@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { AlertTriangle, Clock, Download, Film, ListChecks, Loader2, PlayCircle } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AlertTriangle, CheckCircle2, Clock, Download, Film, ListChecks, Loader2, PlayCircle, RotateCcw, XCircle } from "lucide-react";
 import { downloadSlides, fetchArtifactMedia } from "@/lib/study-agent/api";
 import type { StudyArtifact } from "@/lib/study-agent/types";
 import { StudyBadge } from "./shared";
@@ -68,6 +68,67 @@ export function StudyVideoPlanCard({ artifact }: { artifact: StudyArtifact }) {
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
   const [mediaLoading, setMediaLoading] = useState(false);
   const [mediaError, setMediaError] = useState<string | null>(null);
+  // Interactive checkpoints: pause at metadata time, overlay question.
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const checkpoints = useMemo(
+    () =>
+      (artifact.metadata.checkpoints ?? []).filter(
+        (cp) => typeof cp.time === "number" && cp.options?.length,
+      ),
+    [artifact.metadata.checkpoints],
+  );
+  const chapters = artifact.metadata.chapters ?? [];
+  const isArabic = artifact.metadata.language === "ar";
+  const [activeCheckpoint, setActiveCheckpoint] = useState<number | null>(null);
+  const [answered, setAnswered] = useState<Record<number, number>>({});
+  const [dismissed, setDismissed] = useState<Record<number, boolean>>({});
+  const [currentTime, setCurrentTime] = useState(0);
+
+  function handleTimeUpdate() {
+    const video = videoRef.current;
+    if (!video) return;
+    setCurrentTime(video.currentTime);
+    if (activeCheckpoint !== null) return;
+    const due = checkpoints.findIndex(
+      (cp, i) =>
+        !dismissed[i] &&
+        answered[i] === undefined &&
+        video.currentTime >= (cp.time ?? Infinity) &&
+        video.currentTime < (cp.pause_end ?? cp.end),
+    );
+    if (due >= 0) {
+      video.pause();
+      setActiveCheckpoint(due);
+    }
+  }
+
+  function answerCheckpoint(optionIndex: number) {
+    if (activeCheckpoint === null) return;
+    setAnswered((prev) => ({ ...prev, [activeCheckpoint]: optionIndex }));
+  }
+
+  function continueVideo() {
+    if (activeCheckpoint !== null) {
+      setDismissed((prev) => ({ ...prev, [activeCheckpoint]: true }));
+    }
+    setActiveCheckpoint(null);
+    void videoRef.current?.play();
+  }
+
+  function seekTo(seconds: number) {
+    const video = videoRef.current;
+    if (!video) return;
+    video.currentTime = Math.max(0, seconds);
+    setActiveCheckpoint(null);
+    void video.play();
+  }
+
+  function restartCheckpoints() {
+    setAnswered({});
+    setDismissed({});
+    setActiveCheckpoint(null);
+    seekTo(0);
+  }
 
   useEffect(() => {
     if (!completed) {
@@ -179,12 +240,124 @@ export function StudyVideoPlanCard({ artifact }: { artifact: StudyArtifact }) {
           ) : null}
           {mediaUrl ? (
             <>
-              <video
-                controls
-                preload="metadata"
-                src={mediaUrl}
-                className="aspect-video w-full rounded-xl border border-border/70 bg-black"
-              />
+              <div className="relative overflow-hidden rounded-xl border border-border/70 bg-black">
+                <video
+                  ref={videoRef}
+                  controls={activeCheckpoint === null}
+                  preload="metadata"
+                  src={mediaUrl}
+                  onTimeUpdate={handleTimeUpdate}
+                  className="aspect-video w-full"
+                />
+                {activeCheckpoint !== null && checkpoints[activeCheckpoint] ? (
+                  <div
+                    dir={isArabic ? "rtl" : "ltr"}
+                    className="absolute inset-0 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[2px]"
+                  >
+                    <div className="w-full max-w-lg rounded-2xl bg-card p-5 shadow-2xl">
+                      <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                        {isArabic ? "نقطة تحقق — اختر الإجابة" : "Checkpoint — your turn"}
+                      </p>
+                      <p className="mt-2 text-base font-bold leading-7">
+                        {checkpoints[activeCheckpoint].question}
+                      </p>
+                      <div className="mt-4 space-y-2">
+                        {checkpoints[activeCheckpoint].options.map((option, optionIndex) => {
+                          const chosen = answered[activeCheckpoint];
+                          const correctIndex = checkpoints[activeCheckpoint].answer_index;
+                          const isCorrect = correctIndex === optionIndex;
+                          const isChosen = chosen === optionIndex;
+                          return (
+                            <button
+                              key={optionIndex}
+                              type="button"
+                              disabled={chosen !== undefined}
+                              onClick={() => answerCheckpoint(optionIndex)}
+                              className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-start text-sm font-semibold transition ${
+                                chosen === undefined
+                                  ? "border-border bg-background hover:border-primary hover:bg-accent"
+                                  : isCorrect
+                                    ? "border-success bg-success-soft text-success"
+                                    : isChosen
+                                      ? "border-destructive bg-destructive/10 text-destructive"
+                                      : "border-border bg-background opacity-60"
+                              }`}
+                            >
+                              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-accent-foreground">
+                                {"ABCD"[optionIndex]}
+                              </span>
+                              <span className="flex-1">{option}</span>
+                              {chosen !== undefined && isCorrect ? (
+                                <CheckCircle2 className="h-5 w-5 shrink-0" />
+                              ) : chosen !== undefined && isChosen ? (
+                                <XCircle className="h-5 w-5 shrink-0" />
+                              ) : null}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {answered[activeCheckpoint] !== undefined ? (
+                        <div className="mt-4 space-y-3">
+                          <p className="text-sm font-semibold">
+                            {answered[activeCheckpoint] ===
+                            checkpoints[activeCheckpoint].answer_index
+                              ? isArabic
+                                ? "إجابة صحيحة! أحسنت 🎉"
+                                : "Correct! Well done 🎉"
+                              : isArabic
+                                ? "مش بالظبط — بص على الإجابة الصحيحة فوق."
+                                : "Not quite — the correct answer is highlighted above."}
+                          </p>
+                          {checkpoints[activeCheckpoint].explanation ? (
+                            <p className="rounded-lg bg-muted/60 px-3 py-2 text-sm leading-6">
+                              {checkpoints[activeCheckpoint].explanation}
+                            </p>
+                          ) : null}
+                          <button
+                            type="button"
+                            onClick={continueVideo}
+                            className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-navy shadow-soft transition hover:brightness-110"
+                          >
+                            <PlayCircle className="h-4 w-4" />
+                            {isArabic ? "كمّل الفيديو" : "Continue video"}
+                          </button>
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+              {chapters.length ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-semibold text-muted-foreground">
+                    {isArabic ? "الفصول:" : "Chapters:"}
+                  </span>
+                  {chapters.map((chapter, chapterIndex) => (
+                    <button
+                      key={`${chapter.start}-${chapterIndex}`}
+                      type="button"
+                      onClick={() => seekTo(chapter.start)}
+                      className={`inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold transition hover:bg-accent ${
+                        currentTime >= chapter.start && currentTime < chapter.end
+                          ? "border-primary bg-accent text-accent-foreground"
+                          : "border-border/70 bg-card"
+                      }`}
+                    >
+                      {formatTime(chapter.start)} · {chapter.title}
+                    </button>
+                  ))}
+                  {checkpoints.length ? (
+                    <button
+                      type="button"
+                      onClick={restartCheckpoints}
+                      className="inline-flex h-7 items-center gap-1 rounded-full border border-border/70 bg-card px-2.5 text-[11px] font-semibold transition hover:bg-accent"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      {isArabic ? "إعادة الأسئلة" : "Replay checkpoints"}
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs text-muted-foreground">
                   {videoMeta?.duration_seconds
@@ -274,10 +447,16 @@ export function StudyVideoPlanCard({ artifact }: { artifact: StudyArtifact }) {
                     </span>
                     {scene.title}
                   </p>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                  <button
+                    type="button"
+                    disabled={!completed}
+                    onClick={() => seekTo(scene.start_seconds)}
+                    title={completed ? "Play from here" : undefined}
+                    className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground transition enabled:hover:bg-accent enabled:hover:text-accent-foreground"
+                  >
                     <PlayCircle className="h-3 w-3" />
                     {formatTime(scene.start_seconds)} - {formatTime(scene.end_seconds)}
-                  </span>
+                  </button>
                 </div>
                 {visualLabel(scene.visual) ? (
                   <p className="mt-2 text-xs leading-5 text-muted-foreground">

@@ -91,20 +91,27 @@ class ParsingTests(unittest.TestCase):
         self.assertIsNone(routing.parse_exam_kind("make an exam"))
 
     def test_mix_and_marks_exact(self) -> None:
-        self.assertEqual(routing.type_mix(20, "easy"),
-                         {"multiple_choice": 12, "true_false": 6, "article": 2})
+        # Default quiz is 10 questions at every difficulty.
+        self.assertEqual(routing.QUIZ_QUESTIONS, 10)
+        self.assertEqual(routing.type_mix(10, "easy"),
+                         {"multiple_choice": 6, "true_false": 3, "article": 1})
+        self.assertEqual(routing.type_mix(10, "hard"),
+                         {"multiple_choice": 4, "true_false": 2, "article": 4})
         self.assertEqual(routing.type_mix(20, "hard"),
                          {"multiple_choice": 8, "true_false": 4, "article": 8})
         for difficulty in routing.DIFFICULTIES:
-            for total, cap in ((20, 10), (24, 25), (50, 50)):
+            for total, cap in ((10, 10), (40, 10), (24, 25), (50, 50)):
                 mix = routing.type_mix(total, difficulty)
                 types = [k for k, v in mix.items() for _ in range(v)]
                 marks = routing.distribute_marks(types, difficulty, cap, total)
                 self.assertEqual(sum(marks), cap, (difficulty, total))
                 self.assertTrue(all(m > 0 for m in marks))
         # Fewer questions than target: total scales down, never inflates.
-        marks = routing.distribute_marks(["article"] * 10, "medium", 10, 20)
+        marks = routing.distribute_marks(["article"] * 5, "medium", 10, 10)
         self.assertEqual(sum(marks), 5)
+        # 40 questions share 10 marks: a quarter mark each.
+        marks = routing.distribute_marks(["multiple_choice"] * 40, "hard", 10, 40)
+        self.assertEqual(marks, [0.25] * 40)
 
 
 class ChoicePromptTests(unittest.TestCase):
@@ -138,32 +145,83 @@ class ChoicePromptTests(unittest.TestCase):
 
 
 class GenerationTests(unittest.TestCase):
-    def test_quiz_full_20_marks_10_each_difficulty(self) -> None:
-        for difficulty, expected in (("easy", (12, 6, 2)), ("medium", (10, 5, 5)),
-                                     ("hard", (8, 4, 8))):
+    def test_quiz_default_10_marks_10_each_difficulty(self) -> None:
+        for difficulty, expected in (("easy", (6, 3, 1)), ("medium", (5, 3, 2)),
+                                     ("hard", (4, 2, 4))):
             fake = FakeModel()
             with patch.object(quiz, "call_model", fake):
                 output = quiz.run(_ctx(f"Quiz me — difficulty: {difficulty}"))
             meta = output.artifact_metadata
             self.assertEqual(output.artifact_type, "quiz")
-            self.assertEqual(len(meta["questions"]), 20, difficulty)
+            self.assertEqual(len(meta["questions"]), 10, difficulty)
             counts = meta["type_counts"]
             self.assertEqual((counts["multiple_choice"], counts["true_false"],
                               counts["article"]), expected)
             self.assertEqual(sum(q["marks"] for q in meta["questions"]), 10)
             self.assertEqual(meta["total_marks"], 10)
             self.assertEqual(meta["difficulty"], difficulty)
-            self.assertGreaterEqual(fake.calls, 2)  # batched
+            self.assertGreaterEqual(fake.calls, 2)  # small batches of 5
+            self.assertTrue(all(q["marks"] < 10 for q in meta["questions"]))
 
     def test_quiz_top_up_after_short_and_dirty_batch(self) -> None:
-        fake = FakeModel(short_first=3, duplicate=True)
+        fake = FakeModel(short_first=1, duplicate=True)
         with patch.object(quiz, "call_model", fake):
             output = quiz.run(_ctx("hard quiz please"))
         questions = output.artifact_metadata["questions"]
-        self.assertEqual(len(questions), 20)
+        self.assertEqual(len(questions), 10)
         prompts = [q["prompt"] for q in questions]
-        self.assertEqual(len(set(prompts)), 20)
+        self.assertEqual(len(set(prompts)), 10)
         self.assertEqual(sum(q["marks"] for q in questions), 10)
+
+    def test_quiz_explicit_40_reaches_40_despite_short_batches(self) -> None:
+        class ShortModel(FakeModel):
+            def __call__(self, ctx, prompt):
+                text = super().__call__(ctx, prompt)
+                data = json.loads(text)
+                data["questions"] = data["questions"][:2]  # weak model: 2/batch
+                return json.dumps(data)
+
+        fake = ShortModel()
+        with patch.object(quiz, "call_model", fake):
+            output = quiz.run(
+                _ctx("Quiz: make a quiz with 40 questions — difficulty: hard"))
+        meta = output.artifact_metadata
+        self.assertEqual(len(meta["questions"]), 40)
+        self.assertEqual(meta["target_questions"], 40)
+        self.assertEqual(sum(q["marks"] for q in meta["questions"]), 10)
+        self.assertTrue(all(q["marks"] <= 0.5 for q in meta["questions"]))
+
+    def test_count_parsing_explicit_and_choice_message(self) -> None:
+        self.assertEqual(quiz.requested_count("quiz with 40 questions", default=0), 40)
+        self.assertEqual(quiz.requested_count(
+            "Quiz: make a 40-question quiz — difficulty: hard", default=0), 40)
+        self.assertEqual(quiz.requested_count("كويز ٤٠ سؤال", default=0), 40)
+        self.assertEqual(quiz.requested_count("أربعين سؤال", default=0), 40)
+        self.assertEqual(quiz.requested_count("forty questions", default=0), 40)
+        self.assertEqual(quiz.requested_count("Quiz me on lecture 3", default=0), 0)
+        self.assertEqual(quiz.requested_count("hard quiz", default=0), 0)
+
+    def test_salvage_truncated_batch_and_lenient_validation(self) -> None:
+        good = {"type": "mcq", "question": "Salvaged?",
+                "options": {"A": "A. right", "B": "B. wrong"},
+                "answer": "A", "explanation": "Yes."}
+        article = {"type": "article", "prompt": "Explain it.",
+                   "explanation": "Key points here."}
+        truncated = ('{"title": "T", "questions": [' + json.dumps(good) + ", "
+                     + json.dumps(article) + ', {"type": "multiple_cho')
+        title, raw = quiz._extract_questions(truncated)
+        self.assertEqual(len(raw), 2)
+        normalized = [quiz._normalize_question(q, i + 1) for i, q in enumerate(raw)]
+        self.assertTrue(all(normalized))
+        self.assertEqual(normalized[0]["options"], ["right", "wrong"])
+        self.assertEqual(normalized[0]["answer_index"], 0)
+        self.assertEqual(normalized[1]["answer_index"], "Key points here.")
+        # Answer text not among options is repaired into an option.
+        repaired = quiz._normalize_question(
+            {"type": "multiple_choice", "prompt": "Pick?",
+             "options": ["x", "y", "z", "w"], "answer": "the real one"}, 1)
+        self.assertEqual(repaired["options"][repaired["answer_index"]],
+                         "the real one")
 
     def test_midterm_24_questions_25_marks(self) -> None:
         fake = FakeModel()

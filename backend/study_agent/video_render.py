@@ -1,17 +1,20 @@
 """Render study video lesson plans into real, playable MP4 artifacts.
 
-Audio-first pipeline: narration is synthesized first (edge-tts, one voice per
-lesson, sentence chunks with word-boundary timings, cached and retried), the
-actual audio duration is probed, and only then is the visual timeline built —
-so speech is never trimmed to fit a predetermined scene length. Each scene is
-a sequence of timed visual states (item reveal + highlight synced to the
-narration, burned-in captions, checkpoint question/pause/answer phases)
-rendered with Pillow and joined with real ffmpeg crossfade transitions at
-30 FPS CFR. The requested duration is a planning budget for the script, not a
-hard cut. A WebVTT caption sidecar, embedded subtitle stream and chapter
-markers are produced alongside the MP4. Failures bubble up with a concise
-reason; if narration synthesis fails a scene falls back to timed silent audio
-and that is recorded honestly in the artifact metadata.
+Audio-first pipeline: narration is synthesized first (edge-tts, one natural
+voice per lesson, sentence chunks with word-boundary timings, cached and
+retried), the actual audio duration is probed, and only then is the visual
+timeline built — so speech is never trimmed to fit a predetermined scene
+length. Video v3 renders TRUE 60 FPS frames: every frame is composited with
+Pillow (cached background/header/card sprites, eased slide/fade/scale item
+reveals synced to the exact narration word that mentions each item, karaoke
+word-highlight captions, drifting particles, pulsing highlights, animated
+flow arrows and checkpoint countdown ring) and piped raw to ffmpeg libx264.
+Future items are never drawn as empty ghost boxes — the layout reflows
+smoothly as each item arrives. A WebVTT caption sidecar, embedded subtitle
+stream, chapter markers and interactive checkpoint metadata (for the web
+player overlay) are produced alongside the MP4. Failures bubble up with a
+concise reason; if narration synthesis fails a scene falls back to timed
+silent audio and that is recorded honestly in the artifact metadata.
 """
 
 from __future__ import annotations
@@ -33,7 +36,7 @@ from .config import STUDY_ARTIFACTS_DIR, redact
 
 WIDTH = 1280
 HEIGHT = 720
-FPS = 30
+FPS = 60
 MAX_SCENES = 20
 TTS_TIMEOUT_SECONDS = 60
 MIN_DURATION_MINUTES = 1
@@ -41,16 +44,19 @@ MAX_DURATION_MINUTES = 15
 INTRO_PAD_SECONDS = 0.45
 OUTRO_PAD_SECONDS = 0.65
 TRANSITION_SECONDS = 0.4
-SENTENCE_PAUSE_SECONDS = 0.28
+SENTENCE_PAUSE_SECONDS = 0.35
 DEFAULT_CHECKPOINT_PAUSE_SECONDS = 4.0
-TTS_RATE = "-5%"
+TTS_RATE = "-4%"
+TTS_PITCH = "+0Hz"
 TTS_CONCURRENCY = 3
 
 # One voice per lesson, chosen by the lesson's dominant language. The second
 # entry is a same-language fallback used only if the primary voice fails.
+# Ava is edge-tts' most natural/expressive en-US voice; AndrewMultilingual is
+# the fallback. Salma (Egyptian Arabic) matches the students' dialect.
 VOICES = {
     "ar": ("ar-EG-SalmaNeural", "ar-EG-ShakirNeural"),
-    "en": ("en-US-AriaNeural", "en-US-JennyNeural"),
+    "en": ("en-US-AvaNeural", "en-US-AndrewMultilingualNeural"),
 }
 
 _ARABIC_RE = re.compile(r"[\u0600-\u06ff\u0750-\u077f]")
@@ -241,13 +247,13 @@ def _prune_tts_cache(max_files: int = 400) -> None:
 
 
 def _cache_key(text: str, voice: str, rate: str) -> str:
-    return hashlib.sha256(f"{voice}\0{rate}\0{text}".encode("utf-8")).hexdigest()
+    return hashlib.sha256(f"{voice}\0{rate}\0{TTS_PITCH}\0{text}".encode("utf-8")).hexdigest()
 
 
 async def _tts_once(text: str, voice: str, rate: str) -> tuple[bytes, list[dict[str, Any]]]:
     import edge_tts
 
-    communicate = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
+    communicate = edge_tts.Communicate(text, voice, rate=rate, pitch=TTS_PITCH, boundary="WordBoundary")
     audio = bytearray()
     words: list[dict[str, Any]] = []
 
@@ -529,18 +535,177 @@ def scene_items(scene: dict[str, Any]) -> list[str]:
                 " | ".join(str(cell).strip() for cell in row) if isinstance(row, list) else str(row)
                 for row in rows
             ][:12]
+    items: list[str] = []
     for key in ("items", "steps", "points", "bullets"):
         items = _as_text_list(data.get(key))
         if items:
-            return items
-    items = _as_text_list(scene.get("on_screen_text")) or _as_text_list(scene.get("bullets"))
+            break
+    if not items:
+        items = _as_text_list(scene.get("on_screen_text")) or _as_text_list(scene.get("bullets"))
     if items:
+        # Guard: if narration enumerates things ("combines linguistics,
+        # computer science, mathematics, and statistics") every enumerated
+        # item must appear on screen — never a missing math/statistics.
+        if kind in {"bullets", "title", "summary", "steps"}:
+            known = {_normalize_token(item) for item in items}
+            for extra in enumeration_items(
+                str(scene.get("narration") or scene.get("spoken_text") or "")):
+                if _normalize_token(extra) not in known and len(items) < 8:
+                    items.append(extra)
+                    known.add(_normalize_token(extra))
         return items
     visual_text = str(scene.get("visual") or "").strip()
     if kind == "flow" and visual_text:
         return [part.strip() for part in re.split(r"->|→", visual_text) if part.strip()][:8]
     narration = str(scene.get("narration") or scene.get("spoken_text") or "").strip()
     return split_sentences(clean_spoken_text(narration))[:6]
+
+
+_ENUMERATION_RE = re.compile(
+    r"(?:combines?|includes?|including|consists? of|composed of|made up of|"
+    r"such as|namely|يجمع بين|يشمل|يتكون من|يتكوّن من|مثل)\s+([^.!?؟]+)",
+    re.I,
+)
+
+
+def _normalize_token(text: Any) -> str:
+    """Loose token normalization for item<->narration matching (EN/AR)."""
+
+    cleaned = re.sub(r"[\u064b-\u0652\u0640]", "", str(text or "").lower())
+    cleaned = cleaned.replace("ة", "ه").replace("ى", "ي").replace("إ", "ا").replace("أ", "ا")
+    cleaned = re.sub(r"[^\w\u0600-\u06ff ]+", " ", cleaned)
+    return " ".join(cleaned.split())
+
+
+def enumeration_items(narration: str) -> list[str]:
+    """Items a narration sentence enumerates, e.g. 'combines A, B, and C'."""
+
+    items: list[str] = []
+    for match in _ENUMERATION_RE.finditer(clean_spoken_text(narration)):
+        tail = match.group(1)
+        parts = re.split(r",|،|\band\b|\bor\b|\sو\s", tail)
+        cleaned_parts = []
+        for part in parts:
+            part = re.sub(r"^(the|a|an)\s+", "", part.strip(" ."), flags=re.I)
+            words = part.split()
+            if 1 <= len(words) <= 4 and len(part) >= 3 and not any(
+                    word.lower() in {"is", "are", "was", "were", "that", "which", "with", "for"}
+                    for word in words):
+                cleaned_parts.append(part[:1].upper() + part[1:])
+        if len(cleaned_parts) >= 3:
+            items.extend(cleaned_parts)
+    seen: list[str] = []
+    for item in items:
+        if _normalize_token(item) not in {_normalize_token(x) for x in seen}:
+            seen.append(item)
+    return seen[:8]
+
+
+_SYNC_STOP = {
+    "the", "and", "for", "with", "from", "that", "this", "into", "are",
+    "used", "using", "each", "when", "then", "than", "over", "under",
+    "في", "من", "إلى", "على", "أن", "ما", "هو", "هي", "مع", "عن", "بين",
+}
+
+
+def _item_keywords(item: str) -> list[str]:
+    return [w for w in _normalize_token(item).split()
+            if len(w) >= 3 and w not in _SYNC_STOP]
+
+
+def item_reveal_times(
+    items: list[str],
+    sentences: list[dict[str, Any]],
+    words: list[dict[str, Any]],
+    audio_duration: float,
+) -> list[float]:
+    """Scene-relative reveal time per item (intro pad included).
+
+    Perfect sync first: find the narration word that mentions the item
+    (keyword match over edge-tts word boundaries, searched in order) and
+    reveal exactly then. Fallback: spread across sentences / evenly.
+    """
+
+    duration = INTRO_PAD_SECONDS + audio_duration + OUTRO_PAD_SECONDS
+    latest = max(INTRO_PAD_SECONDS, duration - OUTRO_PAD_SECONDS - 0.25)
+    word_tokens = [_normalize_token(w.get("text")) for w in words]
+    reveals: list[float] = []
+    search_from = 0
+    for item_index, item in enumerate(items):
+        reveal: float | None = None
+        keywords = _item_keywords(item)
+        if keywords and word_tokens:
+            # Prefer a consecutive phrase match, then any keyword.
+            phrase = _normalize_token(item).split()
+            found_at = None
+            if len(phrase) >= 2:
+                for start in range(search_from, len(word_tokens) - len(phrase) + 1):
+                    if word_tokens[start:start + len(phrase)] == phrase:
+                        found_at = start
+                        break
+            if found_at is None:
+                for start in range(search_from, len(word_tokens)):
+                    if word_tokens[start] in keywords:
+                        found_at = start
+                        break
+            if found_at is not None:
+                reveal = INTRO_PAD_SECONDS + float(words[found_at].get("start") or 0)
+                search_from = found_at + 1
+        if reveal is None:
+            if sentences:
+                s_idx = min(len(sentences) - 1,
+                            item_index * len(sentences) // max(1, len(items)))
+                reveal = INTRO_PAD_SECONDS + float(sentences[s_idx].get("start") or 0)
+            else:
+                reveal = INTRO_PAD_SECONDS + audio_duration * item_index / max(1, len(items))
+        reveal = min(max(reveal, INTRO_PAD_SECONDS), latest)
+        if reveals and reveal < reveals[-1]:
+            reveal = reveals[-1]
+        reveals.append(round(reveal, 3))
+    return reveals
+
+
+def karaoke_words(
+    sentences: list[dict[str, Any]], words: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Caption sentences with per-word timings for karaoke highlighting.
+
+    Word timings come from edge-tts WordBoundary when available; otherwise
+    they are interpolated across the sentence duration by word length.
+    Times are scene-relative (intro pad included).
+    """
+
+    result: list[dict[str, Any]] = []
+    word_cursor = 0
+    for sentence in sentences:
+        text = str(sentence.get("text") or "").strip()
+        if not text:
+            continue
+        start = INTRO_PAD_SECONDS + float(sentence.get("start") or 0)
+        end = INTRO_PAD_SECONDS + max(float(sentence.get("end") or 0),
+                                      float(sentence.get("start") or 0) + 0.4)
+        tokens = text.split()
+        timed: list[dict[str, Any]] = []
+        usable = words[word_cursor:word_cursor + len(tokens)]
+        if len(usable) == len(tokens) and usable:
+            for token, word in zip(tokens, usable):
+                w_start = INTRO_PAD_SECONDS + float(word.get("start") or 0)
+                w_end = w_start + max(0.08, float(word.get("duration") or 0.25))
+                timed.append({"text": token, "start": round(w_start, 3),
+                              "end": round(w_end, 3)})
+            word_cursor += len(tokens)
+        else:
+            total = max(1, sum(len(t) + 1 for t in tokens))
+            cursor = start
+            for token in tokens:
+                span = (end - start) * (len(token) + 1) / total
+                timed.append({"text": token, "start": round(cursor, 3),
+                              "end": round(cursor + span, 3)})
+                cursor += span
+            word_cursor += len(usable)
+        result.append({"text": text, "start": round(start, 3),
+                       "end": round(end, 3), "words": timed})
+    return result
 
 
 def scene_spoken_parts(scene: dict[str, Any], language: str) -> list[tuple[str, float]]:
@@ -706,6 +871,7 @@ async def _prepare_audio_async(
         parts = scene_parts[scene_index]
         audio_parts: list[Path | float] = []
         sentences: list[dict[str, Any]] = []
+        scene_words: list[dict[str, Any]] = []
         narrated_chunks = 0
         total_chunks = 0
         checkpoint_pause: dict[str, float] | None = None
@@ -734,6 +900,25 @@ async def _prepare_audio_async(
                             "end": round(cursor + timing["end"], 3),
                         }
                     )
+                # Word-boundary timings (karaoke + item sync), scene clock.
+                chunk_words = result.get("words") or []
+                if chunk_words:
+                    for word in chunk_words:
+                        scene_words.append({
+                            "text": str(word.get("text") or ""),
+                            "start": round(cursor + float(word.get("start") or 0), 3),
+                            "duration": round(max(0.05, float(word.get("duration") or 0.25)), 3),
+                        })
+                else:  # TTS failed / no boundaries: interpolate by word length
+                    tokens = chunk_text.split()
+                    total_chars = max(1, sum(len(t) + 1 for t in tokens))
+                    word_cursor = cursor
+                    for token in tokens:
+                        span = duration * (len(token) + 1) / total_chars
+                        scene_words.append({"text": token,
+                                            "start": round(word_cursor, 3),
+                                            "duration": round(span, 3)})
+                        word_cursor += span
                 cursor += duration
                 if group_index < len(part_jobs) - 1:
                     audio_parts.append(SENTENCE_PAUSE_SECONDS)
@@ -757,6 +942,7 @@ async def _prepare_audio_async(
                 "audio_duration": round(audio_duration, 3),
                 "duration": round(INTRO_PAD_SECONDS + audio_duration + OUTRO_PAD_SECONDS, 3),
                 "sentences": sentences,
+                "words": scene_words,
                 "voice": voice,
                 "language": language,
                 "narrated": narrated_chunks > 0,
@@ -844,15 +1030,9 @@ def build_scene_states(scene: dict[str, Any], prepared: dict[str, Any]) -> list[
     kind = scene_kind(scene)
     checkpoint = scene.get("checkpoint") if isinstance(scene.get("checkpoint"), dict) else {}
 
-    # Reveal time for each item: spread across sentences, never before audio.
-    reveal_times: list[float] = []
-    for item_index in range(len(items)):
-        if sentences:
-            sentence_index = min(len(sentences) - 1, item_index * len(sentences) // max(1, len(items)))
-            reveal = INTRO_PAD_SECONDS + float(sentences[sentence_index].get("start") or 0)
-        else:
-            reveal = INTRO_PAD_SECONDS + audio_duration * item_index / max(1, len(items))
-        reveal_times.append(min(reveal, max(INTRO_PAD_SECONDS, duration - OUTRO_PAD_SECONDS - 0.2)))
+    # Reveal each item when narration mentions it (word-boundary sync).
+    reveal_times = item_reveal_times(
+        items, sentences, prepared.get("words") or [], audio_duration)
 
     boundaries = {0.0, INTRO_PAD_SECONDS, duration}
     boundaries.update(reveal_times)
@@ -939,53 +1119,7 @@ def build_scene_states(scene: dict[str, Any], prepared: dict[str, Any]) -> list[
     # The final state always shows everything (summary/checkpoint answer).
     states[-1]["revealed"] = len(items)
     states[-1]["active"] = len(items) - 1 if items else -1
-    return _animate_states(states)
-
-
-def _animate_states(states: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Split states into animation micro-states (slide-in + bg drift).
-
-    When a new item reveals (or the scene opens), the first ~0.6s becomes
-    four short states with anim_progress 0.25..1.0 so the item visibly
-    slides/fades in synced to the narration sentence. Long states split
-    every ~2.5s so decorative background shapes keep drifting. Total is
-    capped so encoding stays fast.
-    """
-
-    animated: list[dict[str, Any]] = []
-    previous_revealed = 0
-    for state in states:
-        duration = float(state["duration"])
-        revealed = int(state.get("revealed") or 0)
-        is_reveal = revealed > previous_revealed or not animated
-        previous_revealed = max(previous_revealed, revealed)
-        pieces: list[tuple[float, float | None]] = []  # (seconds, anim_progress)
-        if is_reveal and duration >= 0.8 and state.get("phase") != "countdown":
-            intro = min(0.6, duration * 0.5)
-            pieces = [(intro / 4, step / 4) for step in (1, 2, 3, 4)]
-            rest = duration - intro
-        else:
-            rest = duration
-        while rest > 2.5:
-            pieces.append((2.5, None))
-            rest -= 2.5
-        if rest > 0.01:
-            pieces.append((rest, None))
-        cursor = float(state["start"])
-        for seconds, anim in pieces:
-            piece = dict(state)
-            piece["start"] = round(cursor, 3)
-            piece["end"] = round(cursor + seconds, 3)
-            piece["duration"] = round(seconds, 3)
-            piece["bg_phase"] = round(cursor, 3)
-            if anim is not None:
-                piece["anim_progress"] = anim
-                piece["anim_item"] = revealed - 1 if revealed else 0
-            animated.append(piece)
-            cursor += seconds
-        if len(animated) > 90:  # safety cap per scene
-            break
-    return animated or states
+    return states
 
 
 # ---------------------------------------------------------------------------
@@ -1301,7 +1435,7 @@ def _draw_chips(draw, chips: list[str], rtl: bool, y: int) -> None:
         x += width + 12
 
 
-def render_state_image(
+def _render_state_image_legacy(
     scene: dict[str, Any],
     state: dict[str, Any],
     index: int,
@@ -1430,6 +1564,63 @@ def render_state_image(
     image.save(out_path, format="PNG")
 
 
+
+def render_state_image(
+    scene: dict[str, Any],
+    state: dict[str, Any],
+    index: int,
+    total: int,
+    lesson_title: str,
+    out_path: Path,
+    *,
+    global_progress: float = 0.0,
+    theme: dict[str, Any] | None = None,
+) -> None:
+    """Still frame of a scene state, rendered by the v3 animator.
+
+    Used for slide export (final state: everything revealed, no ghost
+    boxes) and tests. The MP4 itself is rendered frame-by-frame at 60 FPS.
+    """
+
+    items = scene_items(scene)
+    revealed = int(state.get("revealed") if state.get("revealed") is not None else len(items))
+    duration = max(2.0, float(state.get("end") or 2.0))
+    caption = str(state.get("caption") or "").strip()
+    sentences = ([{"text": caption, "start": 0.0, "end": duration - INTRO_PAD_SECONDS}]
+                 if caption else [])
+    phase = str(state.get("phase") or "content")
+    checkpoint = scene.get("checkpoint") if isinstance(scene.get("checkpoint"), dict) else {}
+    pause = None
+    if checkpoint:
+        if phase == "countdown":
+            pause = {"start": 0.5, "end": duration - INTRO_PAD_SECONDS}
+        elif phase == "answer":
+            pause = {"start": 0.5, "end": 1.0}
+        else:
+            pause = {"start": duration, "end": duration + 4}
+    prepared = {
+        "duration": duration + OUTRO_PAD_SECONDS,
+        "audio_duration": duration,
+        "sentences": sentences,
+        "words": [],
+        "checkpoint_pause": pause,
+    }
+    animator = SceneAnimator(
+        scene, prepared, index, total, lesson_title,
+        global_offset=global_progress * 100, total_duration=100)
+    # Force the requested reveal count regardless of word sync.
+    animator.reveals = [
+        INTRO_PAD_SECONDS if i < revealed else duration + 10
+        for i in range(len(items))
+    ]
+    if checkpoint and phase in {"countdown", "answer"}:
+        animator.reveals = [INTRO_PAD_SECONDS] * len(items)
+    frame_time = duration - 0.1 if phase != "question" else INTRO_PAD_SECONDS + 0.8
+    if state.get("countdown"):
+        frame_time = INTRO_PAD_SECONDS + 0.6
+    animator.render_frame(frame_time).save(out_path, format="PNG")
+
+
 def _page_items(items: list[str], state: dict[str, Any], kind: str) -> tuple[list[tuple[int, str]], int]:
     page_size = _PAGE_SIZES.get(kind, 5)
     active = max(0, int(state.get("active") or 0))
@@ -1467,8 +1658,7 @@ def _render_bullets(image, draw, scene, items, state, rtl, top, bottom, *, summa
         offset, _alpha = _anim_offset(state, index, rtl)
         box = [64 + offset, y, WIDTH - 64 + offset, y + row_h - 14]
         if status == "future":
-            draw.rounded_rectangle(box, radius=16, outline=(255, 255, 255), width=2)
-            y += row_h
+            y += row_h  # never an empty ghost box
             continue
         fill = theme["card"] if status == "active" else _mix(theme["card"], theme["bg"][1], 0.07)
         _shadowed_card(image, box, fill=fill, radius=16,
@@ -1517,7 +1707,7 @@ def _render_title(image, draw, scene, items, state, rtl, top, bottom) -> None:
         offset, _alpha = _anim_offset(state, index, rtl)
         box = [64 + offset, y, WIDTH - 64 + offset, y + 62]
         if status == "future":
-            draw.rounded_rectangle(box, radius=16, outline=(255, 255, 255), width=2)
+            pass  # never an empty ghost box
         else:
             _shadowed_card(image, box, fill=theme["card"], radius=16)
             draw = _redraw(image)
@@ -1756,6 +1946,918 @@ def _render_checkpoint(image, draw, checkpoint, options, state, rtl, top, bottom
                           max_width=WIDTH - 220, line_height=32, max_lines=2, rtl=rtl)
 
 
+# ---------------------------------------------------------------------------
+# Video v3: true 60 FPS frame animator (cached sprites + per-frame composite)
+# ---------------------------------------------------------------------------
+
+import functools as _functools
+import random as _random
+import time as _time
+
+REVEAL_SECONDS = 0.55
+
+
+@_functools.lru_cache(maxsize=64)
+def _cached_font(size: int, bold: bool, mono: bool, arabic: bool):
+    return _font(size, bold=bold, mono=mono, arabic=arabic)
+
+
+def _ease_out_cubic(x: float) -> float:
+    x = max(0.0, min(1.0, x))
+    return 1 - (1 - x) ** 3
+
+
+def _ease_out_back(x: float) -> float:
+    x = max(0.0, min(1.0, x))
+    c = 1.70158
+    return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
+
+
+class SceneAnimator:
+    """Renders any frame of one scene at time t (seconds, scene-relative).
+
+    Static layers (gradient, header, item cards, code window) are
+    pre-rendered once as sprites; each frame composites them with eased
+    offsets/alpha/scale, drifting particles, karaoke captions and a smooth
+    progress bar. Future items are NOT drawn (no empty ghost boxes) — the
+    stack reflows smoothly as each item is revealed by the narration.
+    """
+
+    def __init__(
+        self,
+        scene: dict[str, Any],
+        prepared: dict[str, Any],
+        index: int,
+        total: int,
+        lesson_title: str,
+        *,
+        global_offset: float = 0.0,
+        total_duration: float = 0.0,
+        previous_frame=None,
+    ) -> None:
+        from PIL import Image, ImageDraw
+
+        self.scene = scene
+        self.prepared = prepared
+        self.index = index
+        self.total = total
+        self.lesson_title = lesson_title
+        self.global_offset = global_offset
+        self.total_duration = total_duration or float(prepared.get("duration") or 1)
+        self.previous_frame = previous_frame
+        self.duration = float(prepared.get("duration") or 1)
+        self.audio_duration = float(prepared.get("audio_duration") or self.duration)
+        self.kind = scene_kind(scene)
+        self.items = scene_items(scene)
+        self.language = detect_language(
+            [scene.get("title"), scene.get("narration"), *self.items])
+        self.rtl = self.language == "ar"
+        _RENDER_ARABIC.set(self.rtl)
+        self.theme = theme_for_lesson(lesson_title, index, self.kind)
+        _THEME.set(self.theme)
+        self.sentences = prepared.get("sentences") or []
+        self.words = prepared.get("words") or []
+        self.karaoke = karaoke_words(self.sentences, self.words)
+        self.reveals = item_reveal_times(
+            self.items, self.sentences, self.words, self.audio_duration)
+        checkpoint = scene.get("checkpoint") if isinstance(scene.get("checkpoint"), dict) else {}
+        self.checkpoint = checkpoint
+        self.pause_start = self.pause_end = None
+        if checkpoint:
+            span = prepared.get("checkpoint_pause") or {}
+            if span:
+                self.pause_start = INTRO_PAD_SECONDS + float(span["start"])
+                self.pause_end = INTRO_PAD_SECONDS + float(span["end"])
+            else:
+                try:
+                    pause = float(checkpoint.get("pause_seconds")
+                                  or DEFAULT_CHECKPOINT_PAUSE_SECONDS)
+                except (TypeError, ValueError):
+                    pause = DEFAULT_CHECKPOINT_PAUSE_SECONDS
+                pause = max(2.5, min(10.0, pause))
+                self.pause_end = INTRO_PAD_SECONDS + self.audio_duration
+                self.pause_start = max(INTRO_PAD_SECONDS, self.pause_end - pause)
+            # Options reveal staggered while the question is spoken.
+            question_span = max(0.6, self.pause_start - INTRO_PAD_SECONDS)
+            self.reveals = [
+                INTRO_PAD_SECONDS + question_span * (i + 1) / (len(self.items) + 1)
+                for i in range(len(self.items))
+            ]
+        self.body_top = 262 if scene_keywords(scene, self.items) and self.kind in {
+            "bullets", "summary", "title", "steps"} else 222
+        self.body_bottom = 566
+        self._bg = self._make_background()
+        self._header = self._make_header()
+        self._particles = self._make_particles()
+        self._sprites: dict[tuple[int, str], Any] = {}
+        self._caption_layouts: dict[int, list[list[dict[str, Any]]]] = {}
+        self._word_sprites: dict[tuple[str, str], Any] = {}
+        self._checkpoint_headers: dict[str, Any] = {}
+        self.frame_ms_total = 0.0
+        self.frames_rendered = 0
+
+    # -- sprite construction -------------------------------------------------
+
+    def _make_background(self):
+        from PIL import Image
+
+        top, bottom = self.theme["bg"]
+        strip = Image.new("RGB", (1, HEIGHT))
+        for y in range(HEIGHT):
+            strip.putpixel((0, y), _mix(top, bottom, y / max(1, HEIGHT - 1)))
+        return strip.resize((WIDTH, HEIGHT))
+
+    def _make_particles(self) -> list[dict[str, float]]:
+        rng = _random.Random(hash((self.lesson_title, self.index)) & 0xFFFFFFFF)
+        return [{
+            "x": rng.uniform(0, WIDTH), "y": rng.uniform(0, HEIGHT),
+            "r": rng.uniform(1.5, 4.5), "speed": rng.uniform(9, 30),
+            "drift": rng.uniform(-7, 7), "phase": rng.uniform(0, 6.28),
+        } for _ in range(42)]
+
+    def _make_header(self):
+        from PIL import Image, ImageDraw
+
+        theme, rtl, kind = self.theme, self.rtl, self.kind
+        image = Image.new("RGBA", (WIDTH, 262), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(image)
+        eyebrow = "درس فيديو تفاعلي" if rtl else "SEMSTER · VIDEO LESSON"
+        _draw_line(draw, 64, 30, eyebrow, _cached_font(19, True, False, rtl),
+                   theme["accent"], rtl=rtl)
+        title = str(self.scene.get("title") or f"Scene {self.index}").strip()
+        _draw_wrapped(draw, title, _cached_font(46 if kind == "title" else 40, True, False, rtl),
+                      WHITE, x=64, y=62, max_width=WIDTH - 340, line_height=50,
+                      max_lines=2, rtl=rtl)
+        subtitle = str(self.scene.get("subtitle")
+                       or _visual_data(self.scene).get("subtitle") or "").strip()
+        if subtitle and kind != "title":
+            _draw_wrapped(draw, subtitle, _cached_font(23, False, False, rtl),
+                          (214, 224, 248), x=64, y=150, max_width=WIDTH - 340,
+                          line_height=30, max_lines=1, rtl=rtl)
+        counter = f"{self.index} / {self.total}"
+        counter_font = _cached_font(20, True, False, False)
+        counter_width = int(_text_width(draw, counter, counter_font))
+        pill_x = 64 if rtl else WIDTH - 64 - counter_width - 38
+        draw.rounded_rectangle([pill_x, 28, pill_x + counter_width + 38, 68],
+                               radius=20, fill=(255, 255, 255, 255))
+        draw.text((pill_x + 19, 37), counter, font=counter_font, fill=theme["ink"])
+        kind_label = kind.replace("_", " ").upper()
+        kind_font = _cached_font(17, True, False, False)
+        kind_width = int(_text_width(draw, kind_label, kind_font)) + 30
+        kind_x = 64 if rtl else WIDTH - 64 - kind_width
+        draw.rounded_rectangle([kind_x, 80, kind_x + kind_width, 114], radius=17,
+                               outline=(*theme["accent"], 255), width=2)
+        draw.text((kind_x + 15, 87), kind_label, font=kind_font, fill=theme["accent"])
+        draw.rectangle([64, 190, 148, 196], fill=(*theme["accent"], 255))
+        chips = scene_keywords(self.scene, self.items) if kind in {
+            "bullets", "summary", "title", "steps"} else []
+        if chips:
+            _draw_chips(draw, chips, rtl, 206)
+        return image
+
+    def _row_height(self) -> int:
+        page = _PAGE_SIZES.get(self.kind, 5)
+        count = max(1, min(len(self.items), page))
+        return int(min(88, max(58, (self.body_bottom - self.body_top) / count)))
+
+    def _card_sprite(self, index: int, variant: str):
+        """Item card sprite (active/done) with shadow, badge and text."""
+
+        key = (index, variant)
+        if key in self._sprites:
+            return self._sprites[key]
+        from PIL import Image, ImageDraw, ImageFilter
+
+        theme, rtl = self.theme, self.rtl
+        item = self.items[index]
+        active = variant == "active"
+        if self.kind == "flow" and len(self.items) <= 4:
+            width, height = self._flow_node_size()
+        elif self.kind in {"steps"} or (self.kind == "flow"):
+            width, height = WIDTH - 240, self._row_height() - 14
+        elif self.kind == "checkpoint":
+            width, height = WIDTH - 180, 56
+        elif self.kind == "table":
+            width, height = WIDTH - 144, min(64, max(48, (self.body_bottom - self.body_top)
+                                                      // max(1, min(len(self.items), 6)))) - 8
+        else:
+            width, height = WIDTH - 128, self._row_height() - 14
+        pad = 24
+        sprite = Image.new("RGBA", (width + pad * 2, height + pad * 2), (0, 0, 0, 0))
+        shadow = Image.new("RGBA", sprite.size, (0, 0, 0, 0))
+        ImageDraw.Draw(shadow).rounded_rectangle(
+            [pad + 3, pad + 8, pad + width + 3, pad + height + 8],
+            radius=18, fill=(0, 0, 0, 115))
+        sprite.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(7)))
+        draw = ImageDraw.Draw(sprite)
+        box = [pad, pad, pad + width, pad + height]
+        if self.kind == "checkpoint":
+            answer = str(self.checkpoint.get("answer") or "").strip().lower()
+            correct = variant == "correct"
+            fill = (220, 252, 231) if correct else theme["card"]
+            draw.rounded_rectangle(box, radius=16, fill=(*fill, 255),
+                                   outline=(*GREEN, 255) if correct else None,
+                                   width=3 if correct else 1)
+            badge_x = box[2] - 62 if rtl else box[0] + 22
+            colors = theme["accents"]
+            draw.ellipse([badge_x, pad + 9, badge_x + 38, pad + 47],
+                         fill=(*(GREEN if correct else colors[index % len(colors)]), 255))
+            draw.text((badge_x + 12, pad + 15), "ABCD"[index],
+                      font=_cached_font(19, True, False, False), fill=(16, 20, 36))
+            _draw_wrapped(draw, item, _cached_font(27, correct, False, rtl), theme["ink"],
+                          x=box[0] + 84, y=pad + 13, max_width=width - 200,
+                          line_height=34, max_lines=1, rtl=rtl, right_edge=box[2] - 84)
+            if correct:
+                cx = box[2] - 58 if not rtl else box[0] + 24
+                draw.line([cx, pad + 30, cx + 10, pad + 40], fill=GREEN, width=5)
+                draw.line([cx + 10, pad + 40, cx + 28, pad + 16], fill=GREEN, width=5)
+        elif self.kind == "flow" and len(self.items) <= 4:
+            fill = theme["primary"] if active else theme["card"]
+            draw.rounded_rectangle(box, radius=22, fill=(*fill, 255),
+                                   outline=(*theme["accent"], 255) if active else None,
+                                   width=4 if active else 1)
+            _number_badge(draw, pad + width // 2 - 20, pad + 22, index + 1,
+                          active=active, done=not active)
+            font = _cached_font(26, active, False, rtl)
+            lines, _ = _trim_to_lines(draw, item, font, width - 36, 3)
+            ly = pad + 84
+            for line in lines:
+                w = _text_width(draw, line, font)
+                _draw_line(draw, int(pad + (width - w) / 2), ly, line, font,
+                           WHITE if active else theme["ink"], rtl=rtl,
+                           right_edge=int(pad + (width + w) / 2))
+                ly += 34
+        elif self.kind == "table":
+            is_header = index == 0
+            fill = (theme["primary"] if is_header
+                    else theme["accent"] if active else theme["card"])
+            draw.rounded_rectangle(box, radius=12, fill=(*fill, 255))
+            cells = [c.strip() for c in item.split("|")]
+            col_w = width / max(1, len(cells))
+            for col, cell in enumerate(cells):
+                _draw_wrapped(draw, cell, _cached_font(24, is_header or active, False, rtl),
+                              WHITE if is_header else ((16, 20, 36) if active else theme["ink"]),
+                              x=int(pad + col * col_w) + 18, y=pad + 12,
+                              max_width=int(col_w) - 32, line_height=30, max_lines=1,
+                              rtl=rtl, right_edge=int(pad + (col + 1) * col_w) - 18)
+        else:
+            if self.kind in {"steps", "flow"}:
+                fill = theme["primary"] if active else theme["card"]
+            else:
+                fill = theme["card"] if active else _mix(theme["card"], theme["bg"][1], 0.07)
+            draw.rounded_rectangle(box, radius=16, fill=(*fill, 255),
+                                   outline=(*theme["accent"], 255) if active else None,
+                                   width=3 if active else 1)
+            if active and self.kind not in {"steps", "flow"}:
+                bar_x = box[2] - 12 if rtl else box[0]
+                draw.rectangle([bar_x, box[1] + 10, bar_x + 12, box[3] - 10],
+                               fill=(*theme["accent"], 255))
+            badge_x = box[2] - 64 if rtl else box[0] + 24
+            badge_y = pad + max(8, (height - 40) // 2)
+            if self.kind == "summary":
+                draw.ellipse([badge_x, badge_y, badge_x + 40, badge_y + 40], fill=(*GREEN, 255))
+                draw.line([badge_x + 10, badge_y + 20, badge_x + 17, badge_y + 28],
+                          fill=WHITE, width=5)
+                draw.line([badge_x + 17, badge_y + 28, badge_x + 31, badge_y + 10],
+                          fill=WHITE, width=5)
+            else:
+                _number_badge(draw, badge_x, badge_y, index + 1,
+                              active=active, done=not active)
+            text_fill = (WHITE if active and self.kind in {"steps", "flow"}
+                         else theme["ink"] if active
+                         else _mix(theme["ink"], theme["muted"], 0.45))
+            _draw_wrapped(draw, item, _cached_font(27, active, False, rtl), text_fill,
+                          x=box[0] + 88, y=pad + max(6, (height - 34) // 2),
+                          max_width=width - 190, line_height=34, max_lines=2,
+                          rtl=rtl, right_edge=box[2] - 88)
+        self._sprites[key] = sprite
+        return sprite
+
+    def _flow_node_size(self) -> tuple[int, int]:
+        count = max(1, len(self.items))
+        margin, gap = 56, 54
+        return (WIDTH - 2 * margin - gap * (count - 1)) // count, 190
+
+    # -- per-frame composition ------------------------------------------------
+
+    def _paste(self, image, sprite, x: float, y: float, alpha: float = 1.0,
+               scale: float = 1.0) -> None:
+        from PIL import Image
+
+        if alpha <= 0.01 or scale <= 0.05:
+            return
+        piece = sprite
+        if scale != 1.0:
+            new_size = (max(2, int(sprite.width * scale)),
+                        max(2, int(sprite.height * scale)))
+            piece = sprite.resize(new_size, Image.LANCZOS)
+            x += (sprite.width - piece.width) / 2
+            y += (sprite.height - piece.height) / 2
+        if alpha < 0.999:
+            piece = piece.copy()
+            piece.putalpha(piece.getchannel("A").point(
+                lambda a: int(a * alpha)))
+        image.paste(piece, (int(x), int(y)), piece)
+
+    def _revealed_count(self, t: float) -> int:
+        return sum(1 for reveal in self.reveals if reveal <= t)
+
+    def _active_index(self, t: float) -> int:
+        revealed = self._revealed_count(t)
+        return revealed - 1 if revealed else -1
+
+    def render_frame(self, t: float):
+        from PIL import ImageDraw
+
+        started = _time.perf_counter()
+        _RENDER_ARABIC.set(self.rtl)
+        _THEME.set(self.theme)
+        image = self._bg.copy()
+        draw = ImageDraw.Draw(image, "RGBA")
+        self._draw_background_motion(draw, t)
+        # Header slides/fades in over the first half second.
+        intro = _ease_out_cubic(t / 0.5)
+        self._paste(image, self._header, 0, -26 * (1 - intro), alpha=intro)
+        draw = ImageDraw.Draw(image, "RGBA")
+        # Scene dots with a pulsing current dot.
+        for dot in range(self.total):
+            cx = WIDTH // 2 + (dot - (self.total - 1) / 2) * 22
+            if dot == self.index - 1:
+                radius = 6 + 1.6 * math.sin(t * 4)
+                draw.ellipse([cx - radius, 172 - radius, cx + radius, 172 + radius],
+                             fill=(*self.theme["accent"], 255))
+            else:
+                draw.ellipse([cx - 3, 169, cx + 3, 175], fill=(255, 255, 255, 200))
+        kind = self.kind
+        if kind == "checkpoint" and self.checkpoint:
+            self._draw_checkpoint(image, t)
+        elif kind == "equation" and self.items:
+            self._draw_equation(image, t)
+        elif kind == "code" and self.items:
+            self._draw_code(image, t)
+        elif kind == "flow" and self.items and len(self.items) <= 4:
+            self._draw_flow(image, t)
+        elif kind == "table" and self.items:
+            self._draw_stack(image, t, x=72)
+        elif kind in {"steps", "flow"} and self.items:
+            self._draw_stack(image, t, x=120, arrows=True)
+        elif kind == "title":
+            self._draw_title(image, t)
+        else:
+            self._draw_stack(image, t, x=64)
+        self._draw_caption(image, t)
+        self._draw_progress(image, t)
+        if self.previous_frame is not None and t < 0.4:
+            from PIL import Image
+
+            image = Image.blend(self.previous_frame, image, _ease_out_cubic(t / 0.4))
+        self.frame_ms_total += (_time.perf_counter() - started) * 1000
+        self.frames_rendered += 1
+        return image
+
+    @property
+    def avg_frame_ms(self) -> float:
+        return self.frame_ms_total / max(1, self.frames_rendered)
+
+    def _draw_background_motion(self, draw, t: float) -> None:
+        theme = self.theme
+        accent = theme["accent"]
+        drift = (t * 16) % 180
+        for cx, cy, radius, alpha in (
+            (WIDTH - 140 + drift * 0.6, 90 - drift * 0.25, 230, 42),
+            (70 - drift * 0.4, HEIGHT - 80 + drift * 0.2, 200, 34),
+            (WIDTH // 2 + drift * 0.5, HEIGHT + 60, 260, 24),
+        ):
+            draw.ellipse([cx - radius, cy - radius, cx + radius, cy + radius],
+                         fill=(*accent, alpha))
+        pattern = theme.get("pattern", 0)
+        if pattern == 0:
+            for row in range(5):
+                for col in range(9):
+                    x, y = WIDTH - 300 + col * 30, 190 + row * 30
+                    draw.ellipse([x, y, x + 6, y + 6], fill=(255, 255, 255, 46))
+        elif pattern == 1:
+            for radius in (46, 86, 126, 166):
+                cx, cy = WIDTH - 90, HEIGHT - 60
+                draw.ellipse([cx - radius, cy - radius, cx + radius, cy + radius],
+                             outline=(255, 255, 255, 40), width=3)
+        else:
+            for offset in range(-2, 7):
+                x = WIDTH - 340 + offset * 56 + drift * 0.4
+                draw.line([x, 170, x + 130, 330], fill=(255, 255, 255, 26), width=10)
+        for particle in self._particles:
+            y = (particle["y"] - t * particle["speed"]) % HEIGHT
+            x = (particle["x"] + t * particle["drift"]) % WIDTH
+            twinkle = 0.45 + 0.55 * abs(math.sin(t * 1.7 + particle["phase"]))
+            r = particle["r"]
+            draw.ellipse([x - r, y - r, x + r, y + r],
+                         fill=(255, 255, 255, int(90 * twinkle)))
+
+    def _draw_stack(self, image, t: float, *, x: int, arrows: bool = False) -> None:
+        """Bullets/steps/table: revealed items only, smooth reflow centering."""
+
+        from PIL import ImageDraw
+
+        page_size = _PAGE_SIZES.get(self.kind, 5)
+        active = self._active_index(t)
+        page = max(0, active) // page_size if self.items else 0
+        start_idx = page * page_size
+        page_items = list(range(start_idx, min(len(self.items), start_idx + page_size)))
+        revealed = [i for i in page_items if self.reveals[i] <= t]
+        if self.kind == "table" and page_items and page_items[0] == 0 and 0 not in revealed:
+            revealed = [0]  # table header is always visible
+        if not revealed:
+            self._draw_waiting(image, t)
+            return
+        row_h = self._row_height() if self.kind != "table" else min(
+            64, max(48, (self.body_bottom - self.body_top) // max(1, len(page_items))))
+        # Reflow: group is vertically centered; as a new item arrives the
+        # whole stack eases to its new center instead of jumping.
+        def group_top(count: int) -> float:
+            height = count * row_h
+            return self.body_top + max(0.0, (self.body_bottom - self.body_top - height) / 2)
+
+        last_reveal = max(self.reveals[i] for i in revealed if i != 0 or self.kind != "table")
+        anim = _ease_out_cubic((t - last_reveal) / REVEAL_SECONDS)
+        top = group_top(len(revealed) - 1) + (group_top(len(revealed))
+                                              - group_top(len(revealed) - 1)) * anim \
+            if len(revealed) > 1 else group_top(1)
+        draw = ImageDraw.Draw(image, "RGBA")
+        for position, index in enumerate(revealed):
+            is_active = index == active
+            sprite = self._card_sprite(index, "active" if is_active else "done")
+            y = top + position * row_h - 24  # sprite pad
+            age = t - self.reveals[index]
+            if index == revealed[-1] and age < REVEAL_SECONDS and not (
+                    self.kind == "table" and index == 0):
+                progress = _ease_out_back(age / REVEAL_SECONDS)
+                offset_x = (1 - _ease_out_cubic(age / REVEAL_SECONDS)) * (90 if self.rtl else -90)
+                self._paste(image, sprite, x - 24 + offset_x, y,
+                            alpha=min(1.0, age / 0.3), scale=0.92 + 0.08 * progress)
+            else:
+                self._paste(image, sprite, x - 24, y)
+            if is_active:
+                pulse = 0.55 + 0.45 * math.sin(t * 5)
+                draw = ImageDraw.Draw(image, "RGBA")
+                draw.rounded_rectangle(
+                    [x - 3, y + 21, x + sprite.width - 45, y + sprite.height - 27],
+                    radius=18, outline=(*self.theme["accent"], int(150 * pulse)), width=3)
+            if arrows and position < len(revealed) - 1:
+                cx = WIDTH // 2
+                ay = top + (position + 1) * row_h - 14
+                draw = ImageDraw.Draw(image, "RGBA")
+                draw.line([cx, ay, cx, ay + 12], fill=(*self.theme["accent"], 255), width=5)
+                draw.polygon([(cx - 9, ay + 10), (cx + 9, ay + 10), (cx, ay + 22)],
+                             fill=(*self.theme["accent"], 255))
+
+    def _draw_waiting(self, image, t: float) -> None:
+        """Before first reveal: animated dots, never empty boxes."""
+
+        from PIL import ImageDraw
+
+        draw = ImageDraw.Draw(image, "RGBA")
+        cy = (self.body_top + self.body_bottom) // 2
+        for i in range(3):
+            bounce = abs(math.sin(t * 4 + i * 0.7)) * 16
+            cx = WIDTH // 2 + (i - 1) * 44
+            draw.ellipse([cx - 11, cy - bounce - 11, cx + 11, cy - bounce + 11],
+                         fill=(*self.theme["accent"], 230))
+
+    def _draw_title(self, image, t: float) -> None:
+        from PIL import ImageDraw
+
+        subtitle = str(self.scene.get("subtitle")
+                       or _visual_data(self.scene).get("subtitle") or "").strip()
+        y = self.body_top + 6
+        if subtitle:
+            draw = ImageDraw.Draw(image, "RGBA")
+            alpha = int(255 * _ease_out_cubic((t - 0.25) / 0.5))
+            _draw_wrapped(draw, subtitle, _cached_font(30, False, False, self.rtl),
+                          (224, 232, 252, alpha), x=64, y=y, max_width=WIDTH - 200,
+                          line_height=42, max_lines=2, rtl=self.rtl)
+            y += 96
+        # Objectives stack with the same reflow as bullets, below subtitle.
+        saved_top = self.body_top
+        self.body_top = y
+        try:
+            self._draw_stack(image, t, x=64)
+        finally:
+            self.body_top = saved_top
+
+    def _draw_flow(self, image, t: float) -> None:
+        from PIL import ImageDraw
+
+        count = len(self.items)
+        margin, gap = 56, 54
+        node_w, node_h = self._flow_node_size()
+        y = self.body_top + max(0, (self.body_bottom - self.body_top - node_h) // 2 - 20)
+        ordered = list(enumerate(self.items))
+        if self.rtl:
+            ordered = ordered[::-1]
+        draw = ImageDraw.Draw(image, "RGBA")
+        for position, (index, _item) in enumerate(ordered):
+            x = margin + position * (node_w + gap)
+            if self.reveals[index] > t:
+                continue  # node not born yet: nothing drawn, no ghost box
+            age = t - self.reveals[index]
+            sprite = self._card_sprite(
+                index, "active" if index == self._active_index(t) else "done")
+            scale = 0.6 + 0.4 * _ease_out_back(age / REVEAL_SECONDS) if age < REVEAL_SECONDS else 1.0
+            self._paste(image, sprite, x - 24, y - 24,
+                        alpha=min(1.0, age / 0.25), scale=scale)
+            if position < count - 1:
+                # Arrow draws itself toward the next node as narration moves.
+                next_index = ordered[position + 1][0]
+                span_start = self.reveals[index] + 0.3
+                span_end = max(span_start + 0.2, self.reveals[next_index])
+                progress = max(0.0, min(1.0, (t - span_start) / (span_end - span_start)))
+                if progress > 0:
+                    draw = ImageDraw.Draw(image, "RGBA")
+                    ax, ay = x + node_w + 8, y + node_h // 2
+                    length = (gap - 22) * _ease_out_cubic(progress)
+                    draw.line([ax, ay, ax + length, ay],
+                              fill=(*self.theme["accent"], 255), width=6)
+                    if progress > 0.85:
+                        draw.polygon([(ax + gap - 24, ay - 11), (ax + gap - 24, ay + 11),
+                                      (ax + gap - 6, ay)],
+                                     fill=(*self.theme["accent"], 255))
+
+    def _draw_equation(self, image, t: float) -> None:
+        from PIL import ImageDraw
+
+        equation = self.items[0]
+        tokens = [tok for tok in re.split(r"(\s*(?:=|\+|-|×|÷|/)\s*)", equation) if tok.strip()] or [equation]
+        draw = ImageDraw.Draw(image, "RGBA")
+        font = _cached_font(58, True, False, False)
+        while len(tokens) > 1 and sum(_text_width(draw, tok, font) for tok in tokens) > WIDTH - 260 and font.size > 30:
+            font = _cached_font(font.size - 6, True, False, False)
+        widths = [_text_width(draw, tok, font) for tok in tokens]
+        total_width = sum(widths)
+        card_y = (self.body_top + self.body_bottom) // 2 - 96
+        pop = _ease_out_back(t / 0.6)
+        card_w = (WIDTH - 180) * (0.9 + 0.1 * pop)
+        card_x = (WIDTH - card_w) / 2
+        draw.rounded_rectangle([card_x, card_y + 8, card_x + card_w, card_y + 200],
+                               radius=26, fill=(0, 0, 0, 90))
+        draw.rounded_rectangle([card_x, card_y, card_x + card_w, card_y + 192],
+                               radius=26, fill=(*self.theme["card"], 255))
+        draw.rectangle([card_x, card_y, card_x + card_w, card_y + 12],
+                       fill=(*self.theme["accent"], 255))
+        # Highlight glides token to token with narration progress.
+        progress = max(0.0, min(1.0, (t - INTRO_PAD_SECONDS) / max(0.1, self.audio_duration)))
+        exact = progress * len(tokens)
+        active = min(len(tokens) - 1, int(exact))
+        frac = exact - active
+        positions = []
+        x = (WIDTH - total_width) / 2
+        for width in widths:
+            positions.append(x)
+            x += width
+        highlight_x = positions[active]
+        if active + 1 < len(tokens) and frac > 0.75:
+            blend = _ease_out_cubic((frac - 0.75) / 0.25)
+            highlight_x += (positions[active + 1] - positions[active]) * blend
+        pulse = 0.8 + 0.2 * math.sin(t * 5)
+        draw.rounded_rectangle(
+            [highlight_x - 10, card_y + 54, highlight_x + widths[active] + 10, card_y + 138],
+            radius=14, fill=(*self.theme["accent"], int(255 * pulse)))
+        y = card_y + 62
+        for token, width, tx in zip(tokens, widths, positions):
+            draw.text((tx, y), token, font=font, fill=self.theme["ink"])
+
+    def _draw_code(self, image, t: float) -> None:
+        from PIL import ImageDraw
+
+        top, bottom = self.body_top, self.body_bottom
+        draw = ImageDraw.Draw(image, "RGBA")
+        draw.rounded_rectangle([64, top + 8, WIDTH - 64, bottom + 8], radius=20,
+                               fill=(0, 0, 0, 90))
+        draw.rounded_rectangle([64, top, WIDTH - 64, bottom], radius=20,
+                               fill=(13, 18, 36, 255))
+        for dot, color in enumerate(((248, 113, 113), (251, 191, 36), (52, 211, 153))):
+            cx = 96 + dot * 34
+            draw.ellipse([cx, top + 18, cx + 18, top + 36], fill=(*color, 255))
+        draw.rectangle([64, top + 52, WIDTH - 64, top + 54], fill=(44, 56, 92, 255))
+        font = _cached_font(24, False, True, False)
+        page_size = _PAGE_SIZES["code"]
+        active = self._active_index(t)
+        page = max(0, active) // page_size
+        y = top + 70
+        for index in range(page * page_size, min(len(self.items), (page + 1) * page_size)):
+            if self.reveals[index] > t:
+                break  # lines type in; future lines are absent, not ghosted
+            age = t - self.reveals[index]
+            alpha = int(255 * min(1.0, age / 0.3))
+            slide = int((1 - _ease_out_cubic(age / REVEAL_SECONDS)) * 30)
+            if index == active:
+                pulse = 0.75 + 0.25 * math.sin(t * 5)
+                fill = _mix((13, 18, 36), self.theme["primary"], 0.45 * pulse)
+                draw.rounded_rectangle([82, y - 4, WIDTH - 82, y + 34], radius=8,
+                                       fill=(*fill, 255))
+                draw.rectangle([82, y - 4, 90, y + 34],
+                               fill=(*self.theme["accent"], 255))
+            draw.text((100 + slide, y), str(index + 1).rjust(2), font=font,
+                      fill=(110, 128, 170, alpha))
+            line = self.items[index][:84]
+            # Typewriter: characters appear across the reveal window.
+            if age < REVEAL_SECONDS:
+                line = line[:max(1, int(len(line) * age / REVEAL_SECONDS))]
+            fill = WHITE if index == active else (170, 190, 230)
+            draw.text((158 + slide, y), line, font=font, fill=(*fill, alpha))
+            if index == active and int(t * 2) % 2 == 0:
+                cursor_x = 158 + slide + _text_width(draw, line, font) + 4
+                draw.rectangle([cursor_x, y + 2, cursor_x + 10, y + 28],
+                               fill=(*self.theme["accent"], 255))
+            y += 38
+            if y > bottom - 34:
+                break
+
+    def _draw_checkpoint(self, image, t: float) -> None:
+        from PIL import ImageDraw
+
+        theme, rtl = self.theme, self.rtl
+        top, bottom = self.body_top, self.body_bottom
+        if self.pause_start is not None and t < self.pause_start:
+            phase = "question"
+        elif self.pause_end is not None and t < self.pause_end:
+            phase = "countdown"
+        else:
+            phase = "answer"
+        label = {"question": "CHECKPOINT — THINK", "countdown": "PAUSE AND THINK",
+                 "answer": "ANSWER"}[phase]
+        if rtl:
+            label = {"question": "نقطة تحقق — فكّر", "countdown": "توقف وفكّر",
+                     "answer": "الإجابة"}[phase]
+        # Label + question are static per phase: cache as one sprite.
+        if phase not in self._checkpoint_headers:
+            from PIL import Image
+            sprite = Image.new("RGBA", (WIDTH, 220), (0, 0, 0, 0))
+            sdraw = ImageDraw.Draw(sprite)
+            sdraw.rounded_rectangle([64, 0, 444, 44], radius=22,
+                                    fill=(*(AMBER if phase != "answer" else GREEN), 255))
+            _draw_line(sdraw, 90, 9, label, _cached_font(20, True, False, rtl),
+                       WHITE, rtl=False)
+            question = str(self.checkpoint.get("question") or "").strip()
+            end_y = _draw_wrapped(sdraw, question,
+                                  _cached_font(36, True, False, rtl), WHITE,
+                                  x=64, y=62, max_width=WIDTH - 300,
+                                  line_height=46, max_lines=3, rtl=rtl)
+            self._checkpoint_headers[phase] = (sprite, end_y + 18)
+        header_sprite, header_height = self._checkpoint_headers[phase]
+        image.paste(header_sprite, (0, top), header_sprite)
+        y = top + header_height
+        answer = str(self.checkpoint.get("answer") or "").strip().lower()
+        for index, option in enumerate(self.items[:6]):
+            if self.reveals[index] > t and phase == "question":
+                continue
+            is_correct = phase == "answer" and (
+                option.strip().lower() == answer or "abcd"[index] == answer)
+            sprite = self._card_sprite(index, "correct" if is_correct else "done")
+            age = t - self.reveals[index]
+            offset = (1 - _ease_out_cubic(age / REVEAL_SECONDS)) * (90 if rtl else -90) \
+                if age < REVEAL_SECONDS else 0
+            scale = 1.0
+            if is_correct:
+                scale = 1.0 + 0.02 * math.sin(t * 6)  # celebratory pulse
+            self._paste(image, sprite, 90 - 24 + offset, y - 24,
+                        alpha=min(1.0, max(0.0, age / 0.25)) if phase == "question" else 1.0,
+                        scale=scale)
+            y += 68
+            if y > bottom - 70:
+                break
+        if phase == "countdown" and self.pause_start is not None and self.pause_end:
+            remaining = max(0.0, self.pause_end - t)
+            total_pause = max(0.1, self.pause_end - self.pause_start)
+            cx, cy, radius = WIDTH - 140, top + 96, 56
+            draw = ImageDraw.Draw(image, "RGBA")
+            draw.ellipse([cx - radius, cy - radius, cx + radius, cy + radius],
+                         fill=(8, 10, 24, 235))
+            sweep = 360 * remaining / total_pause
+            draw.arc([cx - radius + 6, cy - radius + 6, cx + radius - 6, cy + radius - 6],
+                     start=-90, end=-90 + sweep, fill=(*theme["accent"], 255), width=8)
+            number = str(max(1, math.ceil(remaining)))
+            frac = remaining - math.floor(remaining)
+            size = int(52 * (1 + 0.18 * max(0.0, frac - 0.8) / 0.2)) if frac > 0.8 else 52
+            font = _cached_font(size, True, False, False)
+            width = _text_width(draw, number, font)
+            draw.text((cx - width / 2, cy - size * 0.68), number, font=font, fill=WHITE)
+        if phase == "answer":
+            explanation = str(self.checkpoint.get("explanation") or "").strip()
+            if explanation and y < bottom - 20:
+                draw = ImageDraw.Draw(image, "RGBA")
+                alpha = int(255 * _ease_out_cubic(
+                    (t - (self.pause_end or t)) / 0.5))
+                _draw_wrapped(draw, explanation, _cached_font(24, False, False, rtl),
+                              (224, 232, 252, alpha), x=90, y=y + 4,
+                              max_width=WIDTH - 220, line_height=32, max_lines=2, rtl=rtl)
+
+    def _caption_layout(self, sentence_index: int, sentence: dict[str, Any]):
+        if sentence_index in self._caption_layouts:
+            return self._caption_layouts[sentence_index]
+        from PIL import Image, ImageDraw
+
+        probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+        font = _cached_font(26, True, False, detect_language(sentence["text"]) == "ar")
+        lines: list[list[dict[str, Any]]] = [[]]
+        width = 0.0
+        for word in sentence["words"]:
+            word_width = _text_width(probe, word["text"], font)
+            if width and width + word_width + 10 > WIDTH - 300:
+                if len(lines) >= 2:
+                    break
+                lines.append([])
+                width = 0.0
+            lines[-1].append({**word, "width": word_width})
+            width += word_width + 10
+        self._caption_layouts[sentence_index] = lines
+        return lines
+
+
+    def _word_sprite(self, text: str, variant: str, rtl_caption: bool):
+        """Cached caption word (text rendering is the frame hot spot)."""
+
+        key = (text, variant)
+        if key in self._word_sprites:
+            return self._word_sprites[key]
+        from PIL import Image, ImageDraw
+
+        font = _cached_font(26, True, False, rtl_caption)
+        probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+        width = int(_text_width(probe, text, font)) + 4
+        sprite = Image.new("RGBA", (width, 40), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(sprite)
+        fill = {"active": (16, 20, 36), "spoken": WHITE,
+                "upcoming": (148, 160, 190)}[variant]
+        if rtl_caption:
+            try:
+                draw.text((2, 2), text, font=font, fill=fill,
+                          direction="rtl", language="ar")
+            except Exception:
+                draw.text((2, 2), text, font=font, fill=fill)
+        else:
+            draw.text((2, 2), text, font=font, fill=fill)
+        self._word_sprites[key] = sprite
+        return sprite
+
+    def _draw_caption(self, image, t: float) -> None:
+        """Karaoke caption bar: active word accent-highlighted, synced to TTS."""
+
+        from PIL import ImageDraw
+
+        sentence = None
+        sentence_index = -1
+        for idx, candidate in enumerate(self.karaoke):
+            if candidate["start"] - 0.05 <= t < candidate["end"] + SENTENCE_PAUSE_SECONDS:
+                sentence, sentence_index = candidate, idx
+                break
+        if sentence is None:
+            example = str(self.scene.get("example")
+                          or _visual_data(self.scene).get("example") or "").strip()
+            if example and self.kind in {"bullets", "steps", "equation"}:
+                draw = ImageDraw.Draw(image, "RGBA")
+                box = [64, HEIGHT - 132, WIDTH - 64, HEIGHT - 52]
+                draw.rounded_rectangle([box[0] + 3, box[1] + 8, box[2] + 3, box[3] + 8],
+                                       radius=16, fill=(0, 0, 0, 90))
+                draw.rounded_rectangle(box, radius=16, fill=(255, 255, 255, 255))
+                draw.rectangle([box[0], box[1], box[0] + 10, box[3]],
+                               fill=(*self.theme["accent"], 255))
+                _draw_line(draw, 96, box[1] + 12, "مثال" if self.rtl else "EXAMPLE",
+                           _cached_font(18, True, False, self.rtl),
+                           self.theme["primary"], rtl=self.rtl)
+                _draw_wrapped(draw, example, _cached_font(24, False, False, self.rtl),
+                              self.theme["ink"], x=96, y=box[1] + 38,
+                              max_width=WIDTH - 220, line_height=32, max_lines=1,
+                              rtl=self.rtl)
+            return
+        lines = self._caption_layout(sentence_index, sentence)
+        bar_height = 36 + len(lines) * 34
+        bar_top = HEIGHT - 46 - bar_height
+        draw = ImageDraw.Draw(image, "RGBA")
+        draw.rounded_rectangle([90, bar_top, WIDTH - 90, HEIGHT - 46], radius=18,
+                               fill=(8, 10, 24, 242))
+        draw.rectangle([90, bar_top, WIDTH - 90, bar_top + 4],
+                       fill=(*self.theme["accent"], 255))
+        rtl_caption = detect_language(sentence["text"]) == "ar"
+        font = _cached_font(26, True, False, rtl_caption)
+        y = bar_top + 16
+        for line in lines:
+            total_width = sum(w["width"] for w in line) + 10 * max(0, len(line) - 1)
+            x = (WIDTH + total_width) / 2 if rtl_caption else (WIDTH - total_width) / 2
+            for word in line:
+                active = word["start"] <= t < word["end"]
+                spoken = t >= word["end"]
+                if rtl_caption:
+                    x -= word["width"]
+                    draw_x = x
+                    x -= 10
+                else:
+                    draw_x = x
+                    x += word["width"] + 10
+                if active:
+                    bounce = abs(math.sin(min(1.0, (t - word["start"]) /
+                                              max(0.05, word["end"] - word["start"])) * math.pi)) * 3
+                    draw.rounded_rectangle(
+                        [draw_x - 6, y - 3 - bounce, draw_x + word["width"] + 6, y + 33 - bounce],
+                        radius=9, fill=(*self.theme["accent"], 255))
+                    variant, draw_y = "active", y - bounce
+                elif spoken:
+                    variant, draw_y = "spoken", y
+                else:
+                    variant, draw_y = "upcoming", y
+                sprite = self._word_sprite(word["text"], variant, rtl_caption)
+                image.paste(sprite, (int(draw_x) - 2, int(draw_y) - 2), sprite)
+                draw = ImageDraw.Draw(image, "RGBA")
+            y += 34
+
+    def _draw_progress(self, image, t: float) -> None:
+        from PIL import ImageDraw
+
+        draw = ImageDraw.Draw(image, "RGBA")
+        draw.rectangle([0, HEIGHT - 8, WIDTH, HEIGHT], fill=(255, 255, 255, 90))
+        progress = max(0.0, min(1.0, (self.global_offset + t) / max(0.1, self.total_duration)))
+        width = int(WIDTH * progress)
+        if width:
+            draw.rectangle([0, HEIGHT - 8, width, HEIGHT],
+                           fill=(*self.theme["accent"], 255))
+            draw.ellipse([width - 7, HEIGHT - 15, width + 7, HEIGHT - 1],
+                         fill=(*self.theme["accent"], 255))
+
+
+def encode_scene_video(
+    animator: SceneAnimator,
+    audio_path: Path,
+    out_path: Path,
+    *,
+    duration_seconds: float,
+    cancel_check=None,
+) -> dict[str, float]:
+    """Pipe true 60 FPS frames to ffmpeg libx264 + synced narration audio.
+
+    Returns measured render stats {frames, avg_frame_ms, wall_seconds}.
+    """
+
+    import os
+    import threading
+
+    duration = max(0.5, float(duration_seconds))
+    frame_count = max(1, int(round(duration * FPS)))
+    fade_out_start = max(0.0, duration - 0.4)
+    audio_filter = (
+        f"[1:a]aresample=48000,adelay={int(INTRO_PAD_SECONDS * 1000)}:all=1,"
+        f"apad=whole_dur={duration:.3f},atrim=duration={duration:.3f},"
+        f"loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,"
+        f"afade=t=in:st=0:d=0.3,afade=t=out:st={fade_out_start:.3f}:d=0.4[aout]"
+    )
+    args = [
+        _ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y",
+        "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}",
+        "-r", str(FPS), "-i", "pipe:0",
+        "-i", str(audio_path),
+        "-filter_complex", audio_filter,
+        "-map", "0:v", "-map", "[aout]",
+        "-c:v", "libx264", "-preset", "veryfast", "-tune", "animation",
+        "-crf", "20", "-profile:v", "high", "-level", "4.2",
+        "-pix_fmt", "yuv420p", "-r", str(FPS), "-g", str(FPS * 2),
+        "-fps_mode", "cfr",
+        "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
+        "-t", f"{duration:.3f}", "-movflags", "+faststart",
+        str(out_path),
+    ]
+    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    stderr_path = out_path.with_suffix(".ffmpeg.log")
+    started = _time.perf_counter()
+    with open(stderr_path, "wb") as stderr_file:
+        process = subprocess.Popen(
+            args, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+            stderr=stderr_file, creationflags=creationflags)
+        try:
+            assert process.stdin is not None
+            for frame_index in range(frame_count):
+                if cancel_check is not None and frame_index % (FPS * 2) == 0 \
+                        and frame_index and cancel_check():
+                    process.kill()
+                    raise VideoRenderError("Rendering cancelled.")
+                frame = animator.render_frame(frame_index / FPS)
+                process.stdin.write(frame.tobytes())
+            process.stdin.close()
+        except BrokenPipeError:
+            pass
+        return_code = process.wait(timeout=900)
+    wall = _time.perf_counter() - started
+    if return_code != 0 or not out_path.is_file() or out_path.stat().st_size < 1024:
+        detail = ""
+        try:
+            detail = stderr_path.read_text(encoding="utf-8", errors="ignore")[-400:]
+        except OSError:
+            pass
+        raise VideoRenderError(
+            f"The video encoder could not render a scene: {redact(detail.strip())}")
+    stderr_path.unlink(missing_ok=True)
+    return {"frames": frame_count, "avg_frame_ms": round(animator.avg_frame_ms, 2),
+            "wall_seconds": round(wall, 2)}
+
+
+
 def render_slide(scene: dict[str, Any], index: int, total: int, lesson_title: str, out_path: Path) -> None:
     """Backwards-compatible single-frame render (final revealed state)."""
 
@@ -1771,79 +2873,6 @@ def render_slide(scene: dict[str, Any], index: int, total: int, lesson_title: st
 # ---------------------------------------------------------------------------
 # Encoding: timed states + xfade transitions, audio-first duration
 # ---------------------------------------------------------------------------
-
-def _encode_scene_segment(
-    state_images: list[tuple[Path, float]],
-    audio_path: Path,
-    out_path: Path,
-    *,
-    duration_seconds: float,
-    global_offset: float,
-    total_duration: float,
-) -> None:
-    """Encode one scene: crossfading states at 30 FPS + synced narration.
-
-    Audio is delayed by the intro pad and padded to the scene duration; it is
-    never trimmed, because the duration was derived from the audio itself.
-    """
-
-    duration = max(1.0, duration_seconds)
-    # Each clip except the last is extended by the transition length, so the
-    # xfade chain's total duration equals the sum of state durations exactly.
-    transitions = [
-        min(TRANSITION_SECONDS, state_images[i][1] * 0.8, state_images[i + 1][1] * 0.8)
-        for i in range(len(state_images) - 1)
-    ]
-    args: list[str] = ["-y"]
-    for idx, (image_path, state_duration) in enumerate(state_images):
-        clip_duration = state_duration + (transitions[idx] if idx < len(transitions) else 0.0)
-        args += ["-loop", "1", "-framerate", str(FPS), "-t", f"{max(0.1, clip_duration):.3f}", "-i", str(image_path)]
-    audio_index = len(state_images)
-    args += ["-i", str(audio_path)]
-
-    filters: list[str] = []
-    for idx in range(len(state_images)):
-        filters.append(f"[{idx}:v]fps={FPS},format=yuv420p,setsar=1[v{idx}]")
-    current = "v0"
-    elapsed = state_images[0][1]
-    for idx in range(1, len(state_images)):
-        transition = transitions[idx - 1]
-        # Crossfade centred on the state boundary.
-        offset = max(0.0, elapsed - transition / 2)
-        filters.append(
-            f"[{current}][v{idx}]xfade=transition=fade:duration={transition:.3f}:offset={offset:.3f}[x{idx}]"
-        )
-        current = f"x{idx}"
-        elapsed += state_images[idx][1]
-    # Animated progress bar: width grows every frame across the whole lesson.
-    total = max(total_duration, duration)
-    filters.append(
-        f"[{current}]drawbox=x=0:y=ih-8:w='iw*min(1,({global_offset:.3f}+t)/{total:.3f})':h=8:"
-        f"color=0x2D5CD6@0.95:t=fill,trim=duration={duration:.3f},setpts=PTS-STARTPTS[vout]"
-    )
-    fade_out_start = max(0.0, duration - 0.4)
-    filters.append(
-        f"[{audio_index}:a]aresample=48000,adelay={int(INTRO_PAD_SECONDS * 1000)}:all=1,"
-        f"apad=whole_dur={duration:.3f},atrim=duration={duration:.3f},"
-        f"loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,"
-        f"afade=t=in:st=0:d=0.3,afade=t=out:st={fade_out_start:.3f}:d=0.4[aout]"
-    )
-    args += [
-        "-filter_complex", ";".join(filters),
-        "-map", "[vout]", "-map", "[aout]",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "19",
-        "-profile:v", "high", "-level", "4.0", "-pix_fmt", "yuv420p",
-        "-r", str(FPS), "-g", str(FPS * 2),
-        "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
-        "-t", f"{duration:.3f}",
-        "-movflags", "+faststart",
-        str(out_path),
-    ]
-    result = _run_ffmpeg(args)
-    if result.returncode != 0 or not out_path.is_file() or out_path.stat().st_size < 1024:
-        detail = redact((result.stderr or result.stdout or "unknown encoder error").strip()[-400:])
-        raise VideoRenderError(f"The video encoder could not render a scene: {detail}")
-
 
 def _concat_segments(
     segment_paths: list[Path],
@@ -1979,54 +3008,53 @@ def process_job(owner_id: str, job_id: str, artifact_id: str | None) -> None:
         all_cues: list[dict[str, Any]] = []
         checkpoints: list[dict[str, Any]] = []
         cursor = 0.0
-        previous_last_image: Path | None = None
+        previous_frame = None
         total = len(scenes)
+        render_stats: list[dict[str, float]] = []
         for position, (scene, audio) in enumerate(zip(scenes, prepared), start=1):
             if _job_cancelled(owner_id, job_id):
                 return
-            states = build_scene_states(scene, audio)
-            rendered: list[tuple[Path, float]] = []
-            for state_index, state in enumerate(states):
-                frame_path = work_dir / f"scene_{position:02d}_state_{state_index:02d}.png"
-                render_state_image(
-                    scene, state, position, total, lesson_title, frame_path,
-                    global_progress=(cursor + float(state["start"])) / max(1.0, total_duration),
-                )
-                rendered.append((frame_path, float(state["duration"])))
-            state_images = rendered
-            # Crossfade from the previous scene's final frame during the intro
-            # pad: it takes the first state's slot, keeping total duration and
-            # narration sync unchanged.
-            if previous_last_image is not None and len(rendered) > 1:
-                intro = min(INTRO_PAD_SECONDS, rendered[0][1])
-                if intro > 0.1:
-                    remainder = rendered[0][1] - intro
-                    state_images = [(previous_last_image, intro)]
-                    if remainder > 0.05:
-                        state_images.append((rendered[0][0], remainder))
-                    state_images.extend(rendered[1:])
-            previous_last_image = rendered[-1][0] if rendered else previous_last_image
-            segment_path = work_dir / f"scene_{position:02d}.mp4"
-            _encode_scene_segment(
-                state_images,
-                Path(audio["audio_path"]),
-                segment_path,
-                duration_seconds=float(audio["duration"]),
-                global_offset=cursor,
-                total_duration=total_duration,
+            animator = SceneAnimator(
+                scene, audio, position, total, lesson_title,
+                global_offset=cursor, total_duration=total_duration,
+                previous_frame=previous_frame,
             )
+            segment_path = work_dir / f"scene_{position:02d}.mp4"
+            stats = encode_scene_video(
+                animator, Path(audio["audio_path"]), segment_path,
+                duration_seconds=float(audio["duration"]),
+                cancel_check=lambda: _job_cancelled(owner_id, job_id),
+            )
+            render_stats.append(stats)
+            previous_frame = animator.render_frame(
+                max(0.0, float(audio["duration"]) - 1 / FPS))
             segment_paths.append(segment_path)
             scene_start, scene_end = cursor, cursor + float(audio["duration"])
             cues = build_captions(audio.get("sentences") or [], scene_start)
             all_cues.extend(cues)
             chapters.append({"title": scene.get("title"), "start": round(scene_start, 3), "end": round(scene_end, 3)})
             checkpoint = scene.get("checkpoint") if isinstance(scene.get("checkpoint"), dict) else None
-            if checkpoint:
+            if checkpoint and animator.pause_start is not None:
+                # Interactive checkpoint for the web player: pause at
+                # `time` (start of the think-pause), overlay options,
+                # resume after answering. `answer_index` is resolved in
+                # Python so the frontend never guesses.
+                options = _as_text_list(checkpoint.get("options"), 6)
+                answer = str(checkpoint.get("answer") or "").strip()
+                answer_index = next(
+                    (i for i, option in enumerate(options)
+                     if option.strip().lower() == answer.lower()
+                     or "abcd"[i] == answer.lower()), None)
                 checkpoints.append({
                     "scene_index": position,
                     "question": checkpoint.get("question"),
-                    "options": _as_text_list(checkpoint.get("options"), 6),
+                    "options": options,
                     "answer": checkpoint.get("answer"),
+                    "answer_index": answer_index,
+                    "explanation": checkpoint.get("explanation"),
+                    "time": round(scene_start + animator.pause_start, 3),
+                    "pause_start": round(scene_start + animator.pause_start, 3),
+                    "pause_end": round(scene_start + (animator.pause_end or animator.pause_start), 3),
                     "start": round(scene_start, 3),
                     "end": round(scene_end, 3),
                 })
@@ -2042,7 +3070,10 @@ def process_job(owner_id: str, job_id: str, artifact_id: str | None) -> None:
                 "fully_narrated": bool(audio["fully_narrated"]),
                 "voice": audio["voice"],
                 "language": language,
-                "states": len(states),
+                "fps": FPS,
+                "frames": stats["frames"],
+                "avg_frame_ms": stats["avg_frame_ms"],
+                "item_reveal_seconds": [round(scene_start + r, 3) for r in animator.reveals],
                 "captions": cues,
             })
             cursor = scene_end
@@ -2077,7 +3108,7 @@ def process_job(owner_id: str, job_id: str, artifact_id: str | None) -> None:
     fully = sum(1 for item in scene_results if item["fully_narrated"])
     if fully == total:
         audio_mode = "narrated"
-        note = "Video rendered with animated synced visuals, captions, checkpoints and natural narration."
+        note = "Video rendered at 60 FPS with animated word-synced visuals, karaoke captions, interactive checkpoints and natural narration."
     elif narrated_scenes > 0:
         audio_mode = "partial_narration"
         note = (
@@ -2124,6 +3155,15 @@ def process_job(owner_id: str, job_id: str, artifact_id: str | None) -> None:
         "captions": all_cues,
         "captions_vtt": vtt,
         "checkpoints": checkpoints,
+        "render_stats": {
+            "fps": FPS,
+            "frames": sum(int(item["frames"]) for item in render_stats),
+            "avg_frame_ms": round(
+                sum(item["avg_frame_ms"] for item in render_stats)
+                / max(1, len(render_stats)), 2),
+            "encode_wall_seconds": round(
+                sum(item["wall_seconds"] for item in render_stats), 2),
+        },
         "video": {
             "mime_type": "video/mp4",
             "size_bytes": size_bytes,

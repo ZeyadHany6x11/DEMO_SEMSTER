@@ -7,7 +7,8 @@ from typing import Any
 
 from .. import retrieval
 from ..prompts import render_prompt
-from ..video_render import clamp_duration_minutes, normalize_scene_timeline
+from ..video_render import (clamp_duration_minutes, enumeration_items,
+                            normalize_scene_timeline)
 from .base import (
     AgentContext,
     AgentOutput,
@@ -125,6 +126,17 @@ def _normalize_scenes(raw_scenes: Any) -> list[dict[str, Any]]:
             visual_data["type"] = "checkpoint"
         if not on_screen and visual_data.get("items"):
             on_screen = visual_data["items"][:8]
+        # Enumeration guard: everything narration lists must be on screen
+        # (e.g. "combines linguistics, computer science, mathematics, and
+        # statistics" -> all four items, never missing math/statistics).
+        if visual_data["type"] in {"bullets", "title", "summary", "steps"}:
+            known = {item.strip().lower() for item in on_screen}
+            for extra in enumeration_items(narration):
+                if extra.strip().lower() not in known and len(on_screen) < 8:
+                    on_screen.append(extra)
+                    known.add(extra.strip().lower())
+            if on_screen:
+                visual_data["items"] = on_screen
         scenes.append(
             {
                 "index": index,

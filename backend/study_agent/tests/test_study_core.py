@@ -159,7 +159,8 @@ class ExamQuizNormalizationTests(unittest.TestCase):
         self.assertEqual(quiz.requested_count("Give me five questions"), 5)
         self.assertEqual(quiz.requested_count("اعطني ٥ أسئلة"), 5)
         self.assertEqual(quiz.requested_count("اعطني خمسة أسئلة"), 5)
-        self.assertEqual(quiz.requested_count("Give me 20 questions"), quiz.MAX_QUESTIONS)
+        self.assertEqual(quiz.requested_count("Give me 40 questions"), 40)
+        self.assertEqual(quiz.MAX_QUESTIONS, 60)
         self.assertEqual(quiz.requested_count("Quiz me"), 4)
 
     def test_quiz_normalization_letter_key_and_duplicate_options(self) -> None:

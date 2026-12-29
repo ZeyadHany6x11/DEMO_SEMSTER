@@ -45,17 +45,17 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(video_render.theme_for_lesson("Stacks", 2),
                          video_render.theme_for_lesson("Stacks", 2))
 
-    def test_animation_micro_states_on_reveal(self) -> None:
+    def test_states_reveal_items_in_sync(self) -> None:
         scene = METADATA["scenes"][1]
         prepared = {"duration": 20.0, "audio_duration": 18.0,
                     "sentences": [{"start": i * 6, "end": i * 6 + 5, "text": "s"}
-                                  for i in range(3)]}
+                                  for i in range(3)],
+                    "words": []}
         states = video_render.build_scene_states(scene, prepared)
-        anim = [s["anim_progress"] for s in states if s.get("anim_progress")]
-        self.assertIn(0.25, anim)
-        self.assertIn(1.0, anim)
         self.assertAlmostEqual(sum(s["duration"] for s in states), 20.0, delta=0.05)
-        self.assertLessEqual(len(states), 90)
+        self.assertEqual(states[-1]["revealed"], 3)
+        # v3 animation is per-frame (60fps), not micro-states.
+        self.assertEqual(video_render.FPS, 60)
 
     def test_rich_scene_fields_survive_normalization(self) -> None:
         scenes = video_agent._normalize_scenes([{

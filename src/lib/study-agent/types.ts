@@ -149,6 +149,32 @@ export type StudyArtifactMetadata = Record<string, unknown> & {
   render_note?: string;
   audio_mode?: "narrated" | "partial_narration" | "silent";
   scenes_rendered?: number;
+  language?: string;
+  /**
+   * Interactive checkpoints (Video v3): player pauses at `time`, overlays
+   * the question/options, then resumes. Older artifacts may only carry
+   * start/end without `time` — those are not treated as interactive.
+   */
+  checkpoints?: Array<{
+    scene_index: number;
+    question: string;
+    options: string[];
+    answer?: string;
+    answer_index?: number | null;
+    explanation?: string;
+    time?: number;
+    pause_start?: number;
+    pause_end?: number;
+    start: number;
+    end: number;
+  }>;
+  chapters?: Array<{ title: string; start: number; end: number }>;
+  render_stats?: {
+    fps?: number;
+    frames?: number;
+    avg_frame_ms?: number;
+    encode_wall_seconds?: number;
+  };
   video?: {
     mime_type?: string;
     size_bytes?: number;

@@ -179,7 +179,7 @@ class AudioFirstTests(unittest.TestCase):
         self.assertTrue(vtt.startswith("WEBVTT"))
         self.assertIn("00:00:10.450 -->", vtt)
 
-    def test_real_encode_smoke_30fps_and_duration(self) -> None:
+    def test_real_encode_smoke_60fps_and_duration(self) -> None:
         scenes = [
             {"title": "Chain rule", "kind": "steps",
              "narration": "First we compute the gradient. Then we update each weight.",
@@ -194,19 +194,20 @@ class AudioFirstTests(unittest.TestCase):
         total = sum(item["duration"] for item in prepared)
         segments = []
         cursor = 0.0
+        previous = None
         for index, (scene, audio) in enumerate(zip(scenes, prepared), start=1):
-            states = video_render.build_scene_states(scene, audio)
-            images = []
-            for state_index, state in enumerate(states):
-                frame = self.root / f"s{index}_{state_index}.png"
-                video_render.render_state_image(scene, state, index, len(scenes), "Lesson", frame)
-                images.append((frame, float(state["duration"])))
-            segment = self.root / f"segment{index}.mp4"
-            video_render._encode_scene_segment(
-                images, Path(audio["audio_path"]), segment,
-                duration_seconds=float(audio["duration"]),
+            animator = video_render.SceneAnimator(
+                scene, audio, index, len(scenes), "Lesson",
                 global_offset=cursor, total_duration=total,
-            )
+                previous_frame=previous)
+            segment = self.root / f"segment{index}.mp4"
+            stats = video_render.encode_scene_video(
+                animator, Path(audio["audio_path"]), segment,
+                duration_seconds=float(audio["duration"]))
+            self.assertEqual(stats["frames"], round(float(audio["duration"]) * 60))
+            self.assertLess(stats["avg_frame_ms"], 16.7,
+                            "frame render must fit the 60fps budget")
+            previous = animator.render_frame(float(audio["duration"]) - 1 / 60)
             segments.append(segment)
             cursor += float(audio["duration"])
         cues = []
@@ -223,14 +224,140 @@ class AudioFirstTests(unittest.TestCase):
         )
         duration = video_render.probe_video(out, expected_duration=total)
         self.assertAlmostEqual(duration, total, delta=1.2)
-        # Verify 30 FPS from the stream banner.
         result = subprocess.run(
             [video_render._ffmpeg_exe(), "-hide_banner", "-i", str(out), "-f", "null", "-"],
             capture_output=True, text=True,
         )
-        self.assertIn("30 fps", result.stderr)
+        self.assertIn("60 fps", result.stderr)
         self.assertIn("1280x720", result.stderr)
         self.assertTrue(embedded, "captions/chapters mux should succeed with real ffmpeg")
+
+
+class VideoV3Tests(unittest.TestCase):
+    def test_enumeration_guard_adds_missing_items(self) -> None:
+        narration = ("Computational linguistics is an interdisciplinary field "
+                      "that combines linguistics, computer science, "
+                      "mathematics, and statistics.")
+        self.assertEqual(
+            video_render.enumeration_items(narration),
+            ["Linguistics", "Computer science", "Mathematics", "Statistics"])
+        items = video_render.scene_items({
+            "kind": "bullets", "narration": narration,
+            "visual_data": {"type": "bullets",
+                            "items": ["Linguistics", "Computer Science"]}})
+        self.assertEqual(items, ["Linguistics", "Computer Science",
+                                 "Mathematics", "Statistics"])
+        scenes = video_agent._normalize_scenes([{
+            "title": "CL", "kind": "bullets", "spoken_text": narration,
+            "visual": {"type": "bullets", "items": ["Linguistics"]}}])
+        self.assertIn("Mathematics", scenes[0]["on_screen_text"])
+        self.assertIn("Statistics", scenes[0]["on_screen_text"])
+
+    def test_item_reveal_syncs_to_spoken_word(self) -> None:
+        words = [{"text": w, "start": i * 0.4, "duration": 0.35}
+                 for i, w in enumerate(
+                     "it combines linguistics computer science mathematics "
+                     "and statistics today".split())]
+        reveals = video_render.item_reveal_times(
+            ["Linguistics", "Computer Science", "Mathematics", "Statistics"],
+            [], words, 4.0)
+        # Reveal == intro pad + start of the mentioning word.
+        self.assertAlmostEqual(reveals[0], video_render.INTRO_PAD_SECONDS + 0.8)
+        self.assertAlmostEqual(reveals[2], video_render.INTRO_PAD_SECONDS + 2.0)
+        self.assertEqual(reveals, sorted(reveals))
+
+    def test_karaoke_word_timings(self) -> None:
+        words = [{"text": w, "start": i * 0.4, "duration": 0.35}
+                 for i, w in enumerate("hello brave new world".split())]
+        karaoke = video_render.karaoke_words(
+            [{"text": "hello brave new world", "start": 0.0, "end": 1.6}], words)
+        timed = karaoke[0]["words"]
+        self.assertEqual([w["text"] for w in timed],
+                         ["hello", "brave", "new", "world"])
+        self.assertAlmostEqual(timed[1]["start"],
+                               video_render.INTRO_PAD_SECONDS + 0.4)
+        # Fallback interpolation without word boundaries still times words.
+        fallback = video_render.karaoke_words(
+            [{"text": "one two three", "start": 0.0, "end": 3.0}], [])
+        self.assertEqual(len(fallback[0]["words"]), 3)
+        self.assertLess(fallback[0]["words"][0]["end"],
+                        fallback[0]["words"][2]["start"])
+
+    def test_no_ghost_boxes_future_items_not_drawn(self) -> None:
+        scene = {"title": "CL", "kind": "bullets",
+                 "narration": "Linguistics first. Computer science next. "
+                              "Mathematics then. Statistics last.",
+                 "visual_data": {"type": "bullets", "items": [
+                     "Linguistics", "Computer Science", "Mathematics", "Statistics"]}}
+        words = [{"text": w, "start": i * 0.4, "duration": 0.35}
+                 for i, w in enumerate(scene["narration"].split())]
+        prepared = {"duration": 8.0, "audio_duration": 6.9,
+                    "sentences": [{"text": scene["narration"], "start": 0, "end": 6.5}],
+                    "words": words}
+        animator = video_render.SceneAnimator(scene, prepared, 1, 1, "NLP")
+        early = animator.render_frame(animator.reveals[0] + 0.8)
+        late = animator.render_frame(animator.reveals[-1] + 0.8)
+        # Frames differ and the early frame has far fewer white card pixels
+        # (future items absent, not empty outlined boxes).
+        def card_pixels(image):
+            return sum(1 for px in image.resize((320, 180)).getdata()
+                       if px[0] > 235 and px[1] > 235 and px[2] > 235)
+        self.assertLess(card_pixels(early), card_pixels(late) * 0.75)
+        # Animation: consecutive frames during a reveal all differ.
+        frames = {animator.render_frame(animator.reveals[1] + i / 60).tobytes()
+                  for i in range(10)}
+        self.assertEqual(len(frames), 10)
+
+    def test_voice_choice_is_natural_primary(self) -> None:
+        self.assertEqual(video_render.voice_for_language("en"), "en-US-AvaNeural")
+        self.assertEqual(video_render.voice_for_language("ar"), "ar-EG-SalmaNeural")
+        self.assertEqual(video_render.FPS, 60)
+
+    @unittest.skipUnless(_ffmpeg_available(), "ffmpeg unavailable")
+    def test_checkpoint_metadata_for_interactive_player(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tone = _tone_wav(root / "tone.wav", 1.2)
+
+            async def fake_tts(text, voice, fallback, rate, semaphore):
+                words = [{"text": w, "start": i * 0.3, "duration": 0.25}
+                         for i, w in enumerate(text.split())]
+                return {"path": tone, "words": words, "voice": voice, "cached": False}
+
+            artifact = {"id": "art1", "title": "Lesson", "metadata": {
+                "title": "Lesson", "duration_minutes": 1,
+                "scenes": [{"index": 1, "title": "Check", "kind": "checkpoint",
+                            "narration": "Think now.",
+                            "checkpoint": {"question": "What updates?",
+                                           "options": ["Weights", "Pixels"],
+                                           "answer": "Weights",
+                                           "explanation": "Weights learn.",
+                                           "pause_seconds": 2.5}}]}}
+            saved = {}
+
+            def fake_update_artifact(owner, artifact_id, **kwargs):
+                saved.update(kwargs)
+                return artifact
+
+            with patch.object(video_render, "_tts_chunk_cached", side_effect=fake_tts), \
+                 patch.object(video_render, "STUDY_ARTIFACTS_DIR", root), \
+                 patch.object(video_render.store, "get_job",
+                              return_value={"id": "job1", "status": "QUEUED",
+                                            "artifact_id": "art1"}), \
+                 patch.object(video_render.store, "get_artifact", return_value=artifact), \
+                 patch.object(video_render.store, "update_artifact",
+                              side_effect=fake_update_artifact), \
+                 patch.object(video_render.store, "update_job", return_value=None):
+                video_render.process_job("student:1", "job1", "art1")
+            metadata = saved["metadata"]
+            self.assertEqual(metadata["video"]["fps"], 60)
+            self.assertEqual(metadata["render_stats"]["fps"], 60)
+            checkpoint = metadata["checkpoints"][0]
+            self.assertEqual(checkpoint["answer_index"], 0)
+            self.assertEqual(checkpoint["explanation"], "Weights learn.")
+            self.assertGreater(checkpoint["time"], 0)
+            self.assertLess(checkpoint["time"], checkpoint["pause_end"])
+            self.assertTrue(metadata["chapters"])
 
 
 if __name__ == "__main__":

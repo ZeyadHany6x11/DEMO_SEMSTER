@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { Loader2, Mic, Paperclip, SendHorizontal } from "lucide-react";
+import { Loader2, Mic, Paperclip, SendHorizontal, Square } from "lucide-react";
 import { STUDY_ACCEPT, useStudyUpload } from "./useStudyUpload";
 
 export function StudyComposer({
   onSend,
+  onInterrupt,
   sending,
   placeholder,
 }: {
   onSend: (message: string) => void;
+  onInterrupt?: () => void;
   sending: boolean;
   placeholder: string;
 }) {
@@ -91,18 +93,26 @@ export function StudyComposer({
         >
           <Mic className="h-[18px] w-[18px]" />
         </button>
-        <button
-          type="submit"
-          disabled={!canSend}
-          aria-label={sending ? "Sending message" : "Send message"}
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand text-navy shadow-glow transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
-        >
-          {sending ? (
-            <Loader2 className="h-[18px] w-[18px] animate-spin" />
-          ) : (
+        {sending && onInterrupt ? (
+          <button
+            type="button"
+            onClick={onInterrupt}
+            aria-label="Stop"
+            title="Stop"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-destructive text-destructive-foreground shadow-glow transition hover:brightness-110"
+          >
+            <Square className="h-4 w-4 fill-current" />
+          </button>
+        ) : (
+          <button
+            type="submit"
+            disabled={!canSend}
+            aria-label="Send message"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand text-navy shadow-glow transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
+          >
             <SendHorizontal className="h-[18px] w-[18px]" />
-          )}
-        </button>
+          </button>
+        )}
       </div>
     </form>
   );

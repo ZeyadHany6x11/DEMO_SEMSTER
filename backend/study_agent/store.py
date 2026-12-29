@@ -1041,6 +1041,16 @@ def create_job(owner_id: str, job_type: str, artifact_id: str | None, status: st
     return get_job(owner_id, job_id)  # type: ignore[return-value]
 
 
+def latest_job_for_artifact(owner_id: str, artifact_id: str) -> dict[str, Any] | None:
+    with session() as connection:
+        row = connection.execute(
+            "SELECT id FROM study_jobs WHERE owner_id = ? AND artifact_id = ? "
+            "ORDER BY created_at DESC LIMIT 1",
+            (owner_id, artifact_id),
+        ).fetchone()
+    return get_job(owner_id, str(row["id"])) if row else None
+
+
 def get_job(owner_id: str, job_id: str) -> dict[str, Any] | None:
     with session() as connection:
         row = connection.execute(

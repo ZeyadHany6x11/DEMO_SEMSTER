@@ -6,6 +6,7 @@ import {
   dismissSendError,
   reconnect,
   retrySend,
+  interruptSending,
   sendMessage,
   syncSession,
   toggleFileSelection,
@@ -298,6 +299,7 @@ export function StudyAgentWorkspace({ view }: { view: StudyView }) {
                 <StudyQuickActions onAction={handleQuickAction} disabled={sending} />
                 <StudyComposer
                   onSend={(message) => void sendMessage(message)}
+                  onInterrupt={interruptSending}
                   sending={sending}
                   placeholder={placeholder}
                 />

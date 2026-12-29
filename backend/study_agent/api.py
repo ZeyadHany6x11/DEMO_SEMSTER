@@ -699,6 +699,33 @@ async def download_slides(
     )
 
 
+
+@router.post("/artifacts/{artifact_id}/cancel-render")
+async def cancel_artifact_render(
+    artifact_id: str,
+    principal: StudyPrincipal = Depends(require_study_principal),
+) -> dict:
+    """Stop a video render quietly: cancelled state, never an error state."""
+
+    artifact = await run_in_threadpool(store.get_artifact, principal.owner_id, artifact_id)
+    if artifact is None:
+        raise HTTPException(status_code=404, detail="Artifact not found.")
+    job = await run_in_threadpool(
+        store.latest_job_for_artifact, principal.owner_id, artifact_id)
+    if job and job["status"] not in {"COMPLETED", "FAILED", "CANCELLED"}:
+        await run_in_threadpool(
+            store.update_job, principal.owner_id, str(job["id"]), "CANCELLED")
+    metadata = dict(artifact.get("metadata") or {})
+    if metadata.get("render_state") not in {"completed", "failed"}:
+        metadata["render_state"] = "cancelled"
+        metadata["render_error"] = None
+        metadata["note"] = "Rendering stopped. The lesson plan and slides are still available."
+        await run_in_threadpool(
+            store.update_artifact, principal.owner_id, artifact_id,
+            status="READY", metadata=metadata)
+    return {"cancelled": True}
+
+
 @router.delete("/artifacts/{artifact_id}")
 async def delete_artifact(artifact_id: str, principal: StudyPrincipal = Depends(require_study_principal)) -> dict:
     storage_key = await run_in_threadpool(store.get_artifact_storage_key, principal.owner_id, artifact_id)

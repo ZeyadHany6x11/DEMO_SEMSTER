@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, Clock, Download, Film, ListChecks, Loader2, PlayCircle, RotateCcw, XCircle } from "lucide-react";
-import { downloadSlides, fetchArtifactMedia } from "@/lib/study-agent/api";
+import { AlertTriangle, CheckCircle2, Clock, Download, Film, ListChecks, Loader2, PlayCircle, RotateCcw, Square, XCircle } from "lucide-react";
+import { cancelArtifactRender, downloadSlides, fetchArtifactMedia } from "@/lib/study-agent/api";
 import type { StudyArtifact } from "@/lib/study-agent/types";
 import { StudyBadge } from "./shared";
 
@@ -59,8 +59,9 @@ export function StudyVideoPlanCard({ artifact }: { artifact: StudyArtifact }) {
       : "Script and scene plan only. No rendered video file exists for this plan.";
   const completed = renderState === "completed" && !isSample;
   const failed = renderState === "failed" || artifact.status === "FAILED";
+  const [stopped, setStopped] = useState(false);
   const rendering =
-    !isSample && !completed && !failed && (renderState === "queued" || renderState === "rendering");
+    !stopped && !isSample && !completed && !failed && (renderState === "queued" || renderState === "rendering");
   const videoMeta = artifact.metadata.video;
 
   const [slidesBusy, setSlidesBusy] = useState<string | null>(null);
@@ -216,12 +217,24 @@ export function StudyVideoPlanCard({ artifact }: { artifact: StudyArtifact }) {
         <div className="min-w-0 flex-1 space-y-2">
           <p>{statusCopy}</p>
           {rendering ? (
-            <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-brand transition-all"
-                style={{ width: `${renderProgress ?? 10}%` }}
-              />
-            </div>
+            <>
+              <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                <div
+                  className="h-full rounded-full bg-brand transition-all"
+                  style={{ width: `${renderProgress ?? 10}%` }}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setStopped(true);
+                  void cancelArtifactRender(artifact.id).catch(() => undefined);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/70 px-3 py-1.5 text-xs font-semibold text-foreground/85 transition hover:bg-destructive hover:text-destructive-foreground"
+              >
+                <Square className="h-3 w-3 fill-current" /> Stop rendering
+              </button>
+            </>
           ) : null}
         </div>
       </div>

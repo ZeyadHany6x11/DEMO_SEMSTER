@@ -646,6 +646,27 @@ function advancePreviewProgress(progress: StudyProgress | null): StudyProgress |
   };
 }
 
+let activeSendController: AbortController | null = null;
+let sendInterrupted = false;
+
+/**
+ * Interrupt the in-flight request (Stop button). Silent by design: the
+ * pending bubble disappears, no error is shown, as if nothing happened.
+ */
+export function interruptSending(): void {
+  if (!state.sending) return;
+  sendInterrupted = true;
+  activeSendController?.abort();
+  setState({
+    sending: false,
+    sendError: null,
+    failedRequest: null,
+    messages: state.messages.filter(
+      (message) => !message.id.startsWith("pending-assistant"),
+    ),
+  });
+}
+
 async function sendLiveMessage(message: string, agentChoice: StudyAgentChoice): Promise<void> {
   const sessionKey = state.sessionKey;
   const fileIds = state.selectedFileIds;
@@ -686,11 +707,13 @@ async function sendLiveMessage(message: string, agentChoice: StudyAgentChoice): 
       setState({ activeConversationId: conversationId });
     }
     const agent: StudyAgentId | null = agentChoice === "auto" ? null : agentChoice;
-    const response = await api.sendMessage(conversationId, {
-      message,
-      file_ids: fileIds,
-      agent,
-    });
+    sendInterrupted = false;
+    activeSendController = new AbortController();
+    const response = await api.sendMessage(
+      conversationId,
+      { message, file_ids: fileIds, agent },
+      activeSendController.signal,
+    );
     if (state.sessionKey !== sessionKey) return;
 
     setState({
@@ -714,6 +737,19 @@ async function sendLiveMessage(message: string, agentChoice: StudyAgentChoice): 
     if (artifacts.some(isPendingArtifact)) schedulePoll(initToken);
   } catch (error) {
     if (state.sessionKey !== sessionKey) return;
+    // Interrupted by the student: stay silent, keep their message, no error.
+    if (sendInterrupted || (error instanceof DOMException && error.name === "AbortError")) {
+      sendInterrupted = false;
+      setState({
+        sending: false,
+        sendError: null,
+        failedRequest: null,
+        messages: state.messages.filter(
+          (item) => !item.id.startsWith("pending-assistant"),
+        ),
+      });
+      return;
+    }
     const detail = errorMessage(error, "The message could not be sent to the Study Agent.");
     setState({
       sending: false,

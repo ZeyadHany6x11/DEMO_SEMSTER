@@ -102,7 +102,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       ...init,
       headers,
     });
-  } catch {
+  } catch (error) {
+    // User pressed Stop: propagate the abort silently, never as an error.
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw new StudyApiError("The Study Agent backend could not be reached.", { unreachable: true });
   }
   if (!response.ok) throw await parseError(response);
@@ -267,11 +269,13 @@ export function deleteConversation(conversationId: string): Promise<{ deleted: b
 export function sendMessage(
   conversationId: string,
   input: { message: string; file_ids: string[]; agent?: StudyAgentId | null },
+  signal?: AbortSignal,
 ): Promise<StudyChatResponse> {
   return request<StudyChatResponse>(
     `/conversations/${encodeURIComponent(conversationId)}/messages`,
     {
       method: "POST",
+      signal,
       body: jsonBody({
         message: input.message,
         file_ids: input.file_ids,
@@ -411,3 +415,10 @@ export async function downloadSlides(
 }
 
 export type StudyMessageView = StudyMessage;
+
+/** Stop a video render quietly (no error state is shown to the student). */
+export function cancelArtifactRender(artifactId: string): Promise<unknown> {
+  return request(`/artifacts/${encodeURIComponent(artifactId)}/cancel-render`, {
+    method: "POST",
+  });
+}

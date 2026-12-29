@@ -41,11 +41,23 @@ export function StudyChat({
   onOpenView: (view: StudyView) => void;
 }) {
   const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const nearBottomRef = useRef(true);
+  const lastMessageIdRef = useRef<string | undefined>(undefined);
   const last = messages.at(-1);
   const waitingForFirstReply = sending && last?.role === "user";
   const suggestions = mode === "preview" ? SAMPLE_SUGGESTIONS : LIVE_SUGGESTIONS;
 
+  // Auto-scroll only for a genuinely new message (or while the student is
+  // already at the bottom). Polling updates — e.g. video render progress —
+  // replace the messages array every few seconds and must never yank the
+  // scroll position while the student is reading above.
   useEffect(() => {
+    const lastId = messages.at(-1)?.id;
+    const isNewMessage = lastId !== lastMessageIdRef.current;
+    lastMessageIdRef.current = lastId;
+    if (!isNewMessage && !nearBottomRef.current) return;
+    if (!isNewMessage && !sending) return;
     const target = bottomRef.current;
     if (!target || typeof target.scrollIntoView !== "function") return;
     const reduce =
@@ -100,7 +112,15 @@ export function StudyChat({
         </div>
       ) : null}
 
-      <div className="chat-scroll min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+      <div
+        ref={scrollRef}
+        onScroll={(event) => {
+          const el = event.currentTarget;
+          nearBottomRef.current =
+            el.scrollHeight - el.scrollTop - el.clientHeight < 160;
+        }}
+        className="chat-scroll min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6"
+      >
         <div className="mx-auto w-full max-w-3xl space-y-6">
           {messages.length === 0 ? (
             <div className="flex min-h-[340px] flex-col items-center justify-center py-8 text-center">

@@ -711,8 +711,13 @@ class VideoRenderTests(_TempStoreCase):
         assert done is not None
         self.assertEqual(done["status"], "COMPLETED")
         self.assertEqual(done["metadata"]["render_state"], "completed")
-        self.assertEqual(done["metadata"]["audio_mode"], "silent")
-        self.assertAlmostEqual(done["metadata"]["video"]["duration_seconds"], 60.0, delta=0.1)
+        # Audio-first timeline: empty narration falls back to speaking the
+        # title/bullets, and the rendered length follows the actual audio
+        # (or its timed-silence estimate offline) instead of being padded
+        # or trimmed to the planned 60 seconds.
+        self.assertIn(done["metadata"]["audio_mode"], {"silent", "narrated"})
+        self.assertGreater(done["metadata"]["video"]["duration_seconds"], 0)
+        self.assertLess(done["metadata"]["video"]["duration_seconds"], 60.0)
         self.assertEqual(done["metadata"]["planned_duration_seconds"], 60.0)
         key = store.get_artifact_storage_key(owner, artifact["id"])
         assert key is not None

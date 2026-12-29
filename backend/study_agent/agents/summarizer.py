@@ -127,6 +127,7 @@ def _reduce_notes(
     *,
     history_text: str,
     level: int = 0,
+    stats: dict[str, Any] | None = None,
 ) -> tuple[str, int]:
     """Recursively combine notes until one model call can produce the summary."""
 
@@ -148,7 +149,12 @@ def _reduce_notes(
     calls = 0
     batches = _batch_texts("Notes batch", notes, REDUCE_BATCH_CHARS)
     if level >= MAX_REDUCE_LEVELS or len(batches) >= len(notes):
-        # Safety valve for pathological input: keep one final call within budget.
+        # Safety valve for pathological input: keep one final call within
+        # budget, but never silently drop the tail of the notes.
+        dropped = len(combined) - FINAL_REDUCE_CHARS
+        if stats is not None:
+            stats["truncated"] = True
+            stats["truncated_chars"] = int(stats.get("truncated_chars") or 0) + dropped
         prompt = render_prompt(
             "summarizer",
             message=ctx.message,
@@ -157,7 +163,13 @@ def _reduce_notes(
             history=history_text,
             context=combined[:FINAL_REDUCE_CHARS],
         )
-        return call_model(ctx, prompt), 1
+        summary = call_model(ctx, prompt)
+        return (
+            summary
+            + "\n\n> Note: this document was very long, so part of the "
+            "intermediate notes could not be included in the final summary.",
+            1,
+        )
     for batch_index, batch in enumerate(batches, start=1):
         batch_notes = "\n\n".join(f"### Note {index}\n{text}" for index, text in batch)
         prompt = render_prompt(
@@ -178,6 +190,7 @@ def _reduce_notes(
         reduced,
         history_text=history_text,
         level=level + 1,
+        stats=stats,
     )
     return final, calls + more_calls
 
@@ -227,12 +240,14 @@ def _summarize_file(
         map_notes.append(notes)
         covered_chars += covered
         model_calls += 1
+    reduce_stats: dict[str, Any] = {}
     summary, reduce_calls = _reduce_notes(
         ctx,
         file_name,
         outline_text,
         map_notes,
         history_text=history_text,
+        stats=reduce_stats,
     )
     model_calls += reduce_calls
     return (
@@ -311,5 +326,6 @@ def run(ctx: AgentContext) -> AgentOutput:
             "scope": "whole-document",
             "summary_mode": "map-reduce" if any(item.get("mode") == "map-reduce" for item in stats) else "single-pass",
             "summary_stats": stats,
+            "truncated": any(item.get("truncated") for item in stats),
         },
     )

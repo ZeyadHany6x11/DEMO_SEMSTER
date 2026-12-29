@@ -14,8 +14,8 @@ A signed-in student uploads their own study materials and works with six capabil
 | Summarizer | Full-document revision summary artifact; long documents use map-reduce over every chunk | `backend/study_agent/prompts/summarizer.md`, `summarizer_map.md`, `summarizer_reduce.md` |
 | Quiz | Interactive quiz artifact; objective and short answers are graded deterministically on the backend and attempts are saved | `backend/study_agent/prompts/quiz.md` |
 | Exam | Structured exam paper; objective answers are graded deterministically and open answers are evaluated by the configured Qwen model against the model answer and rubric | `backend/study_agent/prompts/exam.md` |
-| Course finder | Real educational web results, with keyed Tavily/Exa when configured or keyless DuckDuckGo Lite, Wikipedia and OpenAlex otherwise | `backend/study_agent/prompts/course_search.md` |
-| Video lessons | Lesson script and scene plan, then a durable background job renders slide visuals, optional TTS narration and a real MP4 | `backend/study_agent/prompts/video.md` |
+| Course finder | YouTube-first course search, or only the platform the student names (EN/AR); Python planning, filtering, dedupe and ranking over Tavily/Exa when configured, keyless DuckDuckGo fallback | `backend/study_agent/prompts/course_search.md` |
+| Video lessons | Audio-first animated MP4 (30 FPS): synced bullet/diagram reveals, captions, checkpoints, chapters; durable background render job | `backend/study_agent/prompts/video.md` |
 
 Each capability lives in its own Python module in `backend/study_agent/agents/`; shared
 retrieval, LLM, storage, grading, worker and safety logic lives in `backend/study_agent/`.
@@ -69,16 +69,25 @@ model cannot be loaded, retrieval falls back to keyword search and reports
 - Chat and artifacts are grounded in text extracted from the student's selected ready
   files. When there is not enough relevant text, the agent says so instead of inventing
   content.
-- The course finder lists only results that real search providers returned, with
-  provider attribution and exact URLs. Without Tavily/Exa keys it uses keyless DuckDuckGo
-  Lite, Wikipedia and OpenAlex; if every source fails it returns an explicit error.
+- The course finder plans the search in Python (topic, platform, language, free/level),
+  prioritizes YouTube playlists/full courses by default, restricts to the named platform
+  when the student asks for one (e.g. "on Coursera", "على كورسيرا"), and filters/ranks/
+  deduplicates over-fetched results before listing only URLs real providers returned.
+  Tavily/Exa are used when `TAVILY_API_KEY` / `EXA_API_KEY` are set, with automatic
+  fallback to keyless DuckDuckGo on error or empty results; if every source fails it
+  returns an explicit error. Raw study-file content is never sent to search providers.
 - Long summaries use hierarchical map-reduce (map batches of ~12k characters, reduce
   recursively) so the whole document is covered; the artifact metadata records the mode,
   chunk/batch counts and model call count.
-- Video lessons are rendered by a durable background job. The artifact is marked
-  completed only after ffmpeg/ffprobe decodes the stored MP4 successfully. Narration is
-  synthesized with `edge-tts`; if speech synthesis fails the render falls back to silent
-  audio and records `audio_mode: "silent"` or `"partial_narration"` honestly. Rendering
+- Video lessons are audio-first: narration (`edge-tts`, one consistent voice per lesson,
+  cleaned spoken text, sentence pauses, loudness normalization) is synthesized first and
+  its real duration drives each scene, so speech is never cut off or padded with dead
+  silence. Visual states (bullets, steps, flow, equation, code, table, summary,
+  checkpoint countdown/answer reveal) reveal in sync with the narration at 30 FPS with
+  crossfades, burned-in captions, embedded subtitles and chapter markers; checkpoint and
+  caption data are also stored in artifact metadata for the player. The artifact is marked
+  completed only after ffmpeg decodes the stored MP4 successfully; if speech synthesis
+  fails the render records `audio_mode` honestly instead of pretending. Rendering
   failures are persisted and shown with the actual error.
 - Background ingestion and video jobs are persisted in SQLite (with a private artifact
   storage path) and recovered safely when the backend restarts.

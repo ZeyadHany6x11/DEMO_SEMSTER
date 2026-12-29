@@ -1,20 +1,19 @@
-"""LangGraph orchestration for the Study Agent.
+"""Plain-Python orchestration for the Study Agent.
 
-The graph routes a request to exactly one capability module under ``agents/``.
-Shared retrieval, model access, prompts, and persistence stay outside the graph.
-If LangGraph is unavailable in the current environment, the same routing runs
-sequentially with identical results.
+Routing is one deterministic dispatch to exactly one capability module
+under ``agents/``. No graph framework: a single call means a failure can
+never re-run an agent (duplicate model cost / side effects), and the whole
+flow stays readable in one file.
 """
 
 from __future__ import annotations
 
-from functools import lru_cache
 from typing import Any
 
 from . import retrieval
 from .agents import course_search, exam, quiz, summarizer, tutor, video
 from .agents.base import AgentContext, AgentOutput
-from .agents.routing import AGENT_IDS, classify_intent, needs_file
+from .agents.routing import classify_intent, needs_file
 from .llm import try_get_study_llm
 from . import store
 
@@ -41,53 +40,11 @@ def resolve_intent(message: str, *, has_files: bool, agent_hint: str | None = No
     return classify_intent(message, has_files=has_files)
 
 
-def _run_graph(ctx: AgentContext, intent: str) -> AgentOutput:
-    graph = _compiled_graph()
-    result = graph.invoke({"ctx": ctx, "intent": intent})
-    output = result.get("output")
-    if not isinstance(output, AgentOutput):
-        raise RuntimeError("The Study Agent graph returned no output.")
-    return output
+def _dispatch(ctx: AgentContext, intent: str) -> AgentOutput:
+    """Run exactly one agent, exactly once."""
 
-
-def _run_sequential(ctx: AgentContext, intent: str) -> AgentOutput:
     runner = AGENT_RUNNERS.get(intent, tutor.run)
     return runner(ctx)
-
-
-@lru_cache(maxsize=1)
-def _compiled_graph() -> Any:
-    from typing import TypedDict
-
-    from langgraph.graph import END, START, StateGraph
-
-    class StudyState(TypedDict, total=False):
-        ctx: AgentContext
-        intent: str
-        output: AgentOutput
-
-    def route_node(state: StudyState) -> dict[str, Any]:
-        return {"intent": state.get("intent", "tutor")}
-
-    def make_agent_node(agent_id: str) -> Any:
-        def node(state: StudyState) -> dict[str, Any]:
-            return {"output": AGENT_RUNNERS[agent_id](state["ctx"])}
-
-        return node
-
-    builder = StateGraph(StudyState)
-    builder.add_node("route", route_node)
-    builder.add_edge(START, "route")
-    for agent_id in AGENT_IDS:
-        builder.add_node(agent_id, make_agent_node(agent_id))
-    builder.add_conditional_edges(
-        "route",
-        lambda state: state.get("intent", "tutor"),
-        {agent_id: agent_id for agent_id in AGENT_IDS},
-    )
-    for agent_id in AGENT_IDS:
-        builder.add_edge(agent_id, END)
-    return builder.compile()
 
 
 def run_study_agent(
@@ -120,7 +77,13 @@ def run_study_agent(
             tool_status="error",
         )
 
-    retrieved = retrieval.search(owner_id, message, resolved_ids, top_k=8) if resolved_ids else []
+    if not resolved_ids:
+        retrieved = []
+    elif intent in {"quiz", "exam"}:
+        # Whole-document coverage, not just the top-ranked topic cluster.
+        retrieved = retrieval.coverage_search(owner_id, message, resolved_ids, top_k=8)
+    else:
+        retrieved = retrieval.search(owner_id, message, resolved_ids, top_k=8)
     ctx = AgentContext(
         owner_id=owner_id,
         message=message,
@@ -132,17 +95,12 @@ def run_study_agent(
     )
 
     try:
-        return _run_graph(ctx, intent)
-    except Exception:
-        # LangGraph is bundled in rag_vendor; if it cannot load we still route
-        # deterministically through the same agent modules.
-        try:
-            return _run_sequential(ctx, intent)
-        except Exception as exc:  # pragma: no cover - defensive boundary
-            return AgentOutput(
-                agent=intent,
-                content=f"The Study Agent could not complete this request: {type(exc).__name__}.",
-                tool_label="Request failed",
-                tool_status="error",
-                error=str(exc),
-            )
+        return _dispatch(ctx, intent)
+    except Exception as exc:  # defensive boundary: report, never re-run
+        return AgentOutput(
+            agent=intent,
+            content=f"The Study Agent could not complete this request: {type(exc).__name__}.",
+            tool_label="Request failed",
+            tool_status="error",
+            error=str(exc),
+        )

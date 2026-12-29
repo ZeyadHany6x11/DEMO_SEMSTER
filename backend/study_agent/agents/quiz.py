@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
+import re
+
+from ..grading import normalize_answer_text, resolve_answer_index
 from ..prompts import render_prompt
 from .base import (
     AgentContext,
@@ -19,7 +22,35 @@ from .base import (
 from .routing import parse_count
 
 AGENT_ID = "quiz"
+MAX_QUESTIONS = 8  # matches prompts/quiz.md; one cap everywhere
 _ALLOWED_TYPES = {"multiple_choice", "true_false", "short_answer", "fill_blank"}
+
+
+_NUMBER_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+    "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+    "واحد": 1, "اثنين": 2, "اثنان": 2, "ثلاثة": 3, "ثلاث": 3, "أربعة": 4,
+    "اربعة": 4, "أربع": 4, "خمسة": 5, "خمس": 5, "ستة": 6, "ست": 6,
+    "سبعة": 7, "سبع": 7, "ثمانية": 8, "ثماني": 8, "تسعة": 9, "تسع": 9, "عشرة": 10, "عشر": 10,
+}
+_DIGIT_TRANSLATION = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+
+
+def requested_count(message: str, default: int = 4) -> int:
+    """Question count from digits (incl. Arabic-Indic) or number words."""
+
+    text = str(message or "").translate(_DIGIT_TRANSLATION)
+    count = parse_count(text, default=0)
+    if not count:
+        words = "|".join(sorted(_NUMBER_WORDS, key=len, reverse=True))
+        match = re.search(
+            rf"\b({words})\s+(?:questions?|mcqs?|items?|أسئلة|اسئلة|سؤال)\b",
+            text,
+            re.IGNORECASE,
+        )
+        if match:
+            count = _NUMBER_WORDS[match.group(1).casefold()]
+    return max(1, min(MAX_QUESTIONS, count or default))
 
 
 def _normalize_question(raw: Any, index: int) -> dict[str, Any] | None:
@@ -31,24 +62,43 @@ def _normalize_question(raw: Any, index: int) -> dict[str, Any] | None:
     question_type = str(raw.get("type") or "multiple_choice").strip().lower()
     if question_type not in _ALLOWED_TYPES:
         question_type = "multiple_choice"
-    raw_options = raw.get("options")
-    options = [str(option).strip() for option in raw_options if str(option).strip()] if isinstance(raw_options, list) else []
-    answer_index: Any = raw.get("answer_index")
-    if question_type == "true_false" and len(options) != 2:
-        options = ["True", "False"]
+    raw_options = raw.get("options") if isinstance(raw.get("options"), list) else []
+    answer = str(raw.get("answer") or "").strip()
+    options: list[str] = []
+    answer_index: Any = None
     if question_type in {"multiple_choice", "true_false"}:
-        if not isinstance(answer_index, int) or not (0 <= answer_index < len(options)):
-            answer = str(raw.get("answer") or "").strip()
-            if answer and answer in options:
-                answer_index = options.index(answer)
-            else:
-                return None
-    else:
-        options = []
-        if not isinstance(answer_index, (str, int)) or not str(answer_index).strip():
-            answer_index = str(raw.get("answer") or "").strip()
-        if not str(answer_index).strip():
+        seen: set[str] = set()
+        for option in raw_options:
+            text = str(option).strip()
+            key = normalize_answer_text(text)
+            if text and key not in seen:
+                seen.add(key)
+                options.append(text)
+        original = resolve_answer_index(
+            [str(option) for option in raw_options], raw.get("answer_index"), answer
+        )
+        if original is not None:
+            answer = str(raw_options[original]).strip()
+        if question_type == "true_false":
+            options = ["True", "False"]
+        answer_index = resolve_answer_index(options, None, answer)
+        if answer_index is None and question_type == "true_false" \
+                and isinstance(raw.get("answer_index"), int) \
+                and not isinstance(raw.get("answer_index"), bool) \
+                and raw["answer_index"] in (0, 1):
+            answer_index = raw["answer_index"]
+        if len(options) < 2 or answer_index is None:
             return None
+    else:
+        expected = answer or (
+            raw.get("answer_index") if isinstance(raw.get("answer_index"), str) else ""
+        )
+        answer_index = str(expected or "").strip()
+        if not answer_index:
+            return None
+    difficulty = str(raw.get("difficulty") or "medium").strip().lower()
+    if difficulty not in {"easy", "medium", "hard"}:
+        difficulty = "medium"
     return {
         "id": str(raw.get("id") or f"q{index}"),
         "type": question_type,
@@ -57,7 +107,7 @@ def _normalize_question(raw: Any, index: int) -> dict[str, Any] | None:
         "answer_index": answer_index,
         "explanation": str(raw.get("explanation") or "").strip(),
         "topic": str(raw.get("topic") or "").strip(),
-        "difficulty": str(raw.get("difficulty") or "medium").strip().lower(),
+        "difficulty": difficulty,
     }
 
 
@@ -76,7 +126,7 @@ def run(ctx: AgentContext) -> AgentOutput:
             tool_status="error",
         )
 
-    count = parse_count(ctx.message, default=4)
+    count = requested_count(ctx.message, default=4)
     file_names = ", ".join(str(file.get("name")) for file in ctx.files)
     prompt = render_prompt(
         "quiz",
@@ -98,11 +148,21 @@ def run(ctx: AgentContext) -> AgentOutput:
             tool_label="Prepared a quiz",
         )
 
-    questions = [
-        normalized
-        for index, raw in enumerate(data["questions"][:8], start=1)
-        if (normalized := _normalize_question(raw, index)) is not None
-    ]
+    questions: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for index, raw in enumerate(data["questions"][:MAX_QUESTIONS], start=1):
+        normalized = _normalize_question(raw, index)
+        if normalized is None:
+            continue
+        if normalized["id"] in seen_ids:
+            suffix = index
+            while f"q{suffix}" in seen_ids:
+                suffix += 1
+            normalized["id"] = f"q{suffix}"
+        seen_ids.add(normalized["id"])
+        questions.append(normalized)
+        if len(questions) >= count:
+            break
     if not questions:
         return AgentOutput(
             agent=AGENT_ID,

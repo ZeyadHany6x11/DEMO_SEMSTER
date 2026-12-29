@@ -8,6 +8,9 @@ the exact same configured endpoint/model/key, nothing else.
 from __future__ import annotations
 
 import json
+import random
+import re
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -26,6 +29,18 @@ class _HttpResponse:
     content: str
 
 
+def _retry_delay(attempt: int, retry_after: str | None) -> float:
+    """Exponential backoff with jitter, honoring a numeric Retry-After."""
+
+    delay = 1.5 * (2**attempt)
+    if retry_after:
+        try:
+            delay = max(delay, float(retry_after))
+        except ValueError:
+            pass
+    return min(delay, 30.0) + random.uniform(0, 0.5)
+
+
 class _HttpQwenChat:
     """Minimal OpenAI-compatible chat transport to the configured endpoint only."""
 
@@ -33,7 +48,7 @@ class _HttpQwenChat:
         self.timeout = timeout
         self.max_retries = max_retries
 
-    def invoke(self, messages: list[Any]) -> _HttpResponse:
+    def invoke(self, messages: list[Any], *, temperature: float = 0.2, max_tokens: int = 4096) -> _HttpResponse:
         key = api_key()
         if not key:
             raise StudyModelUnavailable(
@@ -60,7 +75,8 @@ class _HttpQwenChat:
         payload = {
             "model": QWEN_MODEL,
             "messages": payload_messages,
-            "temperature": 0.2,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
         }
         request = urllib.request.Request(
             f"{QWEN_BASE_URL.rstrip('/')}/chat/completions",
@@ -91,9 +107,13 @@ class _HttpQwenChat:
                 raw = exc.read().decode("utf-8", errors="replace")
                 summary = redact(raw or str(exc))
                 if exc.code == 429:
-                    raise StudyModelUnavailable(
+                    last_error = StudyModelUnavailable(
                         f"The model provider rate-limited this request: {summary}"
-                    ) from exc
+                    )
+                    if attempt < self.max_retries:
+                        time.sleep(_retry_delay(attempt, exc.headers.get("Retry-After")))
+                        continue
+                    raise last_error from exc
                 if exc.code in {401, 403}:
                     raise StudyModelUnavailable(
                         "The model provider rejected the configured API credentials."
@@ -106,9 +126,7 @@ class _HttpQwenChat:
                     f"The model provider could not complete the request: {redact(str(exc))}"
                 )
             if attempt < self.max_retries:
-                import time
-
-                time.sleep(1.5 * (attempt + 1))
+                time.sleep(_retry_delay(attempt, None))
         raise last_error or StudyModelUnavailable("The model provider could not complete the request.")
 
 
@@ -144,25 +162,58 @@ def try_get_study_llm() -> Any | None:
         return None
 
 
-def invoke_text(llm: Any | None, system: str, user: str) -> str:
-    """Invoke the chat model and return plain text."""
+_JSON_REQUEST = re.compile(
+    r"return (?:one|a) json object|json object only|one json object and nothing else",
+    re.IGNORECASE,
+)
 
-    if llm is None:
-        raise StudyModelUnavailable(
-            "The Study Assistant model is not configured. Add the existing provider key to the backend .env."
-        )
+
+def parse_json_object(text: str) -> dict[str, Any] | None:
+    """Extract the first JSON object from a model response, if any."""
+
+    stripped = text.strip()
+    if stripped.startswith("```"):
+        stripped = re.sub(r"^```(?:json)?\s*", "", stripped)
+        stripped = re.sub(r"\s*```$", "", stripped)
+    decoder = json.JSONDecoder()
+    for index, char in enumerate(stripped):
+        if char != "{":
+            continue
+        try:
+            value, _ = decoder.raw_decode(stripped[index:])
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, dict):
+            return value
+    return None
+
+
+def _is_json_object(text: str) -> bool:
+    parsed = parse_json_object(text)
+    return bool(parsed)
+
+
+def _invoke_once(llm: Any, system: str, user: str, temperature: float, max_tokens: int) -> str:
     if isinstance(llm, _HttpQwenChat):
-        # Direct stdlib transport: no LangChain dependency is required when the
-        # vendored bundle is absent. Same endpoint, same model, same key.
-        messages: list[Any] = [
-            {"role": "system", "content": system},
-            {"role": "user", "content": user},
-        ]
-        response = llm.invoke(messages)
+        response = llm.invoke(
+            [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
     else:
         from langchain_core.messages import HumanMessage, SystemMessage
 
-        response = llm.invoke([SystemMessage(content=system), HumanMessage(content=user)])
+        runnable = llm
+        bind = getattr(llm, "bind", None)
+        if callable(bind):
+            try:
+                runnable = bind(temperature=temperature, max_tokens=max_tokens)
+            except Exception:
+                runnable = llm
+        response = runnable.invoke([SystemMessage(content=system), HumanMessage(content=user)])
     content = getattr(response, "content", response)
     if isinstance(content, list):
         parts: list[str] = []
@@ -172,7 +223,45 @@ def invoke_text(llm: Any | None, system: str, user: str) -> str:
             elif isinstance(item, dict) and isinstance(item.get("text"), str):
                 parts.append(item["text"])
         content = "".join(parts)
-    text = str(content).strip()
+    return str(content).strip()
+
+
+def invoke_text(
+    llm: Any | None,
+    system: str,
+    user: str,
+    *,
+    temperature: float | None = None,
+    max_tokens: int | None = None,
+) -> str:
+    """Invoke the chat model and return plain text.
+
+    Structured (JSON) prompts get a lower temperature, a larger token
+    budget, and exactly one repair retry when the reply is not a valid
+    JSON object. Free-text prompts are returned untouched.
+    """
+
+    if llm is None:
+        raise StudyModelUnavailable(
+            "The Study Assistant model is not configured. Add the existing provider key to the backend .env."
+        )
+    structured = bool(_JSON_REQUEST.search(user)) and "no json" not in user.casefold()
+    if temperature is None:
+        temperature = 0.1 if structured else 0.3
+    if max_tokens is None:
+        max_tokens = 6000 if structured else 4096
+    text = _invoke_once(llm, system, user, temperature, max_tokens)
+    if structured and text and not _is_json_object(text):
+        repair = (
+            f"{user}\n\nYour previous reply was not a valid JSON object:\n"
+            f"{text[:6000]}\n\nReply again with ONE valid JSON object only, "
+            "matching the requested shape exactly. No Markdown fence, no prose."
+        )
+        repaired = _invoke_once(llm, system, repair, 0.0, max_tokens)
+        if _is_json_object(repaired):
+            text = repaired
+        # Otherwise keep the original: tutor Markdown fallback still works,
+        # and quiz/exam report their existing structured error.
     if not text:
         raise StudyModelUnavailable("The model returned an empty response. Please retry.")
     return text

@@ -66,7 +66,15 @@ class _HTMLText(HTMLParser):
 
 
 def _read_text(path: Path) -> str:
-    return path.read_text(encoding="utf-8", errors="replace")
+    """Decode text files, including legacy Arabic (Windows-1256) files."""
+
+    raw = path.read_bytes()
+    for encoding in ("utf-8-sig", "cp1256"):
+        try:
+            return raw.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("utf-8", errors="replace")
 
 
 def _extract_pdf(path: Path) -> list[ExtractedPage]:
@@ -86,11 +94,12 @@ def _extract_pdf(path: Path) -> list[ExtractedPage]:
         from pypdf import PdfReader  # type: ignore[import-not-found]
 
         reader = PdfReader(str(path))
-        return [
-            ExtractedPage(text=(page.extract_text() or "").strip(), page_number=index + 1)
-            for index, page in enumerate(reader.pages)
-            if (page.extract_text() or "").strip()
-        ]
+        pages = []
+        for index, page in enumerate(reader.pages):
+            text = (page.extract_text() or "").strip()
+            if text:
+                pages.append(ExtractedPage(text=text, page_number=index + 1))
+        return pages
     except ImportError as exc:
         raise UnsupportedFormat(
             "PDF parsing requires PyMuPDF (fitz) or pypdf in the backend environment."
@@ -190,7 +199,14 @@ def _extract_json(path: Path) -> list[ExtractedPage]:
 def extract_pages(path: Path, filename: str) -> list[ExtractedPage]:
     suffix = Path(filename).suffix.lower()
     if suffix == ".pdf":
-        return _extract_pdf(path)
+        pages = _extract_pdf(path)
+        if not pages:
+            raise UnsupportedFormat(
+                "No extractable text was found in this PDF. It looks scanned or "
+                "image-only, and OCR is not configured. Upload a text-based PDF, "
+                "DOCX, PPTX, or text file instead."
+            )
+        return pages
     if suffix == ".docx":
         return _extract_docx(path)
     if suffix == ".pptx":
@@ -222,24 +238,67 @@ def _split_blocks(text: str) -> list[str]:
     return blocks or ([text.strip()] if text.strip() else [])
 
 
+def _hard_split(text: str, max_chars: int, overlap: int) -> list[str]:
+    """Split an oversize unit at word boundaries, then by characters.
+
+    Guarantees every piece fits ``max_chars`` even for a 10k-character
+    token with no spaces or punctuation, with a small overlap so context
+    is not lost at the seam.
+    """
+
+    if len(text) <= max_chars:
+        return [text]
+    overlap = max(0, min(overlap, max_chars // 4))
+    pieces: list[str] = []
+    start = 0
+    while start < len(text):
+        end = min(len(text), start + max_chars)
+        if end < len(text):
+            boundary = text.rfind(" ", start + max_chars // 2, end)
+            if boundary > start:
+                end = boundary
+        piece = text[start:end].strip()
+        if piece:
+            pieces.append(piece)
+        if end >= len(text):
+            break
+        start = max(end - overlap, start + 1)
+        # Snap the overlap start to a word boundary when possible.
+        space = text.find(" ", start, end)
+        if space != -1:
+            start = space + 1
+    return pieces
+
+
 def _split_long_block(block: str, max_chars: int) -> list[str]:
     if len(block) <= max_chars:
         return [block]
-    sentences = re.split(r"(?<=[.!?؟])\s+|\n+", block)
+    # Keep line structure (headings, lists, code) instead of flattening the
+    # block into one paragraph; only over-long lines are sentence-split.
+    units: list[str] = []
+    for line in block.splitlines():
+        line = line.rstrip()
+        if not line.strip():
+            continue
+        if len(line) <= max_chars:
+            units.append(line)
+            continue
+        for sentence in re.split(r"(?<=[.!?؟])\s+", line):
+            sentence = sentence.strip()
+            if sentence:
+                units.extend(_hard_split(sentence, max_chars, overlap=160))
     pieces: list[str] = []
     current = ""
-    for sentence in sentences:
-        sentence = sentence.strip()
-        if not sentence:
-            continue
-        if len(current) + len(sentence) + 1 > max_chars and current:
+    for unit in units:
+        candidate = f"{current}\n{unit}" if current else unit
+        if len(candidate) > max_chars and current:
             pieces.append(current.strip())
-            current = sentence
+            current = unit
         else:
-            current = f"{current} {sentence}".strip()
-    if current:
+            current = candidate
+    if current.strip():
         pieces.append(current.strip())
-    return pieces
+    return pieces or _hard_split(block, max_chars, overlap=160)
 
 
 def chunk_pages(pages: list[ExtractedPage], max_chars: int = 1400, overlap: int = 160) -> list[Chunk]:
@@ -277,6 +336,11 @@ def chunk_pages(pages: list[ExtractedPage], max_chars: int = 1400, overlap: int 
                     )
                 )
                 tail = current[-overlap:] if overlap and len(current) > overlap else ""
+                if tail and " " in tail:
+                    tail = tail.split(" ", 1)[1]  # start at a word boundary
+                # The overlap must never push the chunk past max_chars.
+                room = max_chars - len(piece) - 2
+                tail = tail[-room:] if room > 0 else ""
                 current = f"{tail}\n\n{piece}".strip() if tail else piece
             else:
                 current = candidate

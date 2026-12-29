@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from .. import retrieval
 from ..prompts import render_prompt
-from ..video_render import normalize_scene_timeline
+from ..video_render import clamp_duration_minutes, normalize_scene_timeline
 from .base import (
     AgentContext,
     AgentOutput,
@@ -21,6 +22,67 @@ from .routing import parse_duration_minutes
 AGENT_ID = "video"
 
 
+_VISUAL_KINDS = {"bullets", "steps", "flow", "equation", "code", "table", "summary", "checkpoint", "title"}
+
+
+def _text_list(value: Any, limit: int = 12) -> list[str]:
+    if isinstance(value, list):
+        return [str(item).strip() for item in value if str(item).strip()][:limit]
+    if isinstance(value, str) and value.strip():
+        return [value.strip()]
+    return []
+
+
+def _normalize_checkpoint(raw: Any) -> dict[str, Any] | None:
+    if not isinstance(raw, dict):
+        return None
+    question = str(raw.get("question") or "").strip()
+    if not question:
+        return None
+    try:
+        pause = float(raw.get("pause_seconds") or 4)
+    except (TypeError, ValueError):
+        pause = 4.0
+    return {
+        "question": question,
+        "options": _text_list(raw.get("options"), 6),
+        "answer": str(raw.get("answer") or "").strip(),
+        "explanation": str(raw.get("explanation") or "").strip(),
+        "pause_seconds": max(2.5, min(10.0, pause)),
+    }
+
+
+def _normalize_visual(raw: dict[str, Any]) -> dict[str, Any]:
+    """Structured, renderable visual data (dynamic, from the model plan)."""
+
+    visual = raw.get("visual") if isinstance(raw.get("visual"), dict) else {}
+    kind = str(raw.get("kind") or raw.get("visual_type") or visual.get("type") or "").strip().lower()
+    if isinstance(raw.get("visual"), str) and ("->" in raw["visual"] or "→" in raw["visual"]):
+        kind = "flow"
+    data: dict[str, Any] = {"type": kind if kind in _VISUAL_KINDS else "bullets"}
+    for key in ("items", "steps", "points"):
+        items = _text_list(visual.get(key) or raw.get(key))
+        if items:
+            data["items"] = items
+            break
+    if "items" not in data and isinstance(raw.get("visual"), str) and kind == "flow":
+        data["items"] = [part.strip() for part in re.split(r"->|→", raw["visual"]) if part.strip()][:8]
+    if visual.get("equation") or raw.get("equation"):
+        data["equation"] = str(visual.get("equation") or raw.get("equation")).strip()
+        data["type"] = "equation"
+    if visual.get("code") or raw.get("code"):
+        data["code"] = str(visual.get("code") or raw.get("code"))
+        data["type"] = "code"
+    rows = visual.get("rows") or raw.get("rows")
+    if isinstance(rows, list) and rows:
+        data["rows"] = [
+            [str(cell).strip() for cell in row] if isinstance(row, list) else [str(row).strip()]
+            for row in rows[:12]
+        ]
+        data["type"] = "table"
+    return data
+
+
 def _normalize_scenes(raw_scenes: Any) -> list[dict[str, Any]]:
     scenes: list[dict[str, Any]] = []
     if not isinstance(raw_scenes, list):
@@ -28,26 +90,27 @@ def _normalize_scenes(raw_scenes: Any) -> list[dict[str, Any]]:
     for index, raw in enumerate(raw_scenes[:20], start=1):
         if not isinstance(raw, dict):
             continue
-        narration = str(raw.get("narration") or "").strip()
+        narration = str(raw.get("spoken_text") or raw.get("narration") or "").strip()
         title = str(raw.get("title") or f"Scene {index}").strip()
-        if not narration and not title:
+        checkpoint = _normalize_checkpoint(raw.get("checkpoint"))
+        if not narration and not title and not checkpoint:
             continue
-        try:
-            start = float(raw.get("start_seconds") or 0)
-            end = float(raw.get("end_seconds") or 0)
-        except (TypeError, ValueError):
-            start, end = 0.0, 0.0
-        raw_text = raw.get("on_screen_text")
-        on_screen = [str(item).strip() for item in raw_text if str(item).strip()] if isinstance(raw_text, list) else []
+        on_screen = _text_list(raw.get("on_screen_text") or raw.get("bullets"), 8)
+        visual_data = _normalize_visual(raw)
+        if checkpoint:
+            visual_data["type"] = "checkpoint"
+        if not on_screen and visual_data.get("items"):
+            on_screen = visual_data["items"][:8]
         scenes.append(
             {
                 "index": index,
                 "title": title,
-                "start_seconds": max(0, int(start)),
-                "end_seconds": max(0, int(end)),
+                "kind": visual_data["type"],
                 "narration": narration,
-                "on_screen_text": on_screen[:8],
-                "visual": str(raw.get("visual") or "").strip(),
+                "spoken_text": narration,
+                "on_screen_text": on_screen,
+                "visual": visual_data,
+                "checkpoint": checkpoint,
             }
         )
     return scenes
@@ -75,7 +138,7 @@ def run(ctx: AgentContext) -> AgentOutput:
             error="No ready files selected.",
         )
 
-    duration = parse_duration_minutes(ctx.message, default=7)
+    duration = clamp_duration_minutes(parse_duration_minutes(ctx.message, default=7))
     material_parts: list[str] = []
     references: list[retrieval.RetrievedChunk] = []
     for file in ready_files:
@@ -94,9 +157,17 @@ def run(ctx: AgentContext) -> AgentOutput:
         )
 
     file_names = ", ".join(str(file.get("name")) for file in ready_files)
+    scene_budget = max(4, min(16, round(duration * 1.6)))
+    word_budget = duration * 120
     prompt = render_prompt(
         "video",
-        message=f"{ctx.message}\nRequested duration: {duration} minutes",
+        message=(
+            f"{ctx.message}\nRequested duration: {duration} minutes. "
+            f"Plan about {scene_budget} scenes (including 1-2 checkpoint scenes) and about "
+            f"{word_budget} spoken words in total (roughly {word_budget // scene_budget} words "
+            "per scene). The renderer times visuals from the actual narration audio, so the "
+            "word budget is what controls the final duration."
+        ),
         file_names=file_names,
         context=material,
     )
@@ -125,14 +196,14 @@ def run(ctx: AgentContext) -> AgentOutput:
         )
 
     title = str(data.get("title") or f"Video lesson — {ready_files[0].get('name')}").strip()
-    try:
-        planned_duration = int(data.get("duration_minutes") or duration)
-    except (TypeError, ValueError):
+    # The student's requested duration wins; the model's number is advisory
+    # and always clamped to the supported range.
+    planned_duration = clamp_duration_minutes(data.get("duration_minutes") or duration)
+    if abs(planned_duration - duration) > 2:
         planned_duration = duration
     objectives = data.get("learning_objectives")
     if not isinstance(objectives, list):
         objectives = []
-    planned_duration = max(1, planned_duration)
     scenes = normalize_scene_timeline(scenes, planned_duration * 60.0)
     metadata = {
         "title": title,
@@ -145,10 +216,21 @@ def run(ctx: AgentContext) -> AgentOutput:
         "file_names": [str(file.get("name")) for file in ready_files],
         "note": "Lesson script ready. A background job is queued to render the narrated MP4; the lesson is complete only after the rendered video is stored.",
     }
-    outline = "\n".join(
-        f"{scene['index']}. **{scene['title']}** ({scene['start_seconds']}s–{scene['end_seconds']}s) — {scene['visual'] or scene['narration'][:100]}"
-        for scene in scenes
-    )
+    def _outline_line(scene: dict[str, Any]) -> str:
+        kind = scene.get("kind") or "bullets"
+        detail = ""
+        if kind == "checkpoint" and scene.get("checkpoint"):
+            detail = f"Checkpoint: {scene['checkpoint'].get('question', '')}"
+        elif scene.get("on_screen_text"):
+            detail = "; ".join(scene["on_screen_text"][:3])
+        else:
+            detail = scene["narration"][:100]
+        return (
+            f"{scene['index']}. **{scene['title']}** "
+            f"(~{int(scene['start_seconds'])}s–{int(scene['end_seconds'])}s, {kind}) — {detail}"
+        )
+
+    outline = "\n".join(_outline_line(scene) for scene in scenes)
     content = (
         f"I prepared a **{planned_duration}-minute lesson plan** for {file_names}: **{title}**.\n\n"
         f"{outline}\n\n"

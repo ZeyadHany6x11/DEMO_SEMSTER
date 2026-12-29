@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from ..prompts import render_prompt
@@ -27,6 +28,19 @@ def _clean_text(value: Any, limit: int = 2000) -> str:
     return " ".join(str(value or "").split())[:limit]
 
 
+def _clean_body(value: Any, limit: int = 1600) -> str:
+    """Step body with line breaks/code indentation preserved.
+
+    Collapsing whitespace (as _clean_text does) destroys code blocks,
+    lists, and multi-line equations inside a step.
+    """
+
+    text = str(value or "").replace("\r\n", "\n").replace("\r", "\n")
+    lines = [line.rstrip() for line in text.split("\n")]
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip("\n")
+    return text.strip()[:limit].rstrip()
+
+
 def _normalize_steps(raw_steps: Any) -> list[dict[str, Any]]:
     if not isinstance(raw_steps, list):
         return []
@@ -37,7 +51,7 @@ def _normalize_steps(raw_steps: Any) -> list[dict[str, Any]]:
         if not isinstance(raw, dict):
             continue
         title = _clean_text(raw.get("title"), 160)
-        body = _clean_text(raw.get("body"), 900)
+        body = _clean_body(raw.get("body"))
         if not title or not body:
             continue
         steps.append({"index": len(steps) + 1, "title": title, "body": body})

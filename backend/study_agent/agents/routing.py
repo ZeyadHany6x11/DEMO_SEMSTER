@@ -12,6 +12,26 @@ import re
 AGENT_IDS = ("tutor", "summarizer", "quiz", "exam", "course_search", "video")
 FILE_REQUIRED = {"summarizer", "quiz", "exam", "video"}
 
+_PLATFORMS = (
+    r"youtube|you tube|coursera|udemy|edx|khan academy|udacity|skillshare|"
+    r"linkedin learning|mit ocw|opencourseware|freecodecamp|"
+    r"يوتيوب|اليوتيوب|كورسيرا|يوديمي|إدكس|ادكس|أكاديمية خان|اكاديمية خان|يوداسيتي"
+)
+_SEARCH_VERBS = r"find|search|look for|show me|recommend|suggest|ابحث|دور|هات|رشح"
+_COURSE_WORDS = (
+    r"courses?|tutorials?|videos?|lessons?|playlists?|resources?|materials?|"
+    r"دورات|دورة|كورسات|كورس|فيديوهات|شرح|مصادر|محاضرات"
+)
+# Strong search intent wins over video *generation*: "find a YouTube video
+# course" / "دورات على اليوتيوب" is a search, "make a video lesson" is not.
+_COURSE_SEARCH_STRONG = re.compile(
+    rf"\b(?:{_SEARCH_VERBS})\b[^.?!]{{0,60}}(?:{_COURSE_WORDS}|{_PLATFORMS})"
+    rf"|(?:{_PLATFORMS})[^.?!]{{0,40}}(?:{_COURSE_WORDS})"
+    rf"|(?:{_COURSE_WORDS})[^.?!]{{0,30}}(?:على|من|on|from)\s+(?:{_PLATFORMS})"
+    rf"|(?:ابحث|دور|هات)[^.?!]{{0,40}}(?:{_COURSE_WORDS}|{_PLATFORMS})",
+    re.IGNORECASE,
+)
+
 _PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("video", re.compile(
         r"\b(video|animation|animated lesson|video lesson|make a lesson|render)\b|فيديو|فديو|أنيميشن|انيميشن",
@@ -26,7 +46,10 @@ _PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         re.IGNORECASE,
     )),
     ("course_search", re.compile(
-        r"\b(similar courses?|find (me )?(a |some )?courses?|course recommendations?|online courses?|web search|search the web|related courses?)\b|دورات مشابهة|دورة مشابهة|كورسات|ابحث عن دورة",
+        r"\b(similar courses?|find (me )?(a |some )?courses?|course recommendations?|online courses?|"
+        r"web search|search the web|related courses?|tutorials? (for|about|on)|resources? (for|about)|"
+        r"youtube (videos?|tutorials?|courses?|playlists?)|videos? (about|on) .{0,40}youtube)\b"
+        r"|دورات مشابهة|دورة مشابهة|دورات|كورسات|ابحث عن دورة|شرح على اليوتيوب|فيديوهات شرح|مصادر تعلم",
         re.IGNORECASE,
     )),
     ("summarizer", re.compile(
@@ -38,6 +61,8 @@ _PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 
 def classify_intent(message: str, *, has_files: bool = False) -> str:
     text = (message or "").strip()
+    if _COURSE_SEARCH_STRONG.search(text):
+        return "course_search"
     for intent, pattern in _PATTERNS:
         if pattern.search(text):
             # "explain ... in a video" intentionally routes to video.

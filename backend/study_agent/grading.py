@@ -14,9 +14,8 @@ import json
 import re
 from typing import Any
 
-from .agents.base import parse_json_object
 from .config import redact
-from .llm import StudyModelUnavailable, get_study_llm, invoke_text
+from .llm import StudyModelUnavailable, get_study_llm, invoke_text, parse_json_object
 
 
 class EvaluationError(RuntimeError):
@@ -50,30 +49,108 @@ def _num(value: float) -> int | float:
     rounded = round(float(value), 2)
     return int(rounded) if rounded.is_integer() else rounded
 
+_LETTER_INDEX = {
+    "a": 0, "b": 1, "c": 2, "d": 3, "e": 4, "f": 5,
+    "\u0623": 0, "\u0627": 0, "\u0628": 1, "\u062c": 2, "\u062f": 3, "\u0647": 4,
+}
+_TRUE_WORDS = {"true", "t", "yes", "\u0635\u062d", "\u0635\u062d\u064a\u062d", "\u0646\u0639\u0645"}
+_FALSE_WORDS = {"false", "f", "no", "\u062e\u0637\u0623", "\u062e\u0637\u0627", "\u0644\u0627"}
 
-def _option_text(question: dict[str, Any], index: Any) -> str:
-    options = question.get("options")
-    if isinstance(options, list) and _is_int(index) and 0 <= index < len(options):
-        return str(options[index])
-    return ""
+
+def _index_from_value(options: list[str], value: Any) -> int | None:
+    """Resolve one answer value (index, letter, or option text) to an index."""
+
+    if value is None or isinstance(value, bool):
+        return None
+    if _is_int(value):
+        return value if 0 <= value < len(options) else None
+    if isinstance(value, float) and value.is_integer():
+        index = int(value)
+        return index if 0 <= index < len(options) else None
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if not text:
+        return None
+    # Exact option text wins over letter interpretation: with options
+    # ["B", "A"], the answer "B" means the first option, not letter B.
+    normalized = normalize_answer_text(text)
+    matches = [
+        index for index, option in enumerate(options)
+        if normalize_answer_text(option) == normalized
+    ]
+    if len(matches) == 1:
+        return matches[0]
+    if len(matches) > 1:
+        return None  # duplicate options make a text key ambiguous
+    lowered = text.casefold().strip(" .):-")
+    if lowered in _TRUE_WORDS or lowered in _FALSE_WORDS:
+        wanted = "true" if lowered in _TRUE_WORDS else "false"
+        for index, option in enumerate(options):
+            if normalize_answer_text(option) == wanted:
+                return index
+    letter = re.fullmatch(r"(?:option\s*)?\(?([a-f\u0623\u0627\u0628\u062c\u062f\u0647])\)?", lowered)
+    if letter:
+        index = _LETTER_INDEX.get(letter.group(1))
+        return index if index is not None and index < len(options) else None
+    if re.fullmatch(r"\d+", lowered):
+        index = int(lowered)
+        return index if 0 <= index < len(options) else None
+    return None
+
+
+def resolve_answer_index(
+    options: list[str], answer_index: Any = None, answer: Any = None
+) -> int | None:
+    """Best valid answer index for an objective question, or ``None``.
+
+    Models variously emit a numeric index, a letter ("B"), or the option
+    text itself in either field; all three must grade identically. ``None``
+    means there is no usable answer key and the question must not be
+    treated as correct-by-default.
+    """
+
+    clean = [str(option) for option in options]
+    for value in (answer_index, answer):
+        index = _index_from_value(clean, value)
+        if index is not None:
+            return index
+    return None
+
+
+def _unique_question_id(raw_id: Any, position: int, seen: set[str]) -> str:
+    candidate = str(raw_id or "").strip() or f"q{position}"
+    if candidate not in seen:
+        seen.add(candidate)
+        return candidate
+    suffix = position
+    while f"q{suffix}" in seen:
+        suffix += 1
+    candidate = f"q{suffix}"
+    seen.add(candidate)
+    return candidate
+
+
+def _marks_value(raw: Any, default: float) -> float:
+    if isinstance(raw, bool):
+        return default
+    try:
+        marks = float(raw)
+    except (TypeError, ValueError):
+        return default
+    return marks if marks > 0 else default
+
 
 
 def _grade_objective(question: dict[str, Any], answer: Any) -> bool:
-    expected_index = question.get("answer_index")
-    qtype = str(question.get("type") or "").lower()
-    if qtype not in {"multiple_choice", "true_false"} and expected_index is None:
-        # Some exam models leave answer_index unset but supply answer text.
-        pass
-    if _is_int(expected_index):
-        return _is_int(answer) and answer == expected_index
-    if isinstance(answer, str):
-        expected = str(question.get("answer") or "").strip()
-        if not expected:
-            options = question.get("options")
-            return bool(options) and answer.strip() in [str(item).strip() for item in options]
-        return normalize_answer_text(answer) in accepted_text_answers(expected)
-    return False
-
+    options = question.get("options")
+    options = [str(option) for option in options] if isinstance(options, list) else []
+    expected = resolve_answer_index(options, question.get("answer_index"), question.get("answer"))
+    if expected is None:
+        # No usable answer key: never mark an option correct by default.
+        return False
+    student = _index_from_value(options, answer)
+    return student is not None and student == expected
 
 def _grade_text(question: dict[str, Any], answer: Any) -> bool:
     if not isinstance(answer, str):
@@ -81,19 +158,25 @@ def _grade_text(question: dict[str, Any], answer: Any) -> bool:
     actual = normalize_answer_text(answer)
     if not actual:
         return False
-    expected = str(question.get("answer_index") or question.get("answer") or "")
-    return actual in accepted_text_answers(expected)
+    expected = str(question.get("answer") or "")
+    if not expected and isinstance(question.get("answer_index"), str):
+        expected = question["answer_index"]
+    return bool(expected) and actual in accepted_text_answers(expected)
 
 
 def _expected_answer(question: dict[str, Any]) -> str:
     qtype = str(question.get("type") or "").lower()
     if qtype in {"multiple_choice", "true_false"}:
-        option = _option_text(question, question.get("answer_index"))
-        if option:
-            return option
-        return str(question.get("answer") or question.get("answer_index") or "")
-    return str(question.get("answer_index") or question.get("answer") or "")
-
+        options = question.get("options")
+        options = [str(option) for option in options] if isinstance(options, list) else []
+        index = resolve_answer_index(options, question.get("answer_index"), question.get("answer"))
+        if index is not None:
+            return options[index]
+        return str(question.get("answer") or "")
+    if question.get("answer"):
+        return str(question["answer"])
+    answer_index = question.get("answer_index")
+    return answer_index if isinstance(answer_index, str) else ""
 
 def grade_quiz(artifact: dict[str, Any], answers: dict[str, Any]) -> dict[str, Any]:
     """Deterministically grade a generated quiz artifact."""
@@ -101,10 +184,11 @@ def grade_quiz(artifact: dict[str, Any], answers: dict[str, Any]) -> dict[str, A
     metadata = artifact.get("metadata") or {}
     questions = metadata.get("questions") or []
     results: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
     for raw in questions:
         if not isinstance(raw, dict):
             continue
-        question_id = str(raw.get("id") or f"q{len(results) + 1}")
+        question_id = _unique_question_id(raw.get("id"), len(results) + 1, seen_ids)
         answer = answers.get(question_id)
         qtype = str(raw.get("type") or "multiple_choice").lower()
         if qtype in {"multiple_choice", "true_false"}:
@@ -180,6 +264,7 @@ def evaluate_exam(artifact: dict[str, Any], answers: dict[str, Any]) -> dict[str
     objective_results: dict[str, dict[str, Any]] = {}
     subjective: list[dict[str, Any]] = []
     ordered: list[tuple[str, dict[str, Any]]] = []
+    seen_ids: set[str] = set()
 
     for section in sections:
         if not isinstance(section, dict):
@@ -187,26 +272,22 @@ def evaluate_exam(artifact: dict[str, Any], answers: dict[str, Any]) -> dict[str
         for raw in section.get("questions") or []:
             if not isinstance(raw, dict):
                 continue
-            question_id = str(raw.get("id") or f"q{len(ordered) + 1}")
+            question_id = _unique_question_id(raw.get("id"), len(ordered) + 1, seen_ids)
             ordered.append((question_id, raw))
             qtype = str(raw.get("type") or "short_answer").lower()
-            try:
-                marks = int(raw.get("marks") or 0)
-            except (TypeError, ValueError):
-                marks = 0
-            if marks <= 0:
-                marks = 5 if qtype in {"multiple_choice", "true_false"} else 10
+            marks = _marks_value(
+                raw.get("marks"), 5 if qtype in {"multiple_choice", "true_false"} else 10
+            )
             answer = answers.get(question_id)
             if qtype in {"multiple_choice", "true_false"}:
                 correct = _grade_objective(raw, answer)
-                option = _option_text(raw, raw.get("answer_index"))
-                model_answer = str(raw.get("answer") or option or "").strip()
+                model_answer = _expected_answer(raw).strip()
                 objective_results[question_id] = {
                     "type": qtype,
                     "evaluated": True,
                     "correct": bool(correct),
                     "awarded": _num(marks if correct else 0),
-                    "max_marks": marks,
+                    "max_marks": _num(marks),
                     "feedback": "Correct." if correct else (
                         f"Incorrect. Model answer: {model_answer}" if model_answer else "Incorrect."
                     ),
@@ -240,7 +321,7 @@ def evaluate_exam(artifact: dict[str, Any], answers: dict[str, Any]) -> dict[str
                 "prompt": item["prompt"][:2500],
                 "model_answer": item["model_answer"][:2500],
                 "rubric": item["rubric"][:1500],
-                "max_marks": item["marks"],
+                "max_marks": _num(item["marks"]),
                 "student_answer": item["student_answer"][:4000],
             }
             for item in answered_subjective
@@ -268,7 +349,7 @@ def evaluate_exam(artifact: dict[str, Any], answers: dict[str, Any]) -> dict[str
         question_id = item["id"]
         base = {
             "type": item["type"],
-            "max_marks": item["marks"],
+            "max_marks": _num(item["marks"]),
             "model_answer": item["model_answer"],
             "rubric": item["rubric"],
             "student_answer": item["student_answer"],
@@ -314,17 +395,17 @@ def evaluate_exam(artifact: dict[str, Any], answers: dict[str, Any]) -> dict[str
                     "type": str(raw.get("type") or "short_answer"),
                     "evaluated": False,
                     "awarded": None,
-                    "max_marks": int(raw.get("marks") or 0),
+                    "max_marks": _num(_marks_value(raw.get("marks"), 0)),
                     "feedback": "This question could not be evaluated.",
                     "correct": None,
                 }
             )
 
-    total_marks = sum(int(item["max_marks"]) for item in results)
+    total_marks = _num(sum(float(item["max_marks"]) for item in results))
     awarded = sum(float(item["awarded"]) for item in results if item.get("evaluated") and item.get("awarded") is not None)
-    evaluated_marks = sum(
-        int(item["max_marks"]) for item in results if item.get("evaluated") and item.get("awarded") is not None
-    )
+    evaluated_marks = _num(sum(
+        float(item["max_marks"]) for item in results if item.get("evaluated") and item.get("awarded") is not None
+    ))
     status = "completed" if not pending_ids and evaluation_error is None else "partial"
     if pending_ids and evaluation_error is None:
         evaluation_error = "Some open answers could not be evaluated. Try again."

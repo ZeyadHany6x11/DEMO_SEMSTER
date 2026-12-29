@@ -30,6 +30,21 @@ def _tokens(text: str) -> list[str]:
     return [token.lower() for token in _TOKEN.findall(text) if len(token) > 1]
 
 
+_STOPWORDS = {
+    "the", "a", "an", "is", "are", "was", "were", "what", "why", "how",
+    "when", "where", "which", "who", "explain", "describe", "tell", "about",
+    "please", "this", "that", "with", "from", "into", "does", "did", "can",
+    "في", "من", "إلى", "الى", "على", "ما", "ماذا", "كيف", "لماذا", "متى",
+    "اشرح", "شرح", "عن", "هو", "هي", "أن", "ان", "لا", "لم", "لن",
+}
+
+
+def _query_tokens(query: str) -> list[str]:
+    tokens = _tokens(query)
+    meaningful = [token for token in tokens if token not in _STOPWORDS]
+    return meaningful or tokens
+
+
 def _cosine(a: list[float], b: list[float]) -> float:
     if not a or not b or len(a) != len(b):
         return 0.0
@@ -41,19 +56,42 @@ def _cosine(a: list[float], b: list[float]) -> float:
     return dot / (norm_a * norm_b)
 
 
-def _keyword_score(query_tokens: list[str], content: str) -> float:
-    if not query_tokens:
-        return 0.0
-    content_lower = content.lower()
-    content_tokens = _tokens(content_lower)
-    if not content_tokens:
-        return 0.0
-    token_set = set(content_tokens)
-    matched = sum(1 for token in set(query_tokens) if token in token_set or token in content_lower)
-    coverage = matched / len(set(query_tokens))
-    phrase_bonus = 0.25 if " ".join(query_tokens) in content_lower else 0.0
-    return coverage + phrase_bonus
+def _keyword_coverage(query_tokens: list[str], content: str) -> float:
+    """Fraction of distinct query tokens present as whole tokens.
 
+    Token-set matching only: substring matching made "art" match "part"
+    and let unrelated chunks pass as grounded evidence.
+    """
+
+    wanted = set(query_tokens)
+    if not wanted:
+        return 0.0
+    present = set(_tokens(content))
+    return len(wanted & present) / len(wanted)
+
+
+def _keyword_score(query_tokens: list[str], content: str) -> float:
+    coverage = _keyword_coverage(query_tokens, content)
+    if coverage == 0.0 or len(query_tokens) < 2:
+        return coverage
+    content_phrase = " ".join(_tokens(content))
+    phrase = " ".join(query_tokens)
+    return coverage + (0.25 if phrase in content_phrase else 0.0)
+
+
+# BGE-M3 cosine: genuinely related study chunks usually score well above
+# this; unrelated text clusters below it. Lexical coverage can still rescue
+# exact-term matches (course codes, names) the embedding underrates.
+SEMANTIC_FLOOR = 0.45
+LEXICAL_FLOOR = 0.5
+
+
+def _is_relevant(semantic: float, coverage: float, *, has_semantic: bool) -> bool:
+    if has_semantic:
+        return semantic >= SEMANTIC_FLOOR or coverage >= LEXICAL_FLOOR
+    # Keyword-only: one strong token for short queries, a third of a longer
+    # query, so a single generic word cannot ground an answer.
+    return coverage >= LEXICAL_FLOOR
 
 def search(
     owner_id: str,
@@ -64,12 +102,18 @@ def search(
     rows = store.list_chunks(owner_id, file_ids)
     if not rows:
         return []
-    query_tokens = _tokens(query)
-    query_vector = embeddings.embed_query(query) if embeddings.embeddings_available() else None
+    query_tokens = _query_tokens(query)
+    # embed_query loads the model on first real use; embeddings_available()
+    # stays a cheap health check that never triggers a download.
+    query_vector = embeddings.embed_query(query)
     scored: list[RetrievedChunk] = []
     for row in rows:
         embedding = row.get("embedding")
-        semantic = _cosine(query_vector, embedding) if query_vector and embedding else 0.0
+        has_semantic = bool(query_vector and embedding)
+        semantic = _cosine(query_vector, embedding) if has_semantic else 0.0
+        coverage = _keyword_coverage(query_tokens, row["content"])
+        if not _is_relevant(semantic, coverage, has_semantic=has_semantic):
+            continue
         lexical = _keyword_score(query_tokens, row["content"])
         score = (semantic * 0.7 + lexical * 0.3) if query_vector else lexical
         if score <= 0:
@@ -190,3 +234,49 @@ def document_outline(owner_id: str, file_id: str) -> list[str]:
         if section and section not in outline:
             outline.append(section)
     return outline[:20]
+
+
+def coverage_search(
+    owner_id: str,
+    query: str,
+    file_ids: list[str] | None = None,
+    top_k: int = 8,
+) -> list[RetrievedChunk]:
+    """Relevant chunks spread across the whole selected document(s).
+
+    Quiz/exam generation from only the top-ranked chunks over-samples one
+    topic. Split the document (in order) into ``top_k`` contiguous
+    segments and take the best-ranked chunk from each segment, falling
+    back to the segment's middle chunk when nothing there ranked. When the
+    request is a bare instruction ("create an exam") with no topical
+    matches, this still returns whole-document coverage instead of
+    refusing; when a topic is named, ranked chunks win their segment.
+    """
+
+    if top_k <= 0:
+        return []
+    all_chunks: list[RetrievedChunk] = []
+    for file_id in file_ids or []:
+        all_chunks.extend(document_chunks(owner_id, file_id))
+    if not all_chunks:
+        return []
+    ranked = {item.chunk_id: item for item in search(owner_id, query, file_ids, top_k=40)}
+    if len(all_chunks) <= top_k:
+        return [ranked.get(item.chunk_id, item) for item in all_chunks]
+    picks: list[RetrievedChunk] = []
+    seen: set[str] = set()
+    for segment in range(top_k):
+        start = segment * len(all_chunks) // top_k
+        end = (segment + 1) * len(all_chunks) // top_k
+        window = all_chunks[start:end] or all_chunks[start : start + 1]
+        best = max(
+            window,
+            key=lambda item: ranked[item.chunk_id].score if item.chunk_id in ranked else -1.0,
+        )
+        if best.chunk_id not in ranked:
+            best = window[len(window) // 2]
+        if best.chunk_id in seen:
+            continue
+        seen.add(best.chunk_id)
+        picks.append(ranked.get(best.chunk_id, best))
+    return picks

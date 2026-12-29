@@ -1,0 +1,234 @@
+"""Video renderer tests: audio-first timing, sync states, checkpoints.
+
+TTS is mocked with generated tone audio so no network is needed; the encode
+smoke test uses the real ffmpeg from imageio-ffmpeg when available.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from backend.study_agent import video_render
+from backend.study_agent.agents import video as video_agent
+
+
+def _ffmpeg_available() -> bool:
+    try:
+        video_render._ffmpeg_exe()
+        return True
+    except Exception:
+        return False
+
+
+def _tone_wav(path: Path, seconds: float = 1.2) -> Path:
+    subprocess.run(
+        [
+            video_render._ffmpeg_exe(), "-y", "-f", "lavfi",
+            "-i", f"sine=frequency=440:sample_rate=48000",
+            "-t", str(seconds), "-ac", "1", "-c:a", "pcm_s16le", str(path),
+        ],
+        check=True, capture_output=True,
+    )
+    return path
+
+
+class SpokenTextTests(unittest.TestCase):
+    def test_clean_spoken_text_strips_markdown_urls_and_citations(self) -> None:
+        cleaned = video_render.clean_spoken_text(
+            "## **Gradient descent**, e.g. see [the docs](https://example.com/x) [1]. "
+            "Loss = 50% & lr -> 0.01"
+        )
+        self.assertNotIn("http", cleaned)
+        self.assertNotIn("[1]", cleaned)
+        self.assertNotIn("**", cleaned)
+        self.assertIn("for example", cleaned)
+        self.assertIn("50 percent", cleaned)
+        self.assertIn("equals", cleaned)
+
+    def test_long_narration_is_chunked_not_truncated(self) -> None:
+        sentences = [f"Sentence number {i} explains one small idea clearly." for i in range(80)]
+        chunks = video_render.chunk_sentences(sentences)
+        flattened = [sentence for group in chunks for sentence in group]
+        self.assertEqual(flattened, sentences)
+        self.assertGreater(len(chunks), 3)
+
+    def test_duration_is_clamped(self) -> None:
+        self.assertEqual(video_render.clamp_duration_minutes(90), 15)
+        self.assertEqual(video_render.clamp_duration_minutes(0), 1)
+        self.assertEqual(video_render.clamp_duration_minutes("bad", default=7), 7)
+        self.assertEqual(video_render.clamp_duration_minutes(7), 7)
+
+    def test_empty_narration_falls_back_to_title_and_items(self) -> None:
+        scene = {"title": "Chain rule", "narration": "", "on_screen_text": ["Gradients flow backwards"]}
+        parts = video_render.scene_spoken_parts(scene, "en")
+        self.assertTrue(parts)
+        self.assertIn("Chain rule", parts[0][0])
+        self.assertIn("Gradients flow backwards", parts[0][0])
+
+
+class NormalizeScenesTests(unittest.TestCase):
+    def test_structured_visual_and_checkpoint_survive_normalization(self) -> None:
+        scenes = video_agent._normalize_scenes([
+            {
+                "title": "Flow", "kind": "flow", "spoken_text": "First A, then B.",
+                "visual": {"type": "flow", "items": ["A", "B"]},
+            },
+            {
+                "title": "Check", "kind": "checkpoint",
+                "checkpoint": {
+                    "question": "Which is right?", "options": ["A", "B"],
+                    "answer": "B", "explanation": "Because B.", "pause_seconds": 99,
+                },
+            },
+            {"title": "Legacy", "narration": "Old style.", "visual": "Input -> Hidden -> Output"},
+        ])
+        self.assertEqual(scenes[0]["kind"], "flow")
+        self.assertEqual(scenes[0]["on_screen_text"], ["A", "B"])
+        self.assertEqual(scenes[1]["checkpoint"]["pause_seconds"], 10.0)
+        self.assertEqual(scenes[2]["kind"], "flow")
+        self.assertEqual(scenes[2]["visual"]["items"], ["Input", "Hidden", "Output"])
+
+
+@unittest.skipUnless(_ffmpeg_available(), "ffmpeg unavailable")
+class AudioFirstTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.tone = _tone_wav(self.root / "tone.wav", 1.2)
+        self.voices: list[str] = []
+
+        async def fake_tts(text, voice, fallback, rate, semaphore):
+            self.voices.append(voice)
+            words = [
+                {"text": word, "start": i * 0.3, "duration": 0.25}
+                for i, word in enumerate(text.split()[:4])
+            ]
+            return {"path": self.tone, "words": words, "voice": voice, "cached": False}
+
+        self.tts_patch = patch.object(video_render, "_tts_chunk_cached", side_effect=fake_tts)
+        self.tts_patch.start()
+
+    def tearDown(self) -> None:
+        self.tts_patch.stop()
+        self.tmp.cleanup()
+
+    def test_scene_duration_never_trims_speech_and_voice_is_consistent(self) -> None:
+        scenes = [
+            {"title": "Intro", "narration": "Welcome to the lesson. Today we learn gradients.",
+             "on_screen_text": ["Welcome", "Gradients"]},
+            {"title": "Arabic term", "narration": "المشتقة تقيس معدل التغير. وهي أساس التعلم.",
+             "on_screen_text": ["Derivative"]},
+        ]
+        language = video_render.detect_language([scene["narration"] for scene in scenes])
+        prepared = video_render.prepare_scene_audio(scenes, language, self.root)
+        self.assertEqual(len(set(self.voices)), 1, "one voice for the whole lesson")
+        for item in prepared:
+            self.assertGreaterEqual(item["duration"], item["audio_duration"])
+            self.assertAlmostEqual(
+                item["duration"],
+                video_render.INTRO_PAD_SECONDS + item["audio_duration"] + video_render.OUTRO_PAD_SECONDS,
+                places=2,
+            )
+            self.assertTrue(item["narrated"])
+            self.assertTrue(item["sentences"])
+
+    def test_checkpoint_states_have_question_countdown_and_answer(self) -> None:
+        scene = {
+            "title": "Check yourself", "kind": "checkpoint",
+            "checkpoint": {
+                "question": "What flows backwards?", "options": ["Gradients", "Pixels"],
+                "answer": "Gradients", "explanation": "Gradients update the weights.",
+                "pause_seconds": 3,
+            },
+        }
+        prepared = video_render.prepare_scene_audio([scene], "en", self.root)[0]
+        self.assertIsNotNone(prepared["checkpoint_pause"])
+        states = video_render.build_scene_states(scene, prepared)
+        phases = [state["phase"] for state in states]
+        self.assertIn("question", phases)
+        self.assertIn("countdown", phases)
+        self.assertEqual(phases[-1], "answer")
+        countdowns = [state["countdown"] for state in states if state["phase"] == "countdown"]
+        self.assertTrue(countdowns and max(countdowns) >= 2)
+        # Frames for the three phases must actually differ.
+        frames = []
+        for phase in ("question", "countdown", "answer"):
+            state = next(item for item in states if item["phase"] == phase)
+            frame = self.root / f"{phase}.png"
+            video_render.render_state_image(scene, state, 1, 1, "Lesson", frame)
+            frames.append(frame.read_bytes())
+        self.assertEqual(len(set(frames)), 3)
+
+    def test_caption_timing_and_vtt(self) -> None:
+        sentences = [
+            {"text": "First sentence here.", "start": 0.0, "end": 2.0},
+            {"text": "Second sentence follows now.", "start": 2.28, "end": 4.5},
+        ]
+        cues = video_render.build_captions(sentences, scene_start=10.0)
+        self.assertEqual(len(cues), 2)
+        self.assertAlmostEqual(cues[0]["start"], 10.0 + video_render.INTRO_PAD_SECONDS, places=2)
+        self.assertLess(cues[0]["end"], cues[1]["start"])
+        vtt = video_render.captions_to_vtt(cues)
+        self.assertTrue(vtt.startswith("WEBVTT"))
+        self.assertIn("00:00:10.450 -->", vtt)
+
+    def test_real_encode_smoke_30fps_and_duration(self) -> None:
+        scenes = [
+            {"title": "Chain rule", "kind": "steps",
+             "narration": "First we compute the gradient. Then we update each weight.",
+             "on_screen_text": ["Compute gradient", "Update weights"],
+             "visual": {"type": "steps", "items": ["Compute gradient", "Update weights"]}},
+            {"title": "Check", "kind": "checkpoint",
+             "checkpoint": {"question": "What updates?", "options": ["Weights", "Pixels"],
+                            "answer": "Weights", "explanation": "Weights learn.",
+                            "pause_seconds": 2.5}},
+        ]
+        prepared = video_render.prepare_scene_audio(scenes, "en", self.root)
+        total = sum(item["duration"] for item in prepared)
+        segments = []
+        cursor = 0.0
+        for index, (scene, audio) in enumerate(zip(scenes, prepared), start=1):
+            states = video_render.build_scene_states(scene, audio)
+            images = []
+            for state_index, state in enumerate(states):
+                frame = self.root / f"s{index}_{state_index}.png"
+                video_render.render_state_image(scene, state, index, len(scenes), "Lesson", frame)
+                images.append((frame, float(state["duration"])))
+            segment = self.root / f"segment{index}.mp4"
+            video_render._encode_scene_segment(
+                images, Path(audio["audio_path"]), segment,
+                duration_seconds=float(audio["duration"]),
+                global_offset=cursor, total_duration=total,
+            )
+            segments.append(segment)
+            cursor += float(audio["duration"])
+        cues = []
+        offset = 0.0
+        for audio in prepared:
+            cues.extend(video_render.build_captions(audio["sentences"], offset))
+            offset += float(audio["duration"])
+        out = self.root / "lesson.mp4"
+        embedded = video_render._concat_segments(
+            segments, out, self.root,
+            captions_vtt=video_render.captions_to_vtt(cues),
+            chapters=[{"title": "One", "start": 0, "end": prepared[0]["duration"]}],
+            language="en",
+        )
+        duration = video_render.probe_video(out, expected_duration=total)
+        self.assertAlmostEqual(duration, total, delta=1.2)
+        # Verify 30 FPS from the stream banner.
+        result = subprocess.run(
+            [video_render._ffmpeg_exe(), "-hide_banner", "-i", str(out), "-f", "null", "-"],
+            capture_output=True, text=True,
+        )
+        self.assertIn("30 fps", result.stderr)
+        self.assertIn("1280x720", result.stderr)
+        self.assertTrue(embedded, "captions/chapters mux should succeed with real ffmpeg")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,6 +1,8 @@
 # Video planner agent — lesson script and scene plan
 
-Plan an educational video lesson from the supplied material.
+Plan an educational video lesson from the supplied material. A separate
+renderer synthesizes the narration first and times every visual from the
+actual audio, so your word count — not scene timestamps — controls duration.
 
 ## Request
 
@@ -22,23 +24,73 @@ Return ONE JSON object and nothing else. Do not wrap it in a Markdown code fence
   "title": "Lesson title",
   "duration_minutes": 7,
   "learning_objectives": ["..."],
+  "language": "en",
   "scenes": [
     {
       "index": 1,
-      "title": "Scene title",
-      "start_seconds": 0,
-      "end_seconds": 45,
-      "narration": "Spoken narration for this scene.",
-      "on_screen_text": ["Bullet 1", "Bullet 2"],
-      "visual": "Diagram/animation description suitable for educational visuals."
+      "title": "Short scene title",
+      "kind": "bullets",
+      "spoken_text": "Natural spoken narration for this scene, written to be heard.",
+      "on_screen_text": ["Short phrase", "Short phrase"],
+      "visual": {"type": "bullets", "items": ["Short phrase", "Short phrase"]},
+      "checkpoint": null
+    },
+    {
+      "index": 2,
+      "title": "Check yourself",
+      "kind": "checkpoint",
+      "spoken_text": "Short lead-in sentence.",
+      "on_screen_text": [],
+      "visual": {"type": "checkpoint"},
+      "checkpoint": {
+        "question": "One clear question from the material?",
+        "options": ["Option A", "Option B", "Option C"],
+        "answer": "Option B",
+        "explanation": "One or two sentences explaining why.",
+        "pause_seconds": 4
+      }
     }
   ]
 }
 
+## Scene kinds and their visual data
+
+Use exactly one kind per scene and give the renderer data it can draw:
+
+- "title": opening scene; visual {"type": "title", "items": [lesson subtitle or objectives]}.
+- "bullets": visual {"type": "bullets", "items": [3-5 short phrases]}.
+- "steps": an ordered process; visual {"type": "steps", "items": [each step as a short phrase]}.
+- "flow": cause/effect or pipeline; visual {"type": "flow", "items": [node, node, node]} in order.
+- "equation": visual {"type": "equation", "equation": "y = m x + b"} — one equation only.
+- "code": visual {"type": "code", "code": "line1\nline2"} — at most 10 short lines.
+- "table": visual {"type": "table", "rows": [["Header", "Header"], ["cell", "cell"]]} — at most 6 rows.
+- "summary": closing recap; visual {"type": "summary", "items": [key takeaways]}.
+- "checkpoint": interactive pause-and-think question (see format above).
+
+Items reveal on screen one by one in step with the narration, so order items
+to match the order you mention them in spoken_text. Keep every item under
+about 8 words; never put full sentences on screen.
+
 ## Rules
 
-- Respect the requested duration (default 7 minutes). Scene times must cover the duration contiguously.
-- Use clear, accurate narration grounded in the source excerpts. Do not add facts absent from the material.
-- Prefer diagram-style visuals: labelled diagrams, flow arrows, highlighted equations, step lists. Avoid photorealistic footage.
-- Include simple worked examples if the student asked for them and the material supports them.
-- Output is a script and scene plan; narration audio and the MP4 are produced by a separate renderer. Do not claim that a rendered video already exists.
+- Follow the scene and word budget in the request. One idea per scene.
+- Include 1-2 checkpoint scenes spread through the lesson (never first or
+  last), each answerable from material already covered. The renderer speaks
+  the question and options, pauses with a countdown, then reveals the answer.
+- End with a "summary" scene. Start with a "title" scene.
+- spoken_text is heard, not read: conversational sentences, no Markdown, no
+  URLs, no citations, no bullet symbols, no "as shown in the diagram above".
+  Spell out symbols and abbreviations the way a teacher would say them
+  (say "x squared", "for example", "percent"). Add a pronunciation hint in
+  parentheses after a hard technical term only the first time.
+- on_screen_text and visual items are read, not heard: short phrases that
+  complement the narration instead of repeating it word for word.
+- Write the whole lesson in ONE language — the student's language (Arabic
+  request = Arabic lesson, English request = English lesson). Keep technical
+  terms in their standard form.
+- Ground every fact in the source excerpts. Do not add facts absent from the
+  material. Include a worked example only if the material supports it.
+- duration_minutes must equal the requested duration. Do not include
+  start/end timestamps; the renderer derives timing from the narration audio.
+- Output is a script and scene plan; narration audio and the MP4 are produced
+  by a separate renderer. Do not claim that a rendered video already exists.

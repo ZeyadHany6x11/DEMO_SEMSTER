@@ -208,12 +208,21 @@ def clean_topic(message: str, spans: list[tuple[int, int]] | None = None) -> str
 
     text = re.sub(r"https?://\S+", " ", message or "")
     if spans:
-        for start, end in sorted(spans, reverse=True):
+        # Platform aliases can overlap ("على اليوتيوب" + "اليوتيوب"); merge
+        # before cutting or the second cut eats into the topic itself.
+        merged: list[list[int]] = []
+        for start, end in sorted(spans):
+            if merged and start <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], end)
+            else:
+                merged.append([start, end])
+        for start, end in reversed(merged):
             text = text[:start] + " " + text[end:]
     text = _DOMAIN_RE.sub(" ", text)
     for phrase in _FILLER_PHRASES:
-        text = re.sub(rf"(?:{phrase})", " ", text, flags=re.IGNORECASE)
-    text = re.sub(_COURSE_NOUNS, " ", text, flags=re.IGNORECASE)
+        # Whole words only: "دور" must not eat the start of "دورات".
+        text = re.sub(rf"(?<!\w)(?:{phrase})(?!\w)", " ", text, flags=re.IGNORECASE)
+    text = re.sub(rf"(?<!\w)(?:{_COURSE_NOUNS})(?!\w)", " ", text, flags=re.IGNORECASE)
     text = _FREE_RE.sub(" ", text)
     for _level, pattern in _LEVELS:
         text = pattern.sub(" ", text)
@@ -399,6 +408,48 @@ _SNIPPET_RE = re.compile(
 
 def _plain(fragment: str) -> str:
     return " ".join(html.unescape(_TAG_RE.sub(" ", fragment)).split())
+
+
+_SNIPPET_BOILERPLATE = re.compile(
+    r"^(channel|description|play all|what you'?ll learn|course content|"
+    r"about this course|overview|image \d+ by [^•]+|playlist\s*•[^#]*|"
+    r"\d[\d,]* views?|verified)\b[:•\s-]*",
+    re.IGNORECASE,
+)
+_TIMESTAMP_CHAPTER = re.compile(r"#?\d+\s*\(\d{1,2}:\d{2}(?::\d{2})?\)\s*[^#⬇️]{0,60}")
+
+
+def clean_snippet(snippet: str, title: str = "", limit: int = 220) -> str:
+    """Turn raw provider scrape text into a readable one-line summary.
+
+    Tavily content often arrives as page markdown ("# Title ## Channel: X
+    ### Description ..."), which reads terribly in the listing. Strip the
+    markdown/boilerplate, drop a leading repeat of the title, remove chapter
+    timestamp lists, and truncate on a word boundary.
+    """
+
+    text = html.unescape(str(snippet or ""))
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text)          # images
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)       # links -> text
+    text = re.sub(r"(?m)^\s{0,3}#{1,6}\s*", " ", text)         # heading markers
+    text = text.replace("#", " ").replace("**", " ").replace("__", " ")
+    text = " ".join(text.split())
+    # Drop a leading repeat of the result title (scrapes start with it).
+    clean_title = " ".join(str(title or "").split()).strip(" -|")
+    if clean_title and text.lower().startswith(clean_title.lower()):
+        text = text[len(clean_title):].lstrip(" -|•:").strip()
+    for _ in range(4):  # boilerplate can stack: "Channel: X Description ..."
+        stripped = _SNIPPET_BOILERPLATE.sub("", text, count=1).strip()
+        if stripped == text:
+            break
+        text = stripped
+    text = _TIMESTAMP_CHAPTER.sub(" ", text)
+    text = re.sub(r"\.{3,}more\b", " ", text, flags=re.IGNORECASE)
+    text = " ".join(text.split()).strip(" -|•")
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return f"{cut}…" if cut else ""
 
 
 def decode_ddg_url(href: str) -> str:
@@ -813,7 +864,7 @@ def rank_results(results: list[Result], plan: SearchPlan, limit: int = 5) -> lis
         item = {
             "title": title,
             "url": url,
-            "snippet": " ".join(str(raw.get("snippet") or "").split())[:600],
+            "snippet": clean_snippet(str(raw.get("snippet") or ""), title, limit=600),
             "provider": str(raw.get("provider") or ""),
             "score": raw.get("score"),
             "platform": platform.id if platform else host,

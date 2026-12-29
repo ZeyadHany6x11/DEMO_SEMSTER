@@ -46,22 +46,24 @@ def format_listing(results: list[dict], plan: web_search.SearchPlan,
     if plan.explicit:
         names = " / ".join(_platform_label({"platform": p.id, "platform_label": p.label_en},
                                            plan.language) for p in plan.platforms)
-        heading = (f"دي أفضل نتائج على {names} عن **{plan.topic}**:"
-                   if arabic else f"Best results on {names} for **{plan.topic}**:")
+        heading = (f"🔎 **أفضل نتائج على {names} عن {plan.topic}**"
+                   if arabic else f"🔎 **Best results on {names} for {plan.topic}**")
         groups: list[tuple[str, list[tuple[int, dict]]]] = [
             ("", list(enumerate(results, start=1)))]
     else:
-        heading = (f"دي أفضل كورسات وفيديوهات شرح عن **{plan.topic}**، يوتيوب الأول:"
+        heading = (f"🔎 **أفضل كورسات وفيديوهات شرح عن {plan.topic}** — يوتيوب الأول"
                    if arabic else
-                   f"Best courses and tutorials for **{plan.topic}**, YouTube first:")
+                   f"🔎 **Best courses and tutorials for {plan.topic}** — YouTube first")
         indexed = list(enumerate(results, start=1))
         youtube = [(i, r) for i, r in indexed if r.get("platform") == "youtube"]
         others = [(i, r) for i, r in indexed if r.get("platform") != "youtube"]
         groups = [
-            ("يوتيوب" if arabic else "YouTube", youtube),
-            ("منصات تعليمية" if arabic else "Learning platforms", others),
+            ("▶️ يوتيوب" if arabic else "▶️ YouTube", youtube),
+            ("🎓 منصات تعليمية" if arabic else "🎓 Learning platforms", others),
         ]
 
+    kind_icons = {"playlist": "📺", "video": "🎬", "course": "🎓",
+                  "channel": "📡", "short": "⚡", "article": "📄", "page": "🔗"}
     lines = [heading, ""]
     for group_label, items in groups:
         if not items:
@@ -70,19 +72,27 @@ def format_listing(results: list[dict], plan: web_search.SearchPlan,
             lines.extend([f"### {group_label}", ""])
         for index, item in items:
             kind = _KIND_LABELS[plan.language].get(str(item.get("kind")), "")
+            icon = kind_icons.get(str(item.get("kind")), "🔗")
             meta = " · ".join(part for part in (
                 _platform_label(item, plan.language), kind) if part)
-            lines.append(f"{index}. [{_escape_markdown(str(item['title']))}]({item['url']})"
-                         + (f" — {meta}" if meta else ""))
-            snippet = str(item.get("snippet") or "").strip()
-            if snippet:
-                lines.append(f"   {snippet[:220]}")
-            if notes.get(index):
-                lines.append(f"   {'ليه مناسب ليك' if arabic else 'Why it fits'}: {notes[index]}")
-        lines.append("")
-    lines.append("الأسعار والتوفر ممكن يتغيروا، تأكد من صفحة كل منصة قبل ما تبدأ."
+            title = _escape_markdown(" ".join(str(item["title"]).split()))
+            lines.append(f"{index}. {icon} **[{title}]({item['url']})**")
+            if meta:
+                lines.append(f"   *{meta}*")
+            note = str(notes.get(index) or "").strip()
+            snippet = web_search.clean_snippet(
+                str(item.get("snippet") or ""), str(item.get("title") or ""), limit=180)
+            # The model's one-liner and the snippet say the same thing;
+            # show the cleaner one, never both walls of text.
+            if snippet and not note:
+                lines.append(f"   {snippet}")
+            if note:
+                lines.append(f"   💡 {'ليه مناسب ليك' if arabic else 'Why it fits'}: {note}")
+            lines.append("")
+    lines.append("---")
+    lines.append("*الأسعار والتوفر ممكن يتغيروا — تأكد من صفحة كل منصة قبل ما تبدأ.*"
                  if arabic else
-                 "Prices and availability can change; confirm details on each platform's page.")
+                 "*Prices and availability can change — confirm details on each platform's page.*")
     return "\n".join(lines).strip()
 
 

@@ -213,3 +213,31 @@ class ListingAndRoutingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CleanSnippetTests(unittest.TestCase):
+    def test_strips_page_markdown_boilerplate_and_title_repeat(self) -> None:
+        from backend.study_agent.agents.web_search import clean_snippet
+
+        raw = ("# Data Structures and Algorithms with Visualizations – Full Course (Java) "
+               "## Channel: Dinesh Varyani (verified) ### Description Watch all my "
+               "playlist here: Data Structures and Algorithms Course playlist")
+        cleaned = clean_snippet(
+            raw, "Data Structures and Algorithms with Visualizations – Full Course (Java)")
+        self.assertNotIn("#", cleaned)
+        self.assertNotIn("Channel:", cleaned)
+        self.assertTrue(cleaned.startswith("Dinesh Varyani") or "Watch all" in cleaned)
+
+    def test_truncates_on_word_boundary(self) -> None:
+        from backend.study_agent.agents.web_search import clean_snippet
+
+        cleaned = clean_snippet("word " * 100, limit=50)
+        self.assertLessEqual(len(cleaned), 51)
+        self.assertTrue(cleaned.endswith("…"))
+
+    def test_arabic_topic_not_mangled_by_overlapping_platform_spans(self) -> None:
+        from backend.study_agent.agents.web_search import build_search_plan
+
+        plan = build_search_plan("دورات على اليوتيوب عن هياكل البيانات")
+        self.assertEqual(plan.topic, "هياكل البيانات")
+        self.assertEqual([p.id for p in plan.platforms], ["youtube"])

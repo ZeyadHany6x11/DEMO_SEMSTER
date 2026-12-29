@@ -81,6 +81,16 @@ def clamp_duration_minutes(value: Any, default: int = 7) -> int:
     return max(MIN_DURATION_MINUTES, min(MAX_DURATION_MINUTES, minutes))
 
 
+def _safe_unlink(path: Path) -> None:
+    """Delete a temp file; on Windows a just-closed ffmpeg log can still be
+    locked by the OS/antivirus for a moment (WinError 32) — never fail a
+    finished render over cleanup."""
+    try:
+        path.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
 def _ffmpeg_exe() -> str:
     try:
         import imageio_ffmpeg
@@ -347,7 +357,7 @@ def synthesize_narration(
         return False
     try:
         if out_path.suffix.lower() == ".mp3":
-            with tempfile.TemporaryDirectory(prefix="semster_tts_") as tmp:
+            with tempfile.TemporaryDirectory(prefix="semster_tts_", ignore_cleanup_errors=True) as tmp:
                 wav_path = Path(tmp) / "narration.wav"
                 _assemble_audio([Path(result["path"]) for result in results], wav_path, Path(tmp))
                 encoded = _run_ffmpeg([
@@ -2852,7 +2862,7 @@ def encode_scene_video(
             pass
         raise VideoRenderError(
             f"The video encoder could not render a scene: {redact(detail.strip())}")
-    stderr_path.unlink(missing_ok=True)
+    _safe_unlink(stderr_path)
     return {"frames": frame_count, "avg_frame_ms": round(animator.avg_frame_ms, 2),
             "wall_seconds": round(wall, 2)}
 
@@ -2995,7 +3005,7 @@ def process_job(owner_id: str, job_id: str, artifact_id: str | None) -> None:
     captions_key = f"{owner_hash(owner_id)}/{target_artifact_id}/{slug}.vtt"
     final_path = STUDY_ARTIFACTS_DIR / relative_key
 
-    with tempfile.TemporaryDirectory(prefix="semster_video_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="semster_video_", ignore_cleanup_errors=True) as tmp:
         work_dir = Path(tmp)
         prepared = prepare_scene_audio(scenes, language, work_dir)
         _prune_tts_cache()

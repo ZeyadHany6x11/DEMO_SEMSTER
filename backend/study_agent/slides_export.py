@@ -159,7 +159,7 @@ def _slide_pngs(metadata: dict[str, Any]) -> list[tuple[str, bytes]]:
     if not scenes:
         raise ValueError("This artifact has no scenes to export.")
     pngs: list[tuple[str, bytes]] = []
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         for position, scene in enumerate(scenes, start=1):
             path = Path(tmp) / f"slide-{position:02d}.png"
             video_render.render_slide(scene, position, len(scenes), title, path)

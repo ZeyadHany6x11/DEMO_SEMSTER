@@ -83,6 +83,20 @@ def _normalize_visual(raw: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
+def _visual_label(raw: dict[str, Any], data: dict[str, Any]) -> str:
+    """One-line human description of the scene visual for the web UI."""
+
+    if isinstance(raw.get("visual"), str) and raw["visual"].strip():
+        return " ".join(raw["visual"].split())[:200]
+    items = data.get("items") or []
+    if data.get("equation"):
+        return f"Equation: {data['equation']}"[:200]
+    if items:
+        joiner = " → " if data.get("type") == "flow" else " · "
+        return joiner.join(items)[:200]
+    return str(data.get("type") or "bullets").replace("_", " ").title()
+
+
 def _normalize_scenes(raw_scenes: Any) -> list[dict[str, Any]]:
     scenes: list[dict[str, Any]] = []
     if not isinstance(raw_scenes, list):
@@ -109,7 +123,11 @@ def _normalize_scenes(raw_scenes: Any) -> list[dict[str, Any]]:
                 "narration": narration,
                 "spoken_text": narration,
                 "on_screen_text": on_screen,
-                "visual": visual_data,
+                # `visual` stays a human-readable string: the web UI renders
+                # it directly, and an object there crashes React. The
+                # structured data the renderer needs lives in `visual_data`.
+                "visual": _visual_label(raw, visual_data),
+                "visual_data": visual_data,
                 "checkpoint": checkpoint,
             }
         )

@@ -90,7 +90,10 @@ class NormalizeScenesTests(unittest.TestCase):
         self.assertEqual(scenes[0]["on_screen_text"], ["A", "B"])
         self.assertEqual(scenes[1]["checkpoint"]["pause_seconds"], 10.0)
         self.assertEqual(scenes[2]["kind"], "flow")
-        self.assertEqual(scenes[2]["visual"]["items"], ["Input", "Hidden", "Output"])
+        self.assertEqual(scenes[2]["visual_data"]["items"], ["Input", "Hidden", "Output"])
+        # The web UI renders `visual` directly: it must stay a string.
+        for scene in scenes:
+            self.assertIsInstance(scene["visual"], str)
 
 
 @unittest.skipUnless(_ffmpeg_available(), "ffmpeg unavailable")

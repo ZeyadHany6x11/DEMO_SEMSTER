@@ -129,7 +129,8 @@ export type StudyArtifactMetadata = Record<string, unknown> & {
     end_seconds: number;
     narration: string;
     on_screen_text: string[];
-    visual: string;
+    visual: string | { type?: string; items?: string[]; equation?: string };
+    visual_data?: { type?: string; items?: string[]; equation?: string };
   }>;
   duration_minutes?: number;
   total_marks?: number;

@@ -17,6 +17,20 @@ function formatSize(bytes?: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+/** Scene visual is a label string; older artifacts stored structured data. */
+function visualLabel(visual: unknown): string {
+  if (typeof visual === "string") return visual;
+  if (visual && typeof visual === "object") {
+    const data = visual as { type?: unknown; items?: unknown; equation?: unknown };
+    if (typeof data.equation === "string" && data.equation) return `Equation: ${data.equation}`;
+    if (Array.isArray(data.items) && data.items.length) {
+      return data.items.map(String).join(data.type === "flow" ? " → " : " · ");
+    }
+    if (typeof data.type === "string") return data.type.replace(/_/g, " ");
+  }
+  return "";
+}
+
 function downloadName(title: string): string {
   const slug = title
     .replace(/[^A-Za-z0-9-_ ]+/g, "")
@@ -232,10 +246,10 @@ export function StudyVideoPlanCard({ artifact }: { artifact: StudyArtifact }) {
                     {formatTime(scene.start_seconds)} - {formatTime(scene.end_seconds)}
                   </span>
                 </div>
-                {scene.visual ? (
+                {visualLabel(scene.visual) ? (
                   <p className="mt-2 text-xs leading-5 text-muted-foreground">
                     <span className="font-semibold text-foreground/80">Visual: </span>
-                    {scene.visual}
+                    {visualLabel(scene.visual)}
                   </p>
                 ) : null}
                 {scene.narration ? (

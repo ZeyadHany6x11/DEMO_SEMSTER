@@ -692,6 +692,19 @@ def get_artifact_storage_key(owner_id: str, artifact_id: str) -> str | None:
     return str(row["storage_key"]) if row and row["storage_key"] else None
 
 
+def artifact_message_content(owner_id: str, artifact_id: str) -> str | None:
+    """Assistant message text that produced an artifact (export fallback)."""
+
+    with session() as connection:
+        row = connection.execute(
+            "SELECT content FROM study_messages "
+            "WHERE owner_id = ? AND artifact_id = ? AND role = 'assistant' "
+            "ORDER BY created_at DESC LIMIT 1",
+            (owner_id, artifact_id),
+        ).fetchone()
+    return str(row["content"]) if row and row["content"] else None
+
+
 def delete_artifact(owner_id: str, artifact_id: str) -> bool:
     with session() as connection:
         connection.execute(

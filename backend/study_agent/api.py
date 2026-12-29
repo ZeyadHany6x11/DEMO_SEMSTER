@@ -14,12 +14,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 from ..security import RateLimiter, chat_limiter, read_session_token
 from ..student_auth import get_student_session
-from . import embeddings, grading, ingestion, store, video_render
+from . import embeddings, export, grading, ingestion, store, video_render
 from .config import (
     MAX_UPLOAD_BYTES,
     STUDY_ARTIFACTS_DIR,
@@ -375,7 +375,7 @@ async def send_message(
             output.artifact_type,
             output.artifact_title,
             output.artifact_status,
-            output.artifact_metadata,
+            {**output.artifact_metadata, "content": output.content},
         )
         artifact_id = str(artifact["id"])
         if output.artifact_type == "video_plan":
@@ -544,6 +544,48 @@ async def artifact_media(
     media_type = str(video_meta.get("mime_type") or "video/mp4")
     filename_slug = re.sub(r"[^A-Za-z0-9-_]+", "-", str(artifact.get("title") or "lesson")).strip("-")[:60] or "lesson"
     return FileResponse(path, media_type=media_type, filename=f"{filename_slug}.mp4")
+
+
+
+@router.get("/artifacts/{artifact_id}/download")
+async def download_artifact(
+    artifact_id: str,
+    format: str = Query(default="pdf", pattern="^(pdf|md|markdown)$"),
+    principal: StudyPrincipal = Depends(require_study_principal),
+) -> Response:
+    """Download any generated artifact (summary/quiz/exam/courses/video plan)."""
+
+    artifact = await run_in_threadpool(store.get_artifact, principal.owner_id, artifact_id)
+    if artifact is None:
+        raise HTTPException(status_code=404, detail="Artifact not found.")
+    metadata = artifact.get("metadata") or {}
+    content = str(metadata.get("content") or "")
+    if not content:
+        # Artifacts created before content was stored in metadata: recover
+        # the assistant message that produced this artifact.
+        content = await run_in_threadpool(
+            store.artifact_message_content, principal.owner_id, artifact_id) or ""
+    markdown = export.artifact_to_markdown(artifact, content)
+    if format in {"md", "markdown"}:
+        return Response(
+            content=markdown.encode("utf-8"),
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition":
+                     f'attachment; filename="{export.export_filename(artifact, "md")}"'},
+        )
+    try:
+        pdf = await run_in_threadpool(export.markdown_to_pdf, markdown)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"PDF export failed: {redact(str(exc))}. Try format=md instead.",
+        ) from exc
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={"Content-Disposition":
+                 f'attachment; filename="{export.export_filename(artifact, "pdf")}"'},
+    )
 
 
 @router.delete("/artifacts/{artifact_id}")

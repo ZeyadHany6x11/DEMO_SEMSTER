@@ -1,4 +1,6 @@
-import { FileText } from "lucide-react";
+import { useState } from "react";
+import { Download, FileText, Loader2 } from "lucide-react";
+import { downloadArtifact } from "@/lib/study-agent/api";
 import type { StudyArtifact, StudyView } from "@/lib/study-agent/types";
 import { StudyCourseResultsCard } from "./StudyCourseResultsCard";
 import { StudyExamCard } from "./StudyExamCard";
@@ -6,9 +8,51 @@ import { StudyQuizCard } from "./StudyQuizCard";
 import { StudySummaryCard } from "./StudySummaryCard";
 import { StudyVideoPlanCard } from "./StudyVideoPlanCard";
 
+/** Download bar shown under every generated artifact (PDF or Markdown). */
+function ArtifactDownloadBar({ artifact }: { artifact: StudyArtifact }) {
+  const [busy, setBusy] = useState<"pdf" | "md" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  if (artifact.sample) return null;
+
+  async function download(format: "pdf" | "md") {
+    setBusy(format);
+    setError(null);
+    try {
+      await downloadArtifact(artifact.id, format, artifact.title);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Download failed.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2">
+      {(["pdf", "md"] as const).map((format) => (
+        <button
+          key={format}
+          type="button"
+          disabled={busy !== null}
+          onClick={() => void download(format)}
+          className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/70 px-3 py-1.5 text-xs font-semibold text-foreground/85 transition hover:bg-accent hover:text-accent-foreground disabled:opacity-60"
+        >
+          {busy === format ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Download className="h-3.5 w-3.5" />
+          )}
+          Download {format.toUpperCase()}
+        </button>
+      ))}
+      {error ? <span className="text-xs text-destructive">{error}</span> : null}
+    </div>
+  );
+}
+
 /**
  * Single dispatcher for every artifact type returned by the Study Agent.
- * Each capability keeps its own card component.
+ * Each capability keeps its own card component, and every generated file
+ * can be downloaded as PDF or Markdown.
  */
 export function StudyArtifactCard({
   artifact,
@@ -17,20 +61,26 @@ export function StudyArtifactCard({
   artifact: StudyArtifact;
   onOpenView?: ((view: StudyView) => void) | undefined;
 }) {
+  let card: React.ReactNode;
   switch (artifact.type) {
     case "quiz":
-      return <StudyQuizCard artifact={artifact} />;
+      card = <StudyQuizCard artifact={artifact} />;
+      break;
     case "exam":
-      return <StudyExamCard artifact={artifact} />;
+      card = <StudyExamCard artifact={artifact} />;
+      break;
     case "video_plan":
-      return <StudyVideoPlanCard artifact={artifact} />;
+      card = <StudyVideoPlanCard artifact={artifact} />;
+      break;
     case "course_recommendations":
     case "course_search":
-      return <StudyCourseResultsCard artifact={artifact} />;
+      card = <StudyCourseResultsCard artifact={artifact} />;
+      break;
     case "summary":
-      return <StudySummaryCard artifact={artifact} onOpenView={onOpenView} />;
+      card = <StudySummaryCard artifact={artifact} onOpenView={onOpenView} />;
+      break;
     default:
-      return (
+      card = (
         <div className="flex items-start gap-2.5 rounded-2xl border border-border/70 bg-background/60 p-4">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
             <FileText className="h-4 w-4" />
@@ -44,4 +94,10 @@ export function StudyArtifactCard({
         </div>
       );
   }
+  return (
+    <div>
+      {card}
+      <ArtifactDownloadBar artifact={artifact} />
+    </div>
+  );
 }

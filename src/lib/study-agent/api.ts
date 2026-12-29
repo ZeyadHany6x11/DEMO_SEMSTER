@@ -306,4 +306,36 @@ export async function fetchArtifactMedia(artifactId: string): Promise<Blob> {
   return response.blob();
 }
 
+/** Download any generated artifact (summary/quiz/exam/courses/video plan). */
+export async function downloadArtifact(
+  artifactId: string,
+  format: "pdf" | "md",
+  title: string,
+): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(
+      `${base()}/artifacts/${encodeURIComponent(artifactId)}/download?format=${format}`,
+      { credentials: "include", headers: authHeaders({ Accept: "*/*" }) },
+    );
+  } catch {
+    throw new StudyApiError("The Study Assistant backend could not be reached.", {
+      unreachable: true,
+    });
+  }
+  if (!response.ok) throw await parseError(response);
+  const blob = await response.blob();
+  const slug =
+    title.replace(/[^\w\u0600-\u06FF-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70) ||
+    "artifact";
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${slug}.${format}`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 export type StudyMessageView = StudyMessage;
